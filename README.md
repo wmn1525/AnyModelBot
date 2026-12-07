@@ -1,4 +1,4 @@
-> **0.1.54** · 接入 WhatsApp。可从本机导入技能，读取 PDF、Word、Excel 和 PowerPoint，在回复中显示公式和图表，并继续 Claude Code 或 Codex 会话。应用支持繁体中文（台湾）。 Okinto 登录仍通过控制台充值。使用统计默认关闭，启用并配置 `AMB_TELEMETRY_URL` 后才会向自定义地址发送。 [简体中文](./CHANGELOG.md#0154---2026-12-07)
+> **0.1.54** · 接入 WhatsApp。可从本机导入技能，读取 PDF、Word、Excel 和 PowerPoint，在回复中显示公式和图表，并继续 Claude Code 或 Codex 会话。应用支持繁体中文（台湾）。 Okinto 账户仍通过网页控制台充值。使用统计默认关闭，启用并配置 `AMB_TELEMETRY_URL` 后才会向自定义地址发送。 [简体中文](./CHANGELOG.md#0154---2026-12-07)
 
 <h1 align="center">okinto 中转</h1>
 

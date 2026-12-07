@@ -9,7 +9,7 @@
 ### 新增
 
 - 接入 WhatsApp。可从本机导入技能，读取 PDF、Word、Excel 和 PowerPoint，在回复中显示公式和图表，并继续 Claude Code 或 Codex 会话。应用支持繁体中文（台湾）。
-- Okinto 登录仍通过控制台充值。使用统计默认关闭，启用并配置 `AMB_TELEMETRY_URL` 后才会向自定义地址发送。
+- Okinto 账户仍通过网页控制台充值。使用统计默认关闭，启用并配置 `AMB_TELEMETRY_URL` 后才会向自定义地址发送。
 
 ## 0.1.53 - 2026-12-03
 

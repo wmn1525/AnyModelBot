@@ -9,7 +9,7 @@ import { logger } from "../log.js";
 import { telemetry } from "../telemetry/index.js";
 import { lang, t } from "../i18n/index.js";
 import type { Store } from "../store/db.js";
-import { MODELFLARE_CLIENT_ID, MODELFLARE_SCOPES, MODELFLARE_WEB, UTM, webUrl, type KeyBalance } from "../providers/modelflare.js";
+import { MODELFLARE_CLIENT_ID, MODELFLARE_SCOPES, MODELFLARE_WEB, TOPUP_URL, UTM, webUrl, type KeyBalance } from "../providers/modelflare.js";
 import { discover, OAuthError, revokeToken, startLogin, type LoginAttempt, type OidcEndpoints } from "./oauth.js";
 import { AccountRevokedError, AccountSession, ApiError, ROUTING_STRATEGIES, type AppKey, type ConnectedAccount, type RawApiResponse, type RoutingStrategy, type UsageRow } from "./client.js";
 import type { AccountRecord, AccountVault } from "./vault.js";
@@ -101,6 +101,7 @@ export interface AccountStatus {
   keyQuality: { strategy: RoutingStrategy; supported: boolean };
   loginMethod?: "newapi-playground" | "oidc";
   capabilities?: { groups: boolean; usage: boolean; budgets: boolean; notifications: boolean; invite: boolean; media?: boolean };
+  inAppBilling?: boolean;
   /**
    * 充值页地址：登录时拿到了账户标识就放在 # 后面（#amb_account=…），Modelflare 网页据此核对浏览器里登录的是不是同一个账户，
    * 不一致时提示切换。# 后面的内容不会发给服务器、CDN 或统计；没有标识时就是普通的充值页。
@@ -222,11 +223,13 @@ export class AccountManager {
       lowBalance: (this.snapshot.balanceUnit ?? "USD") === "USD" && !this.snapshot.unlimitedBalance && bal !== null && alerts.lowBalanceUsd > 0 && bal < alerts.lowBalanceUsd,
       keyQuality: { strategy: this.routingStrategy(), supported: this.routing().support === "yes" },
       topupUrl: this.topupUrl(),
+      inAppBilling: this.inAppBilling,
       profileUrl: webUrl("/profile", "amb_profile"),
     };
   }
 
   private topupUrl(): string {
+    if (!this.inAppBilling) return TOPUP_URL;
     const base = webUrl("/billing", "amb_topup");
     const sub = this.state === "signed_in" ? this.session?.record.subject : undefined;
     return sub ? `${base}#amb_account=${encodeURIComponent(sub)}` : base;
@@ -537,6 +540,10 @@ export class AccountManager {
   /** 浏览器里的充值页（带账号提示）：应用里做不了的事（换套餐、发票、订单记录）去那里 */
   get billingWebUrl(): string {
     return this.topupUrl();
+  }
+
+  get inAppBilling(): boolean {
+    return new URL(this.issuer).hostname !== "api.okinto.com";
   }
 
   /** 登录地址（Modelflare）：校验结账链接时，和它同源的页面也放行 */

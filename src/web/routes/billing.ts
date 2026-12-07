@@ -46,7 +46,7 @@ export function billingRoutes(ctx: WebContext): Route {
     const sub = seg.slice(2).join("/");
     if (!app.magpie) throw new HttpError(409, t("web.externalNoAccount"));
     const account = app.account;
-    if (!(account instanceof AccountManager)) throw new HttpError(409, t("account.billing_failed"));
+    if (!(account instanceof AccountManager) || !account.inAppBilling) throw new HttpError(409, t("account.billing_failed"));
     const issuer = account.issuer;
     /** 结账页：桌面版在本机打开界面时由这里打开，返回 opened 告诉界面不用再开 */
     const started = (s: CheckoutSession) => {

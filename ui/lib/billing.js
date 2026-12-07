@@ -9,7 +9,7 @@ export const billingDialog = createStore(null);
 export const billingAccount = createStore(null);
 
 /** 能在应用里充值：登录了 Modelflare，且不是企业托管成员（他们的用量记在企业钱包上，充值由企业管理员在网页上做） */
-export const inAppBilling = (account) => account?.state === "signed_in" && account.loginMethod !== "newapi-playground" && !account.billedToEnterprise;
+export const inAppBilling = (account) => account?.state === "signed_in" && account.inAppBilling === true && !account.billedToEnterprise;
 
 export function openBilling(tab = "credits") {
   billingDialog.set({ tab });
