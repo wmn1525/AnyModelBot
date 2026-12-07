@@ -197,6 +197,7 @@ Bir bot bir sohbet penceresinden fazlasıdır: bir kişiliği, bir varsayılan m
 - **Sohbet geçmişinde ara.** Kenar çubuğundan cihazında kayıtlı tüm mesajlarda ara, bota, sohbete, kanala veya tarihe göre süz ve özgün mesaja atla. `Ctrl/Cmd+Shift+F` genel aramayı açar; `Ctrl/Cmd+F` geçerli sohbeti arar. Aramalar bir model çağırmaz. Yazmadan önce arama iletişim kutusu son sohbetleri tarihe göre listeler.
 - **Çalışma klasörleri ve ZIP.** Masaüstü uygulamasında mesaj kutusunun üstünden bir klasör seçin; bot dosyaları yerinde okur ve düzenler (çalışma alanı erişimiyle bu klasördeki değişiklikler her seferinde onay istemez). Bir ZIP'i sohbete sürükleyin; ne yapılacağını söyleyince bot onu güvenle açar.
 - **Görseller oluşturma referansı olarak.** Okinto'e giriş yapıp sohbete görsel ekleyin ve “Görsel oluşturmada referans olarak kullan”ı açın: sağ altta seçili model bunlardan yeni bir görsel oluşturur. Bir görsel oluşturma modeli seçip tek cümleyle de görsel oluşturabilirsiniz. Bir engel olduğunda mesaj kutusunun üstündeki not nedenini söyler.
+- **Bu bilgisayardan beceri içe aktarma.** Masaüstü uygulaması Claude Code, Codex, Cursor ve benzeri araçların bu bilgisayara kurduğu becerileri bulur ve gözden geçirdikten sonra tek seferde Beceri kitaplığıma aktarır; kitaplık her becerinin tek kopyasını tutar, açıp açmamaya her bot kendisi karar verir.
 - **Eğik çizgi komutları** olan `/model` ve `/reset` uygulamada ve her sohbet kanalında çalışır. Bir sohbet kanalında `/bot` başka bir bota geçer.
 
 <p align="center">
