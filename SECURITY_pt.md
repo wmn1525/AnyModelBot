@@ -33,4 +33,4 @@ As correções de segurança entram na versão mais recente. Antes de relatar, c
 
 Dentro do escopo: o app AnyModelBot deste repositório (app de desktop, linha de comando, imagem Docker gerada a partir deste repositório) e o console local dele.
 
-Fora do escopo aqui: os serviços do próprio Modelflare (relate-os pela [Central de Confiança do Modelflare](https://modelflare.dev/trust?utm_source=anymodelbot&utm_campaign=amb_readme)), as plataformas WeChat e Feishu e projetos upstream como magpie, DeepSeek Harness e Cua — relate esses casos aos mantenedores deles. Se estiver em dúvida, envie um e-mail para nós e faremos o encaminhamento.
+Fora do escopo aqui: os serviços do próprio Okinto (relate-os pela [Okinto](https://okinto.com/)), as plataformas WeChat e Feishu e projetos upstream como magpie, DeepSeek Harness e Cua — relate esses casos aos mantenedores deles. Se estiver em dúvida, envie um e-mail para nós e faremos o encaminhamento.

@@ -1,6 +1,6 @@
 # Geliştirme kılavuzu
 
-> **0.1.54** · WhatsApp’ı bağlayın, yerel becerileri içe aktarın, PDF ve Office belgelerini okuyun, yanıtlarda formül ve diyagramları görün ve Claude Code veya Codex oturumlarına devam edin. Geleneksel Çince (Tayvan) desteği eklendi. Okinto bakiyesi web konsolunda yüklenir. Kullanım istatistikleri varsayılan olarak kapalıdır ve yalnızca etkinleştirilip `AMB_TELEMETRY_URL` ayarlandığında gönderilir.
+> **0.1.55** · QQ topluluğu artık 1058101982 numaralı grubu ve yeni bir davet bağlantısını kullanıyor. İş birliği ve diğer eski Modelflare web bağlantıları artık okinto.com adresini açıyor.
 
 [简体中文](./development.md) | [繁體中文（台灣）](./development_zh-TW.md) | [English](./development_en.md) | [日本語](./development_ja.md) | [한국어](./development_ko.md) | [Русский](./development_ru.md) | [Español](./development_es.md) | [Português (Brasil)](./development_pt.md) | Türkçe
 

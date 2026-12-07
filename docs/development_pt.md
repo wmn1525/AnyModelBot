@@ -1,6 +1,6 @@
 # Guia de desenvolvimento
 
-> **0.1.54** · Conecte o WhatsApp, importe habilidades locais, leia PDFs e documentos do Office, veja fórmulas e diagramas nas respostas e continue sessões do Claude Code ou Codex. O app inclui chinês tradicional (Taiwan). A recarga do Okinto continua no console web. As estatísticas ficam desligadas por padrão e só são enviadas após ativação e configuração de `AMB_TELEMETRY_URL`.
+> **0.1.55** · A comunidade no QQ usa o grupo 1058101982 com um novo link de convite. O contato comercial e outros links antigos da Modelflare agora abrem okinto.com.
 
 [简体中文](./development.md) | [繁體中文（台灣）](./development_zh-TW.md) | [English](./development_en.md) | [日本語](./development_ja.md) | [한국어](./development_ko.md) | [Русский](./development_ru.md) | [Español](./development_es.md) | Português (Brasil) | [Türkçe](./development_tr.md)
 

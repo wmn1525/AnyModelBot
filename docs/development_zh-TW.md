@@ -1,6 +1,6 @@
 # 開發文件
 
-> **0.1.54** · 連接 WhatsApp。可從本機匯入技能、讀取 PDF、Word、Excel 與 PowerPoint，在回覆中顯示公式和圖表，以及接續 Claude Code 或 Codex 工作階段。應用程式支援繁體中文（台灣）。 Okinto 帳號仍在控制台儲值。使用統計預設關閉，啟用並設定 `AMB_TELEMETRY_URL` 後才會傳送至自訂位址。
+> **0.1.55** · 社群 QQ 群已更新為 1058101982，應用程式和官網改用新的邀請連結。 原先前往 Modelflare 的商務聯絡等網頁連結，現已指向 okinto.com。
 
 [简体中文](./development.md) | 繁體中文（台灣） | [English](./development_en.md) | [日本語](./development_ja.md) | [한국어](./development_ko.md) | [Русский](./development_ru.md) | [Español](./development_es.md) | [Português (Brasil)](./development_pt.md) | [Türkçe](./development_tr.md)
 

@@ -52,6 +52,17 @@ export const RELEASE = {
   days: 30,
   /** 各版本的一句话亮点（可选），没有就显示"okbot {version} 已发布" */
   highlights: {
+    "0.1.55": {
+      "zh": "QQ 群与 Okinto 链接已更新",
+      "zh-TW": "更新 QQ 群與 Okinto 連結",
+      "en": "Updated QQ and Okinto links",
+      "ja": "QQ と Okinto のリンクを更新",
+      "ko": "QQ 및 Okinto 링크 업데이트",
+      "ru": "Обновлены ссылки QQ и Okinto",
+      "es": "Enlaces de QQ y Okinto actualizados",
+      "pt": "Links de QQ e Okinto atualizados",
+      "tr": "QQ ve Okinto bağlantıları güncellendi"
+    },
     "0.1.54": {
       "zh": "WhatsApp、文档处理与本机技能导入",
       "zh-TW": "WhatsApp、文件處理與本機技能匯入",

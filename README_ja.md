@@ -1,4 +1,4 @@
-> **0.1.54** · WhatsApp に接続し、ローカルのスキルを取り込めます。PDF と Office 文書を読み取り、数式や図を表示し、Claude Code や Codex のセッションを再開できます。繁体字中国語（台湾）にも対応しています。 Okinto のチャージは Web コンソールで行います。使用状況の統計は既定で無効で、有効化と `AMB_TELEMETRY_URL` の設定後に送信されます。 [日本語](./CHANGELOG_ja.md#0154---2026-12-07)
+> **0.1.55** · QQ コミュニティをグループ 1058101982 に更新し、招待リンクを差し替えました。 ビジネスのお問い合わせなど、旧 Modelflare のリンクから okinto.com を開くようにしました。 [日本語](./CHANGELOG_ja.md#0155---2026-12-07)
 
 <h1 align="center">okinto 中转</h1>
 
@@ -336,3 +336,6 @@ okinto 中转 は [MIT ライセンス](./LICENSE) で公開しています。�
 [pricing-link]: https://api.okinto.com/pricing
 [okinto-link]: https://api.okinto.com
 > 连接应用与自定义 MCP、侧栏分组、右侧标签面板，以及西班牙语和葡萄牙语（巴西）；保留 Okinto 登录、余额、模型分组及生图适配。
+
+[qq-shield]: https://img.shields.io/badge/QQ-1058101982-d7ff00?style=flat-square&labelColor=161a00&logo=qq&logoColor=d7ff00
+[qq-link]: https://qm.qq.com/q/xihUtsMcjm

@@ -4,6 +4,13 @@
 
 Uygulamada fark edeceğin değişiklikler burada. Daha eski sürümler için [GitHub sürümlerine](https://github.com/wmn1525/AnyModelBot/releases) bak.
 
+## 0.1.55 - 2026-12-07
+
+### İyileştirmeler ve düzeltmeler
+
+- QQ topluluğu artık 1058101982 numaralı grubu ve yeni bir davet bağlantısını kullanıyor.
+- İş birliği ve diğer eski Modelflare web bağlantıları artık okinto.com adresini açıyor.
+
 ## 0.1.54 - 2026-12-07
 
 ### Yenilikler

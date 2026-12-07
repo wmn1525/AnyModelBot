@@ -27,7 +27,7 @@ const mf = (url: string) => `${url}${url.includes("?") ? "&" : "?"}${MF_UTM}`;
 const mfPage = (_lang: Lang, path: string) => mf(`https://api.okinto.com${path || "/"}`);
 
 export const MF = {
-  home: (lang: Lang) => mfPage(lang, ""),
+  home: (_lang: Lang) => mf("https://okinto.com/"),
   pricing: (lang: Lang) => mfPage(lang, "/pricing"),
   signIn: (lang: Lang) => mfPage(lang, "/"),
   docs: "https://docs.newapi.pro",

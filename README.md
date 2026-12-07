@@ -1,4 +1,4 @@
-> **0.1.54** · 接入 WhatsApp。可从本机导入技能，读取 PDF、Word、Excel 和 PowerPoint，在回复中显示公式和图表，并继续 Claude Code 或 Codex 会话。应用支持繁体中文（台湾）。 Okinto 账户仍通过网页控制台充值。使用统计默认关闭，启用并配置 `AMB_TELEMETRY_URL` 后才会向自定义地址发送。 [简体中文](./CHANGELOG.md#0154---2026-12-07)
+> **0.1.55** · 社群 QQ 群已更新为 1058101982，应用和官网使用新的邀请链接。 原先指向 Modelflare 的商务联系等网页入口现已跳转到 okinto.com。 [简体中文](./CHANGELOG.md#0155---2026-12-07)
 
 <h1 align="center">okinto 中转</h1>
 
@@ -338,3 +338,6 @@ okinto 中转 以 [MIT 许可证](./LICENSE)发布。随附的第三方软件保
 [pricing-link]: https://api.okinto.com/pricing
 [okinto-link]: https://api.okinto.com
 > 连接应用与自定义 MCP、侧栏分组、右侧标签面板，以及西班牙语和葡萄牙语（巴西）；保留 Okinto 登录、余额、模型分组及生图适配。
+
+[qq-shield]: https://img.shields.io/badge/QQ-1058101982-d7ff00?style=flat-square&labelColor=161a00&logo=qq&logoColor=d7ff00
+[qq-link]: https://qm.qq.com/q/xihUtsMcjm

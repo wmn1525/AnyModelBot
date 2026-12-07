@@ -1,6 +1,6 @@
 # 개발 안내
 
-> **0.1.54** · WhatsApp을 연결하고 로컬 스킬을 가져올 수 있습니다. PDF와 Office 문서를 읽고, 답변에 수식과 다이어그램을 표시하며, Claude Code 또는 Codex 세션을 이어갈 수 있습니다. 중국어 번체(대만)를 지원합니다. Okinto 충전은 웹 콘솔에서 진행합니다. 사용 통계는 기본값이 꺼짐이며, 켜고 `AMB_TELEMETRY_URL`을 설정한 뒤에 전송됩니다.
+> **0.1.55** · QQ 커뮤니티를 그룹 1058101982로 변경하고 초대 링크를 업데이트했습니다. 비즈니스 문의 등 기존 Modelflare 웹 링크에서 이제 okinto.com이 열립니다.
 
 [简体中文](./development.md) | [繁體中文（台灣）](./development_zh-TW.md) | [English](./development_en.md) | [日本語](./development_ja.md) | 한국어 | [Русский](./development_ru.md) | [Español](./development_es.md) | [Português (Brasil)](./development_pt.md) | [Türkçe](./development_tr.md)
 

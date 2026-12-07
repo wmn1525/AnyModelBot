@@ -33,4 +33,4 @@
 
 このリポジトリの AnyModelBot アプリ（デスクトップ、CLI、このリポジトリからビルドした Docker イメージ）とローカルコンソールが対象です。
 
-Modelflare 自体のサービス（[Modelflare トラストセンター](https://modelflare.dev/trust?utm_source=anymodelbot&utm_campaign=amb_readme) へ報告）、WeChat・Feishu のプラットフォーム、magpie・DeepSeek Harness・Cua などの上流プロジェクトは対象外です。それぞれの管理者へ報告してください。判断に迷う場合はメールをいただければ適切な窓口へ案内します。
+Okinto 自体のサービス（[Okinto](https://okinto.com/) へ報告）、WeChat・Feishu のプラットフォーム、magpie・DeepSeek Harness・Cua などの上流プロジェクトは対象外です。それぞれの管理者へ報告してください。判断に迷う場合はメールをいただければ適切な窓口へ案内します。

@@ -1,4 +1,4 @@
-> **0.1.54** · WhatsApp’ı bağlayın, yerel becerileri içe aktarın, PDF ve Office belgelerini okuyun, yanıtlarda formül ve diyagramları görün ve Claude Code veya Codex oturumlarına devam edin. Geleneksel Çince (Tayvan) desteği eklendi. Okinto bakiyesi web konsolunda yüklenir. Kullanım istatistikleri varsayılan olarak kapalıdır ve yalnızca etkinleştirilip `AMB_TELEMETRY_URL` ayarlandığında gönderilir. [Türkçe](./CHANGELOG_tr.md#0154---2026-12-07)
+> **0.1.55** · QQ topluluğu artık 1058101982 numaralı grubu ve yeni bir davet bağlantısını kullanıyor. İş birliği ve diğer eski Modelflare web bağlantıları artık okinto.com adresini açıyor. [Türkçe](./CHANGELOG_tr.md#0155---2026-12-07)
 
 <p align="center">
   <a href="https://github.com/wmn1525/AnyModelBot/releases">
@@ -439,7 +439,7 @@ okbot [MIT Lisansı](./LICENSE) altında yayınlanır. Paketlenmiş üçüncü t
 [platform-shield]: https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Docker-d7ff00?style=flat-square&labelColor=161a00
 [pricing-shield]: https://img.shields.io/badge/pricing-pay--as--you--go-d7ff00?style=flat-square&labelColor=161a00
 [okinto-shield]: https://img.shields.io/badge/Okinto-api.okinto.com-d7ff00?style=flat-square&labelColor=161a00
-[qq-shield]: https://img.shields.io/badge/QQ-1132903119-d7ff00?style=flat-square&labelColor=161a00&logo=qq&logoColor=d7ff00
+[qq-shield]: https://img.shields.io/badge/QQ-1058101982-d7ff00?style=flat-square&labelColor=161a00&logo=qq&logoColor=d7ff00
 [telegram-shield]: https://img.shields.io/badge/Telegram-chat-d7ff00?style=flat-square&labelColor=161a00&logo=telegram&logoColor=d7ff00
 [discord-shield]: https://img.shields.io/badge/Discord-chat-d7ff00?style=flat-square&labelColor=161a00&logo=discord&logoColor=d7ff00
 [win-badge]: https://img.shields.io/badge/Windows-161a00?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2Q3ZmYwMCI+PHJlY3QgeD0iMiIgeT0iMyIgd2lkdGg9IjkuNSIgaGVpZ2h0PSI4LjUiLz48cmVjdCB4PSIxMi41IiB5PSIzIiB3aWR0aD0iOS41IiBoZWlnaHQ9IjguNSIvPjxyZWN0IHg9IjIiIHk9IjEyLjUiIHdpZHRoPSI5LjUiIGhlaWdodD0iOC41Ii8+PHJlY3QgeD0iMTIuNSIgeT0iMTIuNSIgd2lkdGg9IjkuNSIgaGVpZ2h0PSI4LjUiLz48L3N2Zz4=
@@ -452,6 +452,6 @@ okbot [MIT Lisansı](./LICENSE) altında yayınlanır. Paketlenmiş üçüncü t
 [ci-link]: https://github.com/wmn1525/AnyModelBot/actions/workflows/ci.yml
 [pricing-link]: https://api.okinto.com/pricing?utm_source=anymodelbot&utm_campaign=amb_readme
 [okinto-link]: https://api.okinto.com/?utm_source=anymodelbot&utm_campaign=amb_readme
-[qq-link]: https://qm.qq.com/q/yHN9KrvlGa
+[qq-link]: https://qm.qq.com/q/xihUtsMcjm
 [telegram-link]: https://t.me/+Tx6Payfzxqk2ZGVl
 [discord-link]: https://discord.gg/umBN6wX3zJ

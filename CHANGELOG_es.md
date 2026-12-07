@@ -4,6 +4,13 @@
 
 Aquí se recogen los cambios que notarás en la app. Para versiones anteriores, consulta las [versiones publicadas en GitHub](https://github.com/wmn1525/AnyModelBot/releases).
 
+## 0.1.55 - 2026-12-07
+
+### Mejoras y correcciones
+
+- La comunidad de QQ usa el grupo 1058101982 con un nuevo enlace de invitación.
+- El contacto comercial y otros enlaces antiguos de Modelflare ahora abren okinto.com.
+
 ## 0.1.54 - 2026-12-07
 
 ### Novedades

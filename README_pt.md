@@ -1,4 +1,4 @@
-> **0.1.54** · Conecte o WhatsApp, importe habilidades locais, leia PDFs e documentos do Office, veja fórmulas e diagramas nas respostas e continue sessões do Claude Code ou Codex. O app inclui chinês tradicional (Taiwan). A recarga do Okinto continua no console web. As estatísticas ficam desligadas por padrão e só são enviadas após ativação e configuração de `AMB_TELEMETRY_URL`. [Português (Brasil)](./CHANGELOG_pt.md#0154---2026-12-07)
+> **0.1.55** · A comunidade no QQ usa o grupo 1058101982 com um novo link de convite. O contato comercial e outros links antigos da Modelflare agora abrem okinto.com. [Português (Brasil)](./CHANGELOG_pt.md#0155---2026-12-07)
 
 <h1 align="center">okbot</h1>
 
@@ -382,3 +382,6 @@ O okbot é distribuído sob a [Licença MIT](./LICENSE). Os softwares de terceir
 [pricing-link]: https://api.okinto.com/pricing
 [okinto-link]: https://api.okinto.com
 > 连接应用与自定义 MCP、侧栏分组、右侧标签面板，以及西班牙语和葡萄牙语（巴西）；保留 Okinto 登录、余额、模型分组及生图适配。
+
+[qq-shield]: https://img.shields.io/badge/QQ-1058101982-d7ff00?style=flat-square&labelColor=161a00&logo=qq&logoColor=d7ff00
+[qq-link]: https://qm.qq.com/q/xihUtsMcjm

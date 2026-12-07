@@ -1,6 +1,6 @@
 # Development guide
 
-> **0.1.54** · Connect WhatsApp, import local skills, read PDF and Office documents, render formulas and diagrams in replies, and continue Claude Code or Codex sessions. Traditional Chinese (Taiwan) is available. Okinto accounts top up in the web console. Usage statistics are off by default and send only after opt-in and configuration of `AMB_TELEMETRY_URL`.
+> **0.1.55** · The QQ community now uses group 1058101982 and a new invite link. Business contact and other legacy Modelflare website links now open okinto.com.
 
 [简体中文](./development.md) | [繁體中文（台灣）](./development_zh-TW.md) | English | [日本語](./development_ja.md) | [한국어](./development_ko.md) | [Русский](./development_ru.md) | [Español](./development_es.md) | [Português (Brasil)](./development_pt.md) | [Türkçe](./development_tr.md)
 

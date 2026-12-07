@@ -33,4 +33,4 @@
 
 이 정책의 범위는 이 저장소의 AnyModelBot 앱(데스크톱, 명령줄, 이 저장소에서 빌드한 Docker 이미지)과 로컬 콘솔입니다.
 
-Modelflare 자체 서비스([Modelflare 신뢰 센터](https://modelflare.dev/trust?utm_source=anymodelbot&utm_campaign=amb_readme)로 신고), WeChat 및 Feishu 플랫폼, magpie·DeepSeek Harness·Cua 등의 상위 프로젝트는 여기서 처리하지 않습니다. 각 관리자에게 신고해 주세요. 판단이 어렵다면 이메일을 보내 주시면 적절한 곳으로 안내하겠습니다.
+Okinto 자체 서비스([Okinto](https://okinto.com/)로 신고), WeChat 및 Feishu 플랫폼, magpie·DeepSeek Harness·Cua 등의 상위 프로젝트는 여기서 처리하지 않습니다. 각 관리자에게 신고해 주세요. 판단이 어렵다면 이메일을 보내 주시면 적절한 곳으로 안내하겠습니다.

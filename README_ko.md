@@ -1,4 +1,4 @@
-> **0.1.54** · WhatsApp을 연결하고 로컬 스킬을 가져올 수 있습니다. PDF와 Office 문서를 읽고, 답변에 수식과 다이어그램을 표시하며, Claude Code 또는 Codex 세션을 이어갈 수 있습니다. 중국어 번체(대만)를 지원합니다. Okinto 충전은 웹 콘솔에서 진행합니다. 사용 통계는 기본값이 꺼짐이며, 켜고 `AMB_TELEMETRY_URL`을 설정한 뒤에 전송됩니다. [한국어](./CHANGELOG_ko.md#0154---2026-12-07)
+> **0.1.55** · QQ 커뮤니티를 그룹 1058101982로 변경하고 초대 링크를 업데이트했습니다. 비즈니스 문의 등 기존 Modelflare 웹 링크에서 이제 okinto.com이 열립니다. [한국어](./CHANGELOG_ko.md#0155---2026-12-07)
 
 <h1 align="center">okinto 中转</h1>
 
@@ -336,3 +336,6 @@ okinto 中转은 [MIT 라이선스](./LICENSE)로 배포됩니다. 포함된 제
 [pricing-link]: https://api.okinto.com/pricing
 [okinto-link]: https://api.okinto.com
 > 连接应用与自定义 MCP、侧栏分组、右侧标签面板，以及西班牙语和葡萄牙语（巴西）；保留 Okinto 登录、余额、模型分组及生图适配。
+
+[qq-shield]: https://img.shields.io/badge/QQ-1058101982-d7ff00?style=flat-square&labelColor=161a00&logo=qq&logoColor=d7ff00
+[qq-link]: https://qm.qq.com/q/xihUtsMcjm

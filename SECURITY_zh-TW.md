@@ -33,4 +33,4 @@
 
 範圍內：本儲存庫的 AnyModelBot 應用程式（桌面版、命令列、用本儲存庫建置的 Docker 映像檔）及其本機控制台。
 
-不在這裡處理：Modelflare 自身的服務（請透過 [Modelflare 信任中心](https://modelflare.dev/trust?utm_source=anymodelbot&utm_campaign=amb_readme)報告）、微信與飛書平台，以及 magpie、DeepSeek Harness、Cua 等上游專案——請報告給它們的維護者。不確定的話，發郵件給我們，我們幫你轉。
+不在這裡處理：Okinto 自身的服務（請透過 [Okinto](https://okinto.com/)報告）、微信與飛書平台，以及 magpie、DeepSeek Harness、Cua 等上游專案——請報告給它們的維護者。不確定的話，發郵件給我們，我們幫你轉。

@@ -50,7 +50,7 @@ describe.skipIf(!browserAvailable)("需求与反馈界面", () => {
       expect(await page.locator(".fb-tab.on").innerText()).toBe("企业与合作");
       expect(await page.locator(".fb-scenario").count()).toBe(0);
       expect(await page.locator(".fb-role input:checked").count()).toBe(0);
-      expect(await page.locator(".fb-biz-link").getAttribute("href")).toBe("https://modelflare.dev/business-contact");
+      expect(await page.locator(".fb-biz-link").getAttribute("href")).toBe("https://okinto.com/");
       await page.keyboard.press("Escape");
       await page.waitForSelector(".fb-sheet", { state: "detached" });
 

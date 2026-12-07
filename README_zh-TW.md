@@ -1,4 +1,4 @@
-> **0.1.54** · 連接 WhatsApp。可從本機匯入技能、讀取 PDF、Word、Excel 與 PowerPoint，在回覆中顯示公式和圖表，以及接續 Claude Code 或 Codex 工作階段。應用程式支援繁體中文（台灣）。 Okinto 帳號仍在控制台儲值。使用統計預設關閉，啟用並設定 `AMB_TELEMETRY_URL` 後才會傳送至自訂位址。 [繁體中文（台灣）](./CHANGELOG_zh-TW.md#0154---2026-12-07)
+> **0.1.55** · 社群 QQ 群已更新為 1058101982，應用程式和官網改用新的邀請連結。 原先前往 Modelflare 的商務聯絡等網頁連結，現已指向 okinto.com。 [繁體中文（台灣）](./CHANGELOG_zh-TW.md#0155---2026-12-07)
 
 <p align="center">
   <a href="https://github.com/wmn1525/AnyModelBot/releases">
@@ -444,7 +444,7 @@ okbot 以 [MIT 授權條款](./LICENSE)發布。隨附的第三方軟體保留�
 [pricing-shield]: https://img.shields.io/badge/pricing-pay--as--you--go-d7ff00?style=flat-square&labelColor=161a00
 [modelflare-shield]: https://img.shields.io/badge/Okinto-api.okinto.com-d7ff00?style=flat-square&labelColor=161a00
 [x-shield]: https://img.shields.io/badge/X-@modelflare__dev-d7ff00?style=flat-square&labelColor=161a00&logo=x&logoColor=d7ff00
-[qq-shield]: https://img.shields.io/badge/QQ-1132903119-d7ff00?style=flat-square&labelColor=161a00&logo=qq&logoColor=d7ff00
+[qq-shield]: https://img.shields.io/badge/QQ-1058101982-d7ff00?style=flat-square&labelColor=161a00&logo=qq&logoColor=d7ff00
 [telegram-shield]: https://img.shields.io/badge/Telegram-chat-d7ff00?style=flat-square&labelColor=161a00&logo=telegram&logoColor=d7ff00
 [discord-shield]: https://img.shields.io/badge/Discord-chat-d7ff00?style=flat-square&labelColor=161a00&logo=discord&logoColor=d7ff00
 [win-badge]: https://img.shields.io/badge/Windows-161a00?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2Q3ZmYwMCI+PHJlY3QgeD0iMiIgeT0iMyIgd2lkdGg9IjkuNSIgaGVpZ2h0PSI4LjUiLz48cmVjdCB4PSIxMi41IiB5PSIzIiB3aWR0aD0iOS41IiBoZWlnaHQ9IjguNSIvPjxyZWN0IHg9IjIiIHk9IjEyLjUiIHdpZHRoPSI5LjUiIGhlaWdodD0iOC41Ii8+PHJlY3QgeD0iMTIuNSIgeT0iMTIuNSIgd2lkdGg9IjkuNSIgaGVpZ2h0PSI4LjUiLz48L3N2Zz4=
@@ -458,6 +458,6 @@ okbot 以 [MIT 授權條款](./LICENSE)發布。隨附的第三方軟體保留�
 [pricing-link]: https://api.okinto.com/pricing?utm_source=anymodelbot&utm_campaign=amb_readme
 [modelflare-link]: https://api.okinto.com/?utm_source=anymodelbot&utm_campaign=amb_readme
 [x-link]: https://x.com/modelflare_dev
-[qq-link]: https://qm.qq.com/q/yHN9KrvlGa
+[qq-link]: https://qm.qq.com/q/xihUtsMcjm
 [telegram-link]: https://t.me/+Tx6Payfzxqk2ZGVl
 [discord-link]: https://discord.gg/umBN6wX3zJ

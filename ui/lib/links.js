@@ -19,11 +19,12 @@ export const MF_PRICING = mfLink("/pricing", "amb_pricing");
 /** 文档站首页（给人点的链接；MF_DOCS 是基址，拼路径用） */
 export const MF_DOCS_LINK = mfLink(MF_DOCS + "/", "amb_docs");
 
-/** 服务端下发的链接（通知等）：是 modelflare.dev 的页面、且还没带来源参数时补上；别的网站原样返回 */
+/** 为 Okinto 链接补上来源参数。旧官网链接打开 Okinto 首页。 */
 export function tagLink(url, campaign) {
   try {
-    const u = new URL(url, MF_SITE);
-    if (!["api.okinto.com", "docs.newapi.pro"].includes(u.hostname) || u.searchParams.has("utm_source")) return u.toString();
+    let u = new URL(url, MF_SITE);
+    if (["modelflare.dev", "www.modelflare.dev", "docs.modelflare.dev"].includes(u.hostname)) u = new URL("https://okinto.com/");
+    if (!["okinto.com", "api.okinto.com", "docs.newapi.pro"].includes(u.hostname) || u.searchParams.has("utm_source")) return u.toString();
     return mfLink(u.toString(), campaign);
   } catch {
     return url;

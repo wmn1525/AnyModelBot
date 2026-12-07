@@ -33,4 +33,4 @@ Las correcciones de seguridad se incluyen en la versión más reciente. Antes de
 
 Dentro del alcance: la app AnyModelBot de este repositorio (app de escritorio, línea de comandos e imagen de Docker compilada a partir de este repositorio) y su consola local.
 
-Fuera del alcance de esta política: los servicios propios de Modelflare (repórtalos a través del [Centro de confianza de Modelflare](https://modelflare.dev/trust?utm_source=anymodelbot&utm_campaign=amb_readme)), las plataformas WeChat y Feishu, y los proyectos de origen como magpie, DeepSeek Harness y Cua; repórtalos a sus responsables. Si tienes dudas, escríbenos por correo y lo derivaremos a quien corresponda.
+Fuera del alcance de esta política: los servicios propios de Okinto (repórtalos a través del [Okinto](https://okinto.com/)), las plataformas WeChat y Feishu, y los proyectos de origen como magpie, DeepSeek Harness y Cua; repórtalos a sus responsables. Si tienes dudas, escríbenos por correo y lo derivaremos a quien corresponda.

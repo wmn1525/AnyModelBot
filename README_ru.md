@@ -1,4 +1,4 @@
-> **0.1.54** · Подключите WhatsApp, импортируйте локальные навыки, читайте PDF и документы Office, просматривайте формулы и диаграммы в ответах и продолжайте сеансы Claude Code или Codex. Появился традиционный китайский (Тайвань). Пополнение Okinto доступно в веб-консоли. Статистика отключена по умолчанию и отправляется только после включения и настройки `AMB_TELEMETRY_URL`. [Русский](./CHANGELOG_ru.md#0154---2026-12-07)
+> **0.1.55** · Сообщество QQ переехало в группу 1058101982 с новой ссылкой-приглашением. Ссылки для деловых обращений и другие старые ссылки Modelflare теперь открывают okinto.com. [Русский](./CHANGELOG_ru.md#0155---2026-12-07)
 
 <h1 align="center">okinto 中转</h1>
 
@@ -335,3 +335,6 @@ okinto 中转 распространяется под [лицензией MIT](.
 [pricing-link]: https://api.okinto.com/pricing
 [okinto-link]: https://api.okinto.com
 > 连接应用与自定义 MCP、侧栏分组、右侧标签面板，以及西班牙语和葡萄牙语（巴西）；保留 Okinto 登录、余额、模型分组及生图适配。
+
+[qq-shield]: https://img.shields.io/badge/QQ-1058101982-d7ff00?style=flat-square&labelColor=161a00&logo=qq&logoColor=d7ff00
+[qq-link]: https://qm.qq.com/q/xihUtsMcjm

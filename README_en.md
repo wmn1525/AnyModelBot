@@ -1,4 +1,4 @@
-> **0.1.54** · Connect WhatsApp, import local skills, read PDF and Office documents, render formulas and diagrams in replies, and continue Claude Code or Codex sessions. Traditional Chinese (Taiwan) is available. Okinto accounts top up in the web console. Usage statistics are off by default and send only after opt-in and configuration of `AMB_TELEMETRY_URL`. [Changelog](./CHANGELOG_en.md#0154---2026-12-07)
+> **0.1.55** · The QQ community now uses group 1058101982 and a new invite link. Business contact and other legacy Modelflare website links now open okinto.com. [Changelog](./CHANGELOG_en.md#0155---2026-12-07)
 
 <h1 align="center">okinto 中转</h1>
 
@@ -335,3 +335,6 @@ okinto 中转 is released under the [MIT License](./LICENSE). Bundled third-part
 [pricing-link]: https://api.okinto.com/pricing
 [okinto-link]: https://api.okinto.com
 > 连接应用与自定义 MCP、侧栏分组、右侧标签面板，以及西班牙语和葡萄牙语（巴西）；保留 Okinto 登录、余额、模型分组及生图适配。
+
+[qq-shield]: https://img.shields.io/badge/QQ-1058101982-d7ff00?style=flat-square&labelColor=161a00&logo=qq&logoColor=d7ff00
+[qq-link]: https://qm.qq.com/q/xihUtsMcjm

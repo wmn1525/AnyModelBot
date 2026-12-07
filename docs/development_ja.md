@@ -1,6 +1,6 @@
 # 開発ガイド
 
-> **0.1.54** · WhatsApp に接続し、ローカルのスキルを取り込めます。PDF と Office 文書を読み取り、数式や図を表示し、Claude Code や Codex のセッションを再開できます。繁体字中国語（台湾）にも対応しています。 Okinto のチャージは Web コンソールで行います。使用状況の統計は既定で無効で、有効化と `AMB_TELEMETRY_URL` の設定後に送信されます。
+> **0.1.55** · QQ コミュニティをグループ 1058101982 に更新し、招待リンクを差し替えました。 ビジネスのお問い合わせなど、旧 Modelflare のリンクから okinto.com を開くようにしました。
 
 [简体中文](./development.md) | [繁體中文（台灣）](./development_zh-TW.md) | [English](./development_en.md) | 日本語 | [한국어](./development_ko.md) | [Русский](./development_ru.md) | [Español](./development_es.md) | [Português (Brasil)](./development_pt.md) | [Türkçe](./development_tr.md)
 

@@ -33,4 +33,4 @@ Güvenlik düzeltmeleri en son sürüme girer. Bildirmeden önce sorunun [en son
 
 Kapsam içinde: bu depodaki AnyModelBot uygulaması (masaüstü uygulaması, komut satırı, bu depodan derlenen Docker imajı) ve yerel konsolu.
 
-Burada kapsam dışı: Modelflare'in kendi hizmetleri (bunları [Modelflare Güven Merkezi](https://modelflare.dev/trust?utm_source=anymodelbot&utm_campaign=amb_readme) üzerinden bildir), WeChat ve Feishu platformları ve magpie, DeepSeek Harness, Cua gibi yukarı akış projeleri — bunları bakımcılarına bildir. Emin değilsen bize e-posta yaz, yönlendirelim.
+Burada kapsam dışı: Okinto'in kendi hizmetleri (bunları [Okinto](https://okinto.com/) üzerinden bildir), WeChat ve Feishu platformları ve magpie, DeepSeek Harness, Cua gibi yukarı akış projeleri — bunları bakımcılarına bildir. Emin değilsen bize e-posta yaz, yönlendirelim.

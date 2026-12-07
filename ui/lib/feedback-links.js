@@ -6,8 +6,8 @@ export const FEEDBACK_SCENARIOS = ["sales_customer", "finance_documents", "retai
 export const TEAM_SIZES = ["1_20", "21_100", "101_500", "over_500"];
 export const PRODUCT_INTERESTS = ["anymodelbot", "modelflare", "both"];
 /** 商务联系的固定外链：不带账号、角色、场景、正文或联系方式 */
-export const BUSINESS_CONTACT_URL = "https://modelflare.dev/business-contact";
-const REPO = "https://github.com/modelflare-ai/AnyModelBot";
+export const BUSINESS_CONTACT_URL = "https://okinto.com/";
+const REPO = "https://github.com/wmn1525/AnyModelBot";
 export const SUPPORT_EMAIL = "support@anymodel.bot";
 
 /** 按 Unicode 码点计数（和本机服务、Modelflare 同一算法：emoji 按码点算，不按字形） */

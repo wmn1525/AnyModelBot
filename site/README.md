@@ -295,3 +295,7 @@ docker compose -f site/deploy/compose.yml --env-file site/deploy/.env up -d --no
 ## 0.1.54 同步
 
 同步 WhatsApp、文档处理、本机技能导入和繁体中文（台湾）。正式部署使用 `wmn1525/AnyModelBot` 的 Release 资产及 `ghcr.io/wmn1525/okbot` 镜像。
+
+## 0.1.55 同步
+
+QQ 群更新为 1058101982，邀请链接和二维码已同步。旧商务联系入口改为 Okinto 首页。

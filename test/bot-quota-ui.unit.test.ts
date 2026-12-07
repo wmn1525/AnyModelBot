@@ -39,6 +39,7 @@ const load = async (lang = "zh-CN") => {
 
 const account = (over: Record<string, unknown> = {}) => ({
   state: "signed_in",
+  inAppBilling: true,
   balanceUsd: 12.345,
   bot: { balanceUsd: 0.83, remainingPercent: 83 },
   lowBalance: false,
@@ -68,6 +69,12 @@ describe("设置中的余额概览", () => {
     const { AccountBalance } = await load();
     const v = AccountBalance({ account: account({ billedToEnterprise: true }) });
     expect(find(v, (n) => n.type === "a")[0].props).toMatchObject({ href: account().topupUrl, target: "_blank" });
+  });
+  it("Okinto 账户从余额概览打开网页控制台充值", async () => {
+    const { AccountBalance } = await load();
+    const topupUrl = "https://api.okinto.com/console/topup";
+    const v = AccountBalance({ account: account({ inAppBilling: false, topupUrl }) });
+    expect(find(v, (n) => n.type === "a")[0].props).toMatchObject({ href: topupUrl, target: "_blank" });
   });
   it("真实的零额度正常显示，很小的余额保留精度", async () => {
     const { AccountBalance } = await load();
