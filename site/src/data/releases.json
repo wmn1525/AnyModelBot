@@ -1,26 +1,26 @@
 {
-  "version": "0.1.48",
-  "publishedAt": "2026-11-24",
+  "version": "0.1.55",
+  "publishedAt": "2026-12-07",
   "platforms": {
     "win-x64": {
-      "url": "https://github.com/wmn1525/AnyModelBot/releases/download/v0.1.48/okbot-0.1.48-win-x64.exe",
-      "sha256": "684d2673ae83835369d78396a73f1208a26fe55df79e719ec1e322d5a3e9d54b",
-      "sizeMB": 188.3
+      "url": "https://github.com/wmn1525/AnyModelBot/releases/download/v0.1.55/okbot-0.1.55-win-x64.exe",
+      "sha256": "9e8c98b9812dbbbc40a7223110f973b5bf0659ea2450c3758f64477ae1e3ee96",
+      "sizeMB": 192.9
     },
     "mac-arm64": {
-      "url": "https://github.com/wmn1525/AnyModelBot/releases/download/v0.1.48/okbot-0.1.48-mac-arm64.dmg",
-      "sha256": "9b7893ce34f45a4ae142ec9bafe9178845b7dc20b6633ca36d82af3ed277f5e2",
-      "sizeMB": 217.9
+      "url": "https://github.com/wmn1525/AnyModelBot/releases/download/v0.1.55/okbot-0.1.55-mac-arm64.dmg",
+      "sha256": "5d2b0bb0371eb4e8eaa552941ba6e1c485bf52e3f5439df6ab8d922fd9f1831b",
+      "sizeMB": 223.5
     },
     "mac-x64": {
-      "url": "https://github.com/wmn1525/AnyModelBot/releases/download/v0.1.48/okbot-0.1.48-mac-x64.dmg",
-      "sha256": "268adda561986b66513b0705f78ea6dcfe03cedc06608676f77c0fb51210560d",
-      "sizeMB": 225.9
+      "url": "https://github.com/wmn1525/AnyModelBot/releases/download/v0.1.55/okbot-0.1.55-mac-x64.dmg",
+      "sha256": "4b94176e20f8f589aebab31643f6d6f4c48215285f389336b69d6c0913f141dc",
+      "sizeMB": 231.4
     },
     "linux-x64": {
-      "url": "https://github.com/wmn1525/AnyModelBot/releases/download/v0.1.48/okbot-0.1.48-linux-x86_64.AppImage",
-      "sha256": "586d57412d8608c980642fc9fb91311933d1a7f360a9a2bc861164bb16c63d59",
-      "sizeMB": 204
+      "url": "https://github.com/wmn1525/AnyModelBot/releases/download/v0.1.55/okbot-0.1.55-linux-x86_64.AppImage",
+      "sha256": "3f6e64fcab36aa027c6ad5129dc52d37481c906aa13653fa29154892c5c1ab15",
+      "sizeMB": 209.7
     },
     "docker": {
       "image": "ghcr.io/wmn1525/okbot",
