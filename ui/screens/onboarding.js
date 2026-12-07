@@ -323,6 +323,7 @@ export function Onboarding({ gateway, defaultModel, onDone, skipModelStep, exist
             <div class="links"><button type="button" class="text" onClick=${() => setUseKey(true)}>${t("onboarding.useKey")}</button></div>`}
       ${models === null && !ownKey && html`<div class="login-links"><button type="button" class="text" onClick=${() => setOwnKey(true)}>${t("official.useOwn")}</button></div>`}
       ${existingConnection && models === null && html`<button type="button" class="text" onClick=${async () => { await api("/account/continue", { method: "POST", body: {} }); onDone(); }}>${t("firstUse.connectionContinue")}</button>`}
+      ${models === null && html`<${OnboardingTelemetryLine} />`}
     </div>
   </main>`;
 }

@@ -1,5 +1,5 @@
 ﻿/** Display-copy checks only: identifiers, compatibility routes and license attribution are not brand labels. */
-export const APP_LANGUAGES = ["zh-CN", "en", "ja", "ko", "ru", "es", "pt"];
+export const APP_LANGUAGES = ["zh-CN", "zh-TW", "en", "ja", "ko", "ru", "es", "pt", "tr"];
 export function legacyBrandValues(value, prefix = "", found = []) {
   if (typeof value === "string") {
     if (/modelflare/i.test(value)) found.push({ key: prefix, value });

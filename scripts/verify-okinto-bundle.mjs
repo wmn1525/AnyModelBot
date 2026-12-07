@@ -41,4 +41,4 @@ for (const file of ["ui/components/whats-new.js", "ui/screens/sidebar.js"]) {
 }
 assert.ok(read("ui/screens/sidebar.js").includes("accountIdentity"), "Account menu must use shared identity");
 assert.ok(read("ui/locales/en/welcome.js").includes("Okinto account"), "Account fallback must show Okinto");
-console.log(`Okinto bundle verified: okbot ${pkg.version}; login, API endpoint, chat relay and all seven display catalogs verified`);
+console.log(`Okinto bundle verified: okbot ${pkg.version}; login, API endpoint, chat relay and all ${APP_LANGUAGES.length} display catalogs verified`);

@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 const site = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const root = path.dirname(site);
 const version = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version;
+const { version: downloadVersion } = JSON.parse(fs.readFileSync(path.join(site, "src/data/releases.json"), "utf8"));
 const dist = path.join(site, "dist");
 if (!fs.existsSync(path.join(dist, "index.html"))) throw new Error("Run npm run build:html first.");
 const output = path.join(root, "release", "okbot-site-html-" + version);
@@ -22,8 +23,8 @@ fs.writeFileSync(path.join(output, "README.txt"), [
   "okbot 官网 HTML 静态站", "",
   "本地预览：安装 Node.js 后双击 preview.cmd，浏览器打开 http://127.0.0.1:4321 。", "也可在本目录执行 node preview.mjs；PORT 环境变量可修改端口。", "",
   "部署：将本目录的页面、_astro、bots、fonts 等静态文件一起上传到网站根目录。", "支持 Nginx、Caddy、Cloudflare Pages 等静态托管，无需 Node.js 后端。", "请通过 HTTP 预览；直接双击 index.html 时根路径资源和模块脚本无法完整运行。", "",
-  "品牌：okbot；AI 服务：okinto（https://api.okinto.com）；API：https://api.okinto.com/v1。", "下载：GitHub wmn1525/AnyModelBot 的 okbot v" + version + "，包含 SHA-256。", "模型价格为构建时的 okinto API 快照，账户计费单位不等于实际充值现金成本，最终以 okinto 账单为准。", "",
-  "本包未绑定正式域名，也没有开启访问统计。", "确定域名后，在源码 site/ 中设置 SITE_DOMAIN 再运行 npm run build:html 和 npm run package:html，生成 canonical 与 sitemap。", "源码目录：site/。保留了原项目 MIT 许可、版权及第三方声明。", "包含 5 种语言：首页、下载、价格、机器人目录、安全、隐私、许可、更新日志和联系页面。", ""
+  "品牌为 okbot，AI 服务和 API 由 https://api.okinto.com 提供。", `下载页使用已核验的 GitHub Release v${downloadVersion}，提供 SHA-256。`, "价格来自构建时获取的 Okinto API 快照，实际费用以账户账单为准。", "",
+  "源码在 site/，正式构建域名由 SITE_DOMAIN 设置。", "包含 9 种语言：首页、下载、价格、机器人目录、安全、隐私、许可、更新日志和联系页面。", ""
 ].join("\r\n"));
 const zip = output + ".zip";
 if (process.platform === "win32") {
