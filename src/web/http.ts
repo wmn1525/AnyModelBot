@@ -159,6 +159,16 @@ export function isLoopback(host: string): boolean {
   return host === "127.0.0.1" || host === "localhost" || host === "::1";
 }
 
+/**
+ * 这个请求能不能读这台电脑上的文件（从本机导入技能、数据导入）：要有桌面外壳，而且来自本机回环地址。
+ * web 不是桌面版（命令行、Docker 打开的网页）· remote 桌面版但不是这台电脑上打开的；可以时 undefined
+ */
+export function localReason(app: Pick<App, "desktop">, req: http.IncomingMessage): "web" | "remote" | undefined {
+  if (!app.desktop) return "web";
+  const a = req.socket.remoteAddress ?? "";
+  return a === "::1" || a === "::ffff:127.0.0.1" || a.startsWith("127.") ? undefined : "remote";
+}
+
 /** 各组接口共用的东西（web/server.ts 里建好传进来） */
 export interface WebContext {
   app: App;

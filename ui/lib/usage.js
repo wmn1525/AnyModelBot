@@ -29,7 +29,7 @@ export function loadBotSkills(botId) {
   return loading.get(botId);
 }
 
-export const pendingSkill = (s) => s.enabled && (s.state === "waiting" || s.state === "loading");
+export const pendingSkill = (s) => s.closing || (s.enabled && (s.state === "waiting" || s.state === "loading"));
 
 /** 订阅一个机器人的技能清单：第一次用、或放了半分钟以上时重新取；有还没生效的每 2 秒刷新一次 */
 export function useBotSkills(botId) {

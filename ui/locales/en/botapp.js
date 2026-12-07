@@ -24,6 +24,7 @@ export default {
     "channel-send": "Send messages to chat channels on its own",
     "computer-use": "Control your computer",
     accounts: "Use accounts you connected",
+    castaly: "Create on Castaly (usage charges apply)",
   },
   intro: {
     hello: "Hi, I'm {name}.",

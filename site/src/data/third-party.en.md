@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-[简体中文](./THIRD_PARTY_NOTICES.md) | English | [日本語](./THIRD_PARTY_NOTICES_ja.md) | [한국어](./THIRD_PARTY_NOTICES_ko.md) | [Русский](./THIRD_PARTY_NOTICES_ru.md) | [Español](./THIRD_PARTY_NOTICES_es.md) | [Português (Brasil)](./THIRD_PARTY_NOTICES_pt.md) | [Türkçe](./THIRD_PARTY_NOTICES_tr.md)
+[简体中文](./THIRD_PARTY_NOTICES.md) | [繁體中文（台灣）](./THIRD_PARTY_NOTICES_zh-TW.md) | English | [日本語](./THIRD_PARTY_NOTICES_ja.md) | [한국어](./THIRD_PARTY_NOTICES_ko.md) | [Русский](./THIRD_PARTY_NOTICES_ru.md) | [Español](./THIRD_PARTY_NOTICES_es.md) | [Português (Brasil)](./THIRD_PARTY_NOTICES_pt.md) | [Türkçe](./THIRD_PARTY_NOTICES_tr.md)
 
 anymodel bot itself is released under the MIT License (see LICENSE). The components below are distributed with or ported into this program, and each keeps its original license.
 
@@ -16,11 +16,23 @@ https://github.com/tailwindlabs/heroicons/releases/tag/v2.2.0
 
 The left and right panel controls use `panel-left` / `panel-right` from Lucide 1.73.0, preserving the previous rounded rectangle with a vertical divider. Source and provenance: `ui/icons/lucide.js` and `ui/icons/lucide-source.json`. Full ISC / MIT licenses: [ui/icons/lucide-LICENSE](./ui/icons/lucide-LICENSE).
 
-## highlight.js (code highlighting in the preview panel)
+## highlight.js (code highlighting)
 
-The preview panel's code view and Markdown code blocks are highlighted with highlight.js 11.12.0. Only the core and 31 common languages are distributed (the official ES module build from the npm package `@highlightjs/cdn-assets`), in `ui/vendor/hljs/`, copied by `scripts/vendor-hljs.mjs`. highlight.js is licensed under BSD-3-Clause, copyright Ivan Sagalaev and contributors; the full license is in [ui/vendor/hljs/LICENSE](./ui/vendor/hljs/LICENSE).
+The preview panel's code view and the code blocks in conversations and documents are highlighted with highlight.js 11.12.0. Only the core and 43 common languages are distributed (the official ES module build from the npm package `@highlightjs/cdn-assets`), in `ui/vendor/hljs/`, copied by `scripts/vendor-hljs.mjs`. highlight.js is licensed under BSD-3-Clause, copyright Ivan Sagalaev and contributors; the full license is in [ui/vendor/hljs/LICENSE](./ui/vendor/hljs/LICENSE).
 
 https://github.com/highlightjs/highlight.js
+
+## KaTeX (formulas)
+
+Formulas in conversations and the preview panel are typeset with KaTeX 0.19.1, with its mhchem extension for chemistry. Only the ES modules, the stylesheet and the woff2 fonts are distributed, in `ui/vendor/katex/`, copied from the npm package and integrity-checked by `scripts/vendor-markdown.mjs`. KaTeX is licensed under MIT, copyright Khan Academy and contributors; the full license is in [ui/vendor/katex/LICENSE](./ui/vendor/katex/LICENSE).
+
+https://github.com/KaTeX/KaTeX
+
+## Mermaid (diagrams)
+
+Diagrams in conversations and the preview panel are drawn with Mermaid 12.3.0. Its browser ES module build is distributed in `ui/vendor/mermaid/` (it bundles d3, cytoscape, elkjs, DOMPurify and other dependencies, each under its own license; see `ui/vendor/mermaid/VERSION` for the list), copied from the npm package and integrity-checked by `scripts/vendor-markdown.mjs`. Mermaid is licensed under MIT, copyright Knut Sveidqvist and contributors; the full license is in [ui/vendor/mermaid/LICENSE](./ui/vendor/mermaid/LICENSE).
+
+https://github.com/mermaid-js/mermaid
 
 ## magpie (built-in model gateway, shipped as a binary; parts of the UI styling are adapted from it)
 
@@ -100,9 +112,11 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 - qrcode-terminal 0.12.0 — Apache-2.0 (see the LICENSE in the package)
 - ws 8.22.0 — MIT
 - yauzl 3.4.0 — MIT
+- unpdf 2.2.3 — MIT (bundles Mozilla PDF.js, Apache-2.0; license text in LICENSES/Apache-2.0.txt)
 - yaml 2.9.1 — ISC
 - electron-updater 6.8.12 — MIT
 - @modelcontextprotocol/client 2.2.0 — MIT
+- baileys 7.0.1 — MIT (protocol implementation for the WhatsApp channel, Copyright (c) Rajeh Taher/WhiskeySockets; bundles whatsapp-rust-bridge, MIT)
 
 Licenses of transitive dependencies are kept with each package in node_modules. The desktop app also includes Electron (MIT) and components such as Chromium; their licenses are in LICENSE and LICENSES.chromium.html in the install directory.
 

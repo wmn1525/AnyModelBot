@@ -1,6 +1,6 @@
 # 第三方声明 / Third-Party Notices
 
-简体中文 | [English](./THIRD_PARTY_NOTICES_en.md) | [日本語](./THIRD_PARTY_NOTICES_ja.md) | [한국어](./THIRD_PARTY_NOTICES_ko.md) | [Русский](./THIRD_PARTY_NOTICES_ru.md) | [Español](./THIRD_PARTY_NOTICES_es.md) | [Português (Brasil)](./THIRD_PARTY_NOTICES_pt.md) | [Türkçe](./THIRD_PARTY_NOTICES_tr.md)
+简体中文 | [繁體中文（台灣）](./THIRD_PARTY_NOTICES_zh-TW.md) | [English](./THIRD_PARTY_NOTICES_en.md) | [日本語](./THIRD_PARTY_NOTICES_ja.md) | [한국어](./THIRD_PARTY_NOTICES_ko.md) | [Русский](./THIRD_PARTY_NOTICES_ru.md) | [Español](./THIRD_PARTY_NOTICES_es.md) | [Português (Brasil)](./THIRD_PARTY_NOTICES_pt.md) | [Türkçe](./THIRD_PARTY_NOTICES_tr.md)
 
 anymodel bot 自身以 MIT 许可发布（见 LICENSE）。以下组件随本程序分发或被移植，各自保留原许可。
 
@@ -16,11 +16,23 @@ https://github.com/tailwindlabs/heroicons/releases/tag/v2.2.0
 
 左右面板入口的 `panel-left` / `panel-right` 使用 Lucide 1.73.0，保留上一版圆角方框加竖线的图形。源码与出处分别见 `ui/icons/lucide.js`、`ui/icons/lucide-source.json`；ISC / MIT 许可全文见 [ui/icons/lucide-LICENSE](./ui/icons/lucide-LICENSE)。
 
-## highlight.js（右侧预览的代码着色）
+## highlight.js（代码着色）
 
-右侧预览的代码视图和 Markdown 代码块使用 highlight.js 11.12.0 着色。只随应用分发核心和常用的 31 种语言（官方 ES 模块构建，来自 npm 包 `@highlightjs/cdn-assets`），见 `ui/vendor/hljs/`，由 `scripts/vendor-hljs.mjs` 复制。highlight.js 使用 BSD-3-Clause 许可，版权属于 Ivan Sagalaev 及贡献者；完整许可证见 [ui/vendor/hljs/LICENSE](./ui/vendor/hljs/LICENSE)。
+右侧预览的代码视图、对话和文档里的代码块使用 highlight.js 11.12.0 着色。只随应用分发核心和常用的 43 种语言（官方 ES 模块构建，来自 npm 包 `@highlightjs/cdn-assets`），见 `ui/vendor/hljs/`，由 `scripts/vendor-hljs.mjs` 复制。highlight.js 使用 BSD-3-Clause 许可，版权属于 Ivan Sagalaev 及贡献者；完整许可证见 [ui/vendor/hljs/LICENSE](./ui/vendor/hljs/LICENSE)。
 
 https://github.com/highlightjs/highlight.js
+
+## KaTeX（公式排版）
+
+对话和右侧预览里的公式使用 KaTeX 0.19.1 排版，化学式使用其中的 mhchem 扩展。只随应用分发 ES 模块、样式和 woff2 字体，见 `ui/vendor/katex/`，由 `scripts/vendor-markdown.mjs` 从 npm 包复制并核对校验值。KaTeX 使用 MIT 许可，版权属于 Khan Academy 及贡献者；完整许可证见 [ui/vendor/katex/LICENSE](./ui/vendor/katex/LICENSE)。
+
+https://github.com/KaTeX/KaTeX
+
+## Mermaid（图表）
+
+对话和右侧预览里的图表使用 Mermaid 12.3.0 绘制，随应用分发它的浏览器 ES 模块构建（已打包 d3、cytoscape、elkjs、DOMPurify 等依赖，各自保留原许可，清单见 `ui/vendor/mermaid/VERSION`），见 `ui/vendor/mermaid/`，由 `scripts/vendor-markdown.mjs` 从 npm 包复制并核对校验值。Mermaid 使用 MIT 许可，版权属于 Knut Sveidqvist 及贡献者；完整许可证见 [ui/vendor/mermaid/LICENSE](./ui/vendor/mermaid/LICENSE)。
+
+https://github.com/mermaid-js/mermaid
 
 ## magpie（内置模型网关，以二进制形式随附；界面样式部分改编自它）
 
@@ -100,9 +112,11 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 - qrcode-terminal 0.12.0 — Apache-2.0（见包内 LICENSE）
 - ws 8.22.0 — MIT
 - yauzl 3.4.0 — MIT
+- unpdf 2.2.3 — MIT（内含 Mozilla PDF.js，Apache-2.0，许可证原文见 LICENSES/Apache-2.0.txt）
 - yaml 2.9.1 — ISC
 - electron-updater 6.8.12 — MIT
 - @modelcontextprotocol/client 2.2.0 — MIT
+- baileys 7.0.1 — MIT（WhatsApp 渠道的协议实现，Copyright (c) Rajeh Taher/WhiskeySockets；内含 whatsapp-rust-bridge，MIT）
 
 传递依赖的许可证随各自包保存在 node_modules 中。桌面版另含 Electron（MIT）及 Chromium 等组件，其许可证位于安装目录的 LICENSE 与 LICENSES.chromium.html。
 

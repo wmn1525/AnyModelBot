@@ -1,6 +1,6 @@
 # okinto 中转官网（site/）
 
-基于现有 Astro 静态站维护，AI 服务为 okinto 中转。中文、英文、日文、韩文、俄文、西班牙语、葡萄牙语（巴西）和土耳其语一并维护。
+基于现有 Astro 静态站维护，AI 服务为 okinto 中转。中文、英文、日文、韩文、俄文、西班牙语、葡萄牙语（巴西）、土耳其语和繁体中文（台湾）一并维护。
 
 ## 构建并导出 HTML
 
@@ -14,7 +14,7 @@ npm run package:html
 
 HTML 构建会读取 GitHub wmn1525/AnyModelBot 的最新 okbot Release（含安装包大小与 SHA-256）及 https://api.okinto.com/api/pricing 的公开快照。GitHub API 限流时自动从公开发布页读取。价格解析支持 New API 的固定倍率、线性上下文分档及 UTC 星期/小时价格表达式（按快照抓取时刻取价，价格页明确提示时段价格会变化）；无法识别的表达式会使构建失败，避免显示推测价格。价格单位为账户计费美元，不是充值现金价格，充值折算及缓存不计入估算。
 
-构建结果在 site/dist/；打包目录与 ZIP 在仓库 release/okbot-site-html-<版本>/ 和同名 .zip。静态包自带 Node.js 本地预览程序，解压后运行 preview.cmd 或 node preview.mjs，打开 http://127.0.0.1:4321。部署时把目录内的静态文件上传到域名根目录，无需 Astro 或 Node.js 服务端。实际替换线上文件后，需要检查首页版本条、八种语言下载页的版本链接、更新日志和服务功能说明；本地导出或官网 CI 通过不代表已部署。
+构建结果在 site/dist/；打包目录与 ZIP 在仓库 release/okbot-site-html-<版本>/ 和同名 .zip。静态包自带 Node.js 本地预览程序，解压后运行 preview.cmd 或 node preview.mjs，打开 http://127.0.0.1:4321。部署时把目录内的静态文件上传到域名根目录，无需 Astro 或 Node.js 服务端。实际替换线上文件后，需要检查首页版本条、九种语言下载页的版本链接、更新日志和服务功能说明；本地导出或官网 CI 通过不代表已部署。
 
 现有官网为 https://bot.okinto.com。正式部署时设置 SITE_DOMAIN=bot.okinto.com（不带 https://）后重新构建，确保 canonical 和 sitemap 使用正式域名；不设置时仍可导出通用静态包，但不输出 canonical 和公开 sitemap URL。GITHUB_URL 可覆盖下载仓库。默认不启用访问统计，不配置不存在的联系邮箱，联系入口使用项目 GitHub Issues。
 
@@ -43,7 +43,7 @@ Astro 5 静态站，Preact 只用在价格表、计算器（含可搜索的模�
   3. 能动手、会记住：两章边滚边讲（左边文字依次滚过，右边吸顶的舞台卡跟着换场）
   4. 任意模型：居中章节头两侧散落一片毛玻璃厂商图标砖（有标志的厂商、不放快手；标志用官方彩色版；砖越大、越靠近标题，这家的模型越多；每块很轻地上下浮动，悬停显示厂商名，窄屏少放、手机不放），标题下一颗公式胶囊「1 个 Key → N 个模型 · M 家厂商」（`components/ModelsHeadArt.astro`，数字取自价格快照）→ "换脑"舞台（模型环绕晶晶转 + 对话演示）→ 一行模型名跑马灯 → 三栏价格面板（完整价格表、计算器在 /pricing）
   5. 数据去向图（长版在 /security）
-  6. 在哪都找得到它（安装包与校验在 /download）：一张切换台——左边入口清单，右边示意小图 + 具体做法（直链、命令、接入步骤）。入口是桌面、Docker、浏览器 + 聊天渠道。渠道按语言不同——中文页微信、飞书，英文页 Slack、Telegram、Discord（参考 [OpenClaw 支持的 IM](https://docs.openclaw.ai/channels)；英文页不出现微信 / 飞书），在 `src/data/channels.ts`
+  6. 在哪都找得到它（安装包与校验在 /download）：一张切换台——左边入口清单，右边示意小图 + 具体做法（直链、命令、接入步骤）。入口是桌面、Docker、浏览器 + 聊天渠道。渠道按语言不同——中文页微信、飞书，英文页 Slack、Telegram、Discord，0.1.52 起非简体中文页面多一个 WhatsApp，排在第一个（参考 [OpenClaw 支持的 IM](https://docs.openclaw.ai/channels)；英文页不出现微信 / 飞书），在 `src/data/channels.ts`
   7. 常见问题
   8. 收尾横幅（和首屏呼应：静止的大卡，跟着页面主题走——顶光 + 一层星空（深色小星点 / 浅色细小闪光）+ 底边一道扁扁的地平线，六个机器人站在地平线后面探出半个头；高度收紧，不设最小高度）
 - **章节头**：`components/SectionHead.astro`——一列左对齐：细线 → 编号 / 名称 → 两段式标题（后半句次要色）→ 说明，主持机器人蹲在细线右端（规范见下文"排版规范"）。
@@ -247,6 +247,7 @@ docker compose -f deploy/compose.yml --env-file deploy/.env up -d --build
 
 - `builder` 容器：启动时构建一次，之后每天 04:00（UTC+8）重新抓价格、重新构建；每次输出到共享卷的新目录，成功后原子切换 `current` 软链接，失败就继续用上一版（保留最近 3 版）。
 - `web` 容器：nginx 在 `0.0.0.0:${SITE_PORT:-18490}` 提供静态文件，默认可通过 `http://<服务器IP>:18490` 访问。
+- 分享卡片跟着地址里的语言走：`/en/…`、`/ja/…` 等用各自语言的大图（`public/og/og-<语言>.png`，1200×630），繁体中文（台湾）在 `/zh-TW/…`，简体中文在根路径，`/zh/…` 会 301 到对应的根路径。发英文帖用 `/en/…` 的链接，发中文帖用根路径的链接。中文首页和 `/partners` 的 `og:image` 是给微信做的方图；推特、Telegram 的抓取器由 nginx 按 User-Agent 改给 `src/pages/card/` 构建出的版本（页面相同，分享图是中文大图），`/card/…` 不能直接访问。
 - 域名与证书走宿主机的 Caddy，分两步：
   1. 先放只有 HTTP 的站点（`deploy/anymodelbot.Caddyfile.example`），带 `/.well-known/acme-challenge/` 给 certbot 验证用。宿主机 Caddy 关了自动 HTTPS（`auto_https off`）时，这一步不能引用还不存在的证书文件，否则整份 Caddy 配置校验失败，共用这个 Caddy 的其他站点也受影响。
   2. 域名解析到本机后，用 certbot（webroot）签证书，换成 HTTPS 站点（HTTP 跳 HTTPS、www 跳主域名），校验整份配置、确认已有站点一个不少再 reload，并装上每天的续期任务（续期后 `caddy reload --force` 才会重新读取证书文件）。
@@ -290,3 +291,7 @@ docker compose -f site/deploy/compose.yml --env-file site/deploy/.env up -d --no
 ## 0.1.48 同步
 
 同步上游 0.1.41–0.1.47：土耳其语、应用内反馈、附件、ZIP、工作文件夹和图片生成参考；保留 Okinto 登录、分组路由与余额。正式下载元数据在安装包公开后从本仓库 Release 读取。官网部署和八种语言路径须在线核验，静态构建通过不代表上线。
+
+## 0.1.54 同步
+
+同步 WhatsApp、文档处理、本机技能导入和繁体中文（台湾）。正式部署使用 `wmn1525/AnyModelBot` 的 Release 资产及 `ghcr.io/wmn1525/okbot` 镜像。

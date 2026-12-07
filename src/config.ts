@@ -27,7 +27,7 @@ export interface AppConfig {
     pwshHintDismissed: boolean;
     /** 新手引导（上手清单）的进度，见 src/guide.ts */
     guide: GuideState;
-    /** 界面语言：system 跟随系统，或 zh-CN / en / ja / ko / ru / es / pt / tr；托盘菜单和机器人发出的系统消息也用它（src/i18n） */
+    /** 界面语言：system 跟随系统，或 zh-CN / zh-TW / en / ja / ko / ru / es / pt / tr；托盘菜单和机器人发出的系统消息也用它（src/i18n） */
     lang: LangPref;
   };
   /**
@@ -60,6 +60,20 @@ export interface AppConfig {
    * 命令直接被拒绝。官方 Docker 镜像里打开（默认的容器建不了 bubblewrap 要的命名空间，见 Dockerfile）。
    */
   agent: { mode: "dsh" | "off"; turnTimeoutMs: number; idleTimeoutMs: number; approvalTtlMs: number; pwsh: "auto" | "system"; maxBackground: number; allowLandlock: boolean };
+  /**
+   * 匿名使用统计（src/telemetry）。默认关闭，需要显式启用和配置接收地址。
+   * env：环境变量的意思，off = AMB_TELEMETRY=0 或 DO_NOT_TRACK=1（不记录也不发送，界面上的开关不能改），
+   * on = AMB_TELEMETRY=1（从源码检出运行时也发送）。endpoint：上报地址，空 = 不发送（测试里默认是空）。
+   */
+  telemetry: { enabled: boolean; env: "" | "on" | "off"; endpoint: string };
+}
+
+function telemetryEnv(env: NodeJS.ProcessEnv): "" | "on" | "off" {
+  const v = String(env.AMB_TELEMETRY ?? "").trim().toLowerCase();
+  if (["0", "off", "false", "no"].includes(v)) return "off";
+  // https://consoledonottrack.com 的约定
+  if (["1", "true"].includes(String(env.DO_NOT_TRACK ?? "").trim().toLowerCase())) return "off";
+  return ["1", "on", "true", "yes"].includes(v) ? "on" : "";
 }
 
 export function defaultDataDir(): string {
@@ -132,6 +146,11 @@ export function loadConfig(overrides: { dataDir?: string; env?: NodeJS.ProcessEn
       pwsh: file.agent?.pwsh === "system" ? "system" : "auto",
       maxBackground: num(env.AMB_MAX_BACKGROUND, file.agent?.maxBackground ?? 4),
       allowLandlock: env.AMB_ALLOW_LANDLOCK === "1",
+    },
+    telemetry: {
+      enabled: file.telemetry?.enabled ?? (telemetryEnv(env) === "on"),
+      env: telemetryEnv(env),
+      endpoint: env.AMB_TELEMETRY_URL?.trim() ?? "",
     },
   };
 }

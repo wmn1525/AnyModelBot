@@ -20,6 +20,7 @@ import { HttpError, NOTION_CALLBACK, send, webEvent, consoleConvId, isLoopback, 
 import { systemRoutes } from "./routes/system.js";
 import { modelsRoutes } from "./routes/models.js";
 import { accountRoutes } from "./routes/account.js";
+import { billingRoutes } from "./routes/billing.js";
 import { feedbackRoutes } from "./routes/feedback.js";
 import { settingsRoutes } from "./routes/settings.js";
 import { computerRoutes } from "./routes/computer.js";
@@ -37,6 +38,7 @@ import { foldersRoutes } from "./routes/folders.js";
 import { botsRoutes } from "./routes/bots.js";
 import { skillInstallsRoutes } from "./routes/skill-installs.js";
 import { skillLibraryRoutes } from "./routes/skill-library.js";
+import { dataImportRoutes } from "./routes/data-import.js";
 import { mySkillsRoutes } from "./routes/my-skills.js";
 import { FilePreviews } from "./file-previews.js";
 
@@ -130,7 +132,11 @@ export async function startWebServer(app: App, opts: { port?: number; host?: str
   /** 排进会话队列交给运行时；结束时先移出登记，再通知发消息的请求和所有接上的界面。不抛错 */
   async function runLive(t: LiveTurn, ev: InboundEvent, out: ReplySession = t): Promise<void> {
     let err: Error | undefined;
+    // 这一轮里会话、机器人默认或全局默认的模型变了（已不在列表里的模型被换掉，core/model-check.ts）：done 里告诉界面重新读
+    const models = () => [app.store.getConversation(t.conversationId)?.model ?? "", app.store.getBot(t.botId)?.defaultModel ?? "", app.config.llm.defaultModel].join("\n");
+    let before = "";
     await app.queue.run(t.conversationId === consoleConvId(t.botId) ? `web:${t.botId}:console` : `web:${t.conversationId}`, async () => {
+      before = models();
       try {
         await app.runtime.handle(ev, out, { signal: t.abort.signal });
       } catch (e) {
@@ -140,7 +146,7 @@ export async function startWebServer(app: App, opts: { port?: number; host?: str
     if (err) {
       log.warn("web chat failed", { message: err.message.slice(0, 300) });
       live.end(t, "error", { message: err.message });
-    } else live.end(t, "done", { conversationId: t.conversationId });
+    } else live.end(t, "done", { conversationId: t.conversationId, ...(models() !== before ? { modelChanged: true } : {}) });
   }
 
   // —— 应用内群聊（core/groups.ts）：一轮就是成员会话里的一条网页消息，事件转给接着这个群的界面 ——
@@ -270,7 +276,7 @@ export async function startWebServer(app: App, opts: { port?: number; host?: str
     publicGroup,
     groupMembers,
   };
-  const routes: Route[] = [systemRoutes(ctx), modelsRoutes(ctx), accountRoutes(ctx), feedbackRoutes(ctx), settingsRoutes(ctx), aboutMeRoutes(ctx), collabRoutes(ctx), computerRoutes(ctx), channelsRoutes(ctx), connectionsRoutes(ctx), appsRoutes(ctx), tasksRoutes(ctx), routinesRoutes(ctx), chatRoutes(ctx, filePreviews), attachmentsRoutes(ctx), foldersRoutes(ctx), skillLibraryRoutes(ctx), botsRoutes(ctx, filePreviews), skillInstallsRoutes(ctx), mySkillsRoutes(ctx)];
+  const routes: Route[] = [systemRoutes(ctx), modelsRoutes(ctx), accountRoutes(ctx), billingRoutes(ctx), feedbackRoutes(ctx), settingsRoutes(ctx), aboutMeRoutes(ctx), collabRoutes(ctx), computerRoutes(ctx), channelsRoutes(ctx), connectionsRoutes(ctx), appsRoutes(ctx), tasksRoutes(ctx), routinesRoutes(ctx), chatRoutes(ctx, filePreviews), attachmentsRoutes(ctx), foldersRoutes(ctx), skillLibraryRoutes(ctx), dataImportRoutes(ctx), botsRoutes(ctx, filePreviews), skillInstallsRoutes(ctx), mySkillsRoutes(ctx)];
 
   async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL): Promise<void> {
     const p = url.pathname.slice("/amb/api".length);

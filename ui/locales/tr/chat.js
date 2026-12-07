@@ -12,6 +12,8 @@ export default {
   },
   toBottom: "En alta kaydır",
   copyMessage: "Mesajı kopyala",
+  modelGone: "Geçerli model “{model}” artık bu servisin model listesinde yok. Kaldırılmış ya da adı değişmiş olabilir.",
+  modelGoneSwitch: "Başka bir model seç",
   commandsLabel: "Komutlar",
   commands: {
     stop: "Süren mesajı durdur",
@@ -130,7 +132,7 @@ export default {
     guideTitle: "Merhaba, ben {name}",
     guideBody: "Neler yapabildiğimi görmek için 5 dakika ayır ve kontrol listesini izle.",
     title: "{name} ile sohbete başla",
-    body: "Botunu tam burada dene. Sağ panelden WeChat, Feishu, Telegram, Slack veya Discord bağla.",
+    body: "Botunu tam burada dene. Sağ panelden WeChat, Feishu, Telegram, WhatsApp, Slack veya Discord bağla.",
     sample: "Bana nasıl yardım edebilirsin?",
     helpChip: "Komutlar için /help",
   },

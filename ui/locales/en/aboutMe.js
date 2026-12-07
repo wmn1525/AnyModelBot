@@ -7,6 +7,7 @@ export default {
   sourceChat: "Noted by {bot} · {time}",
   sourceYou: "Edited by you · {time}",
   sourceTeam: "From team memory · {time}",
+  sourceImport: "Imported from {app} · {time}",
   locked: "Bots won't change this back",
   edit: "Edit",
   delete: "Delete",

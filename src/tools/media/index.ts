@@ -93,7 +93,7 @@ export interface MediaPlan {
   estimate?: number;
 }
 
-interface CatalogEntry {
+export interface CatalogEntry {
   model_name: string;
   display_priority?: number;
   supported_endpoint_types?: string[];

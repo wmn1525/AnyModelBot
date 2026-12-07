@@ -1,3 +1,5 @@
+> **0.1.54** · WhatsApp’ı bağlayın, yerel becerileri içe aktarın, PDF ve Office belgelerini okuyun, yanıtlarda formül ve diyagramları görün ve Claude Code veya Codex oturumlarına devam edin. Geleneksel Çince (Tayvan) desteği eklendi. Okinto bakiyesi web konsolunda yüklenir. Kullanım istatistikleri varsayılan olarak kapalıdır ve yalnızca etkinleştirilip `AMB_TELEMETRY_URL` ayarlandığında gönderilir. [Türkçe](./CHANGELOG_tr.md#0154---2026-12-07)
+
 <p align="center">
   <a href="https://github.com/wmn1525/AnyModelBot/releases">
     <img src="docs/assets/brand/logo-eyes.webp" width="120" height="120" alt="okbot Eyes simgesi: sola ve sağa bakan iki dikey hap biçimli göz">
@@ -17,6 +19,7 @@
   <a href="https://bot.okinto.com/tr/">Site</a> |
   <a href="https://github.com/wmn1525/AnyModelBot/releases">İndir</a> |
   <a href="./README.md">简体中文</a> |
+[简体中文](./README.md) | [繁體中文（台灣）](./README_zh-TW.md) | [English](./README_en.md) | [日本語](./README_ja.md) | [한국어](./README_ko.md) | [Русский](./README_ru.md) | [Español](./README_es.md) | [Português (Brasil)](./README_pt.md) | **Türkçe**
   <a href="./README_en.md">English</a> |
   <a href="./README_ja.md">日本語</a> |
   <a href="./README_ko.md">한국어</a> |
@@ -58,8 +61,6 @@ okbot, Windows, macOS ve Linux için kendi bilgisayarında çalışan bir yapay 
 Sohbetler, bellek, dosyalar ve API anahtarları cihazında kalır. Modeller [Okinto](https://api.okinto.com/?utm_source=anymodelbot&utm_campaign=amb_readme) üzerinden gelebilir (oturum aç, kullandıkça öde) veya kendi resmi API anahtarlarından, doğrudan sağlayıcıya gider. okbot'un kendisinin abonelik ücreti yoktur.
 
 Kurulumdan sonra kullanıma hazır: arka plan görevleri, zamanlanmış kurallar ve onayını bekleyen öğeler yerleşiktir.
-
-**0.1.48:** Türkçe, uygulama içi geri bildirim, görsel ve dosya ekleri, ZIP, çalışma klasörleri ve görsel üretim referansları. [Değişiklik günlüğü](./CHANGELOG_tr.md#0148---2026-11-24)
 
 📥 [İndir](#-paketi-indir-ve-çalıştır) · 🌠 [Ekran görüntüleri](#-ekran-görüntüleri) · 🌟 [Özellikler](#-temel-özellikler) · 🆚 [Karşılaştır](#-okbot-vs-grok-bot-openai-dots-ve-claude-duet) · 🔐 [Gizlilik](#-nasıl-çalışır-ve-gizlilik)
 
@@ -135,7 +136,7 @@ Kaynaktan derlemek için gereksinimler: Node.js 22.13+ ve Go 1.26.8+. Docker ima
 
 # 🌠 Ekran görüntüleri
 
-Bu ekran görüntüleri Basitleştirilmiş Çince arayüzü gösterir. Uygulama ayrıca İngilizce, Japonca, Korece, Rusça, İspanyolca ve Portekizceyi (Brezilya) destekler; Ayarlar'dan değiştir.
+Bu ekran görüntüleri Basitleştirilmiş Çince arayüzü gösterir. Uygulama ayrıca Geleneksel Çince (Tayvan), İngilizce, Japonca, Korece, Rusça, İspanyolca, Portekizce (Brezilya) ve Türkçeyi destekler; Ayarlar'dan değiştir.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/chat-dark.webp">
@@ -198,6 +199,7 @@ Bir bot bir sohbet penceresinden fazlasıdır: bir kişiliği, bir varsayılan m
 - **Çalışma klasörleri ve ZIP.** Masaüstü uygulamasında mesaj kutusunun üstünden bir klasör seçin; bot dosyaları yerinde okur ve düzenler (çalışma alanı erişimiyle bu klasördeki değişiklikler her seferinde onay istemez). Bir ZIP'i sohbete sürükleyin; ne yapılacağını söyleyince bot onu güvenle açar.
 - **Görseller oluşturma referansı olarak.** Okinto'e giriş yapıp sohbete görsel ekleyin ve “Görsel oluşturmada referans olarak kullan”ı açın: sağ altta seçili model bunlardan yeni bir görsel oluşturur. Bir görsel oluşturma modeli seçip tek cümleyle de görsel oluşturabilirsiniz. Bir engel olduğunda mesaj kutusunun üstündeki not nedenini söyler.
 - **Bu bilgisayardan beceri içe aktarma.** Masaüstü uygulaması Claude Code, Codex, Cursor ve benzeri araçların bu bilgisayara kurduğu becerileri bulur ve gözden geçirdikten sonra tek seferde Beceri kitaplığıma aktarır; kitaplık her becerinin tek kopyasını tutar, açıp açmamaya her bot kendisi karar verir.
+- **Formüller ve diyagramlar.** Yanıtlarda LaTeX formülleri, Mermaid diyagramları, renkli kod, uyarı kutuları ve dipnotlar yerinde gösterilir; formülün kaynağını kopyalayabilir, diyagramı büyütebilirsin.
 - **Eğik çizgi komutları** olan `/model` ve `/reset` uygulamada ve her sohbet kanalında çalışır. Bir sohbet kanalında `/bot` başka bir bota geçer.
 
 <p align="center">
@@ -266,10 +268,12 @@ Ayrıntılar için [sitemizdeki botlar sayfasına](https://bot.okinto.com/tr/bot
 
 - **Taşınan bellek.** Seninle ilgili şeyler Hakkımda'da durur ve tüm botların paylaşır: bir kez söyle, her bot bilsin; Ayarlar'da görüntüleyebilir, düzenleyebilir veya geri alabilirsin. Botlar bir adres, telefon numarası veya e-postayı kaydetmeden önce sorar. Her botun ve grubun ayrıca kendi belleği vardır; Markdown olarak tutulur ve ayrı durur. Parola veya anahtar gibi görünen içerik kaydedilmez.
 - **Uzun sohbetler kullanılabilir kalır.** Bir bağlam kâhyası, pencere dolmadan önce sıkıştırır veya bir devir özetiyle yeni bir kesim başlatır.
-- **Tüm botların paylaştığı hesaplar.** WeChat, Feishu, Telegram, Slack ve Discord sohbet hesaplarını Ayarlar › Sohbet kanalları altında bir kez ekle. Her bot onları paylaşır ve her kanalın takma adlı birkaç hesabı olabilir. Başka bir botla konuşmak için bir sohbet uygulamasında bir kez `/bot name` gönder.
+- **Tüm botların paylaştığı hesaplar.** WeChat, Feishu, Telegram, Slack, Discord ve WhatsApp sohbet hesaplarını Ayarlar › Sohbet kanalları altında bir kez ekle. Her bot onları paylaşır ve her kanalın takma adlı birkaç hesabı olabilir. Başka bir botla konuşmak için bir sohbet uygulamasında bir kez `/bot name` gönder.
 - **Uygulamaları bağla.** Avatar menüsündeki Uygulamalar ve beceriler, Feishu, Tencent Docs, DingTalk, Amap, Yuque, Notion, GitHub, Linear, Atlassian ve Canva için bağlayıcılarla gelir ve özel MCP bağlayıcıları ekleyebilirsin (uzak sunucular veya yerel komutlar). Bir kez bağla, her bot varsayılan olarak kullanabilsin; bot başına ve araç başına daralt. Salt okunur araçlar hemen çalışır, yazmalar önce sorar ve silmeler veya başka insanlara giden her şey her zaman sorar.
 - **WeChat ve Feishu.** WeChat bağlamak için bir QR kodu tara veya akışlı yanıt kartlarıyla bir Feishu botu bağla. WeChat görüntü ve dosya da taşır.
 - **Telegram, Slack ve Discord.** Ayarlar › Sohbet kanalları içinde bir belirteç yapıştır. Genel bir adres gerekmez. Yanıtlar yazıldıkça görünür ve görüntü ile dosya iki yönde de çalışır. Şimdilik yalnızca doğrudan mesajlar; onaylar ve sorular metinle yanıtlanır.
+- **WhatsApp.** Bağlamak için telefonundaki WhatsApp ile bir QR kodu tara. Genel bir adres gerekmez. Botla kendinle olan sohbette konuş; görüntü ve dosya da gönderebilirsin. Varsayılan olarak yalnızca sana yanıt verir. Resmî bir bot API'si değildir ve WhatsApp bazı hesapları kısıtlayabilir.
+- **Sesli mesajlar.** WhatsApp, Telegram, Discord veya Slack'te sesli mesaj gönder; bot onu metin olarak alır. WeChat platformun kendi dökümünü kullanır.
 - **Çalıştırmanın dört yolu.** Masaüstü uygulaması, komut satırı, Docker veya `127.0.0.1:3600` adresindeki yerel web konsolu.
 
 <p align="center">
@@ -283,9 +287,9 @@ Ayrıntılar için [sitemizdeki botlar sayfasına](https://bot.okinto.com/tr/bot
 ## 🔒 Önce cihazında, göze de kolay
 
 - **Verin sende kalır.** Sohbetler, bellek, dosyalar ve API anahtarları cihazında tutulur. Yerel konsol yalnızca `127.0.0.1` üzerinde dinler ve yalnızca erişim belirteciyle açılır (masaüstü uygulaması her açılışta yenisini üretir).
-- **Sana hesap verir.** Varsayılan olarak bir bot yalnızca sahibine (QR kodunu tarayan WeChat hesabı; Feishu, Telegram, Slack ve Discord'da bağladıktan sonra ona ilk mesajı atan kişi, yani sen) ve izin verdiklerine yanıt verir. Başkası tek satırlık bir uyarı alır ve model çağrılmaz; onları bilgi panelinden veya sohbette `yes <code>` yanıtlayarak içeri alırsın.
+- **Sana hesap verir.** Varsayılan olarak bir bot yalnızca sahibine (QR kodunu tarayan WeChat veya WhatsApp hesabı; Feishu, Telegram, Slack ve Discord'da bağladıktan sonra ona ilk mesajı atan kişi, yani sen) ve izin verdiklerine yanıt verir. Başkası tek satırlık bir uyarı alır ve model çağrılmaz; onları bilgi panelinden veya sohbette `yes <code>` yanıtlayarak içeri alırsın.
 - **Yanıtlar kaybolmaz.** Bir yanıt gönderilmeden önce yerelde kaydedilir; ağ hataları yeniden denenir, gönderme yeniden başlatmadan sonra sürer ve WeChat'in 24 saatlik penceresi kapanmışsa yanıt bekler ve sonraki mesajınla gelir.
-- **Telemetri kapalı tutulur.** Paketlenmiş bilgisayar kullanımı sürücüsündeki telemetri kapatılır ve yerleşik ağ geçidi otomatik güncelleme kapalı çalışır.
+- **Görülebilen ve kapatılabilen kullanım istatistikleri.** Varsayılan olarak uygulama günde bir anonim kullanım raporu gönderir: her özelliğin kaç kez kullanıldığı ve işe yarayıp yaramadığı; sohbetler, dosyalar ve hesap gönderilmez. Ayarlar › Gizlilik ve güvenlik bölümünde gönderilen içeriği olduğu gibi görüp kapatabilirsin; `AMB_TELEMETRY=0` ortam değişkeni de kapatır. Ayrıntılar [docs/privacy_tr.md](./docs/privacy_tr.md#anonymous-usage-statistics) içinde. Paketlenmiş bilgisayar kullanımı sürücüsündeki telemetri kapatılır ve yerleşik ağ geçidi otomatik güncelleme kapalı çalışır.
 - **Uygulama içi güncellemeler.** 0.1.29'dan itibaren kurulu masaüstü uygulamaları Ayarlar → Genel → Güncellemeleri otomatik indir seçeneğini varsayılan olarak açar. Yeni sürümler arka planda iner ve hazır olunca Yeniden başlat ve güncelle sunar. Kurulum senin tıklamanı ve çalışan görev olmamasını ister; elle indirmek için ayarı kapat. 0.1.28 veya daha eskisinde olanlar 0.1.29 veya üstünü bir kez elle kurmalıdır. Docker ve kaynak kurulumları hâlâ elle güncellenir. 0.1.30'dan itibaren bir güncellemeden sonraki ilk açılış neyin değiştiğini gösterir, kenar çubuğundaki hesabının yanındaki güncelleme düğmesi güncellemeyi indirir ve hazır olunca kurmak için yeniden başlar ve değişiklik günlüğü her zaman Ayarlar → Hakkında içindedir.
 - **Açık, koyu veya sistemi izle.** Altı bot karakteri ve gözleri imlecini izler.
 - **Sistem tepsisi ve otomatik başlatma.** Pencereyi kapatınca sistem tepsisine gizlenir; otomatik başlatma macOS ve Windows'ta vardır.
@@ -307,7 +311,7 @@ Ayrıntılar için [sitemizdeki botlar sayfasına](https://bot.okinto.com/tr/bot
 | Nerede çalışır | Kendi bilgisayarın veya sunucun | xAI'nin bulut bilgisayarı | OpenAI'nin bulut bilgisayarı | Anthropic'in bulutu |
 | Modeller | GPT, Claude, Gemini, Grok ve daha fazlası (Okinto veya resmi API üzerinden) | Ağırlıkla xAI'nin Grok modelleri | OpenAI'nin modelleri | Claude (Opus 5.5) |
 | Maliyet | Ücretsiz uygulama, modeller belirteç başına ücretlenir | Abonelik | ChatGPT Pro / Business Premium aboneliği | Claude Pro / Max aboneliği |
-| Nereden ulaşırsın | Masaüstü uygulaması (Windows, macOS, Linux), Docker, WeChat, Feishu, Telegram, Slack, Discord | Masaüstü uygulaması, iPhone | ChatGPT, Slack, Teams | iOS, Android, claude.ai |
+| Nereden ulaşırsın | Masaüstü uygulaması (Windows, macOS, Linux), Docker, WeChat, Feishu, Telegram, Slack, Discord, WhatsApp | Masaüstü uygulaması, iPhone | ChatGPT, Slack, Teams | iOS, Android, claude.ai |
 | Kullanılabilirlik | Şimdi indir | Beta | Seçili pazarlar | Araştırma önizlemesi, ABD bekleme listesi |
 
 okbot da arka planda çalışır: devrettiğin bir görev arka planda bitebilir ve sonucunu sohbet uygulamana gönderebilir; onayını veya yanıtını isteyen her şey kenar çubuğunda “Seni bekliyor” altında görünür. Bir botun attığı her adım görünür ve çalışma alanının dışındaki her şey önce sana sorar.
@@ -345,7 +349,7 @@ Okinto istek günlüklerini tutar; [Güven Merkezi](https://api.okinto.com/trust
 | Model ağ geçidi | [magpie](https://github.com/yetone/magpie) (Go, MIT), paketlenir ve uygulamaca başlatılır |
 | Ajan çalışma zamanı | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (MIT), ayrı bir süreç olarak çalışır |
 | Bilgisayar kullanımı | [Cua Driver](https://github.com/trycua/cua), paketlenmiş |
-| Kanallar | Feishu (uzun bağlantı + akışlı kartlar), WeChat (iLink), Telegram (uzun yoklama), Slack (Socket Mode), Discord (Gateway) |
+| Kanallar | Feishu (uzun bağlantı + akışlı kartlar), WeChat (iLink), Telegram (uzun yoklama), Slack (Socket Mode), Discord (Gateway), WhatsApp (bağlı cihaz, Baileys) |
 | Uygulamaları bağla | Yerleşik bağlayıcılar: Feishu, Tencent Docs, DingTalk, Amap, Yuque, Notion, GitHub, Linear, Atlassian, Canva; özel MCP: Streamable HTTP (SSE uyumlu), yerel komutlar |
 | Testler ve CI | Vitest, GitHub Actions |
 
@@ -356,14 +360,14 @@ Okinto istek günlüklerini tutar; [Güven Merkezi](https://api.okinto.com/trust
 - [x] **Zamanlanmış görevler**: bir botun işi bir zamanlayıcıyla çalıştırmasını sağla (yukarıda kurallar olarak yayınlandı).
 - [x] **Uygulama içi grup sohbetleri**: uygulamada bir grup oluştur ve birkaç botla birden sohbet et.
 - [ ] **Sohbet kanallarında grup sohbetleri**: sohbet kanalları bugün bire bir sohbetleri ele alır.
-- [x] **Çok dilli arayüz**: uygulama Basitleştirilmiş Çince, İngilizce, Japonca, Korece, Rusça, İspanyolca ve Portekizceyi (Brezilya) destekler; Ayarlar'dan değiştir.
+- [x] **Çok dilli arayüz**: uygulama Basitleştirilmiş Çince, Geleneksel Çince (Tayvan), İngilizce, Japonca, Korece, Rusça, İspanyolca, Portekizce (Brezilya) ve Türkçeyi destekler; Ayarlar'dan değiştir.
 - [ ] **macOS bilgisayar kullanımı**: doğrudan kipi daha çok gerçek makinede doğrula ve Beta'dan çıkar.
 - [ ] **E-posta, takvim ve olay tetikleri**: e-posta ve takvim hesaplarını bağla ve kuralların yalnızca bir zamanlayıcıda değil, bir şey olduğu anda çalışmasını sağla (belirli bir kişiden mesaj, başlamak üzere olan bir toplantı). Dışarıdan içerikle tetiklenen çalışmalar daha düşük izin alır, böylece başkasının yazdığı metin botuna emir veremez.
 - [ ] **Her zaman açık barındırma, yedekleme ve taşıma**: bilgisayarın kapalıyken kurallar çalışmaz. Herkesin kendi sunucusuna tek tıklamayla kurmasını, sohbetlerini, belleğini ve hesaplarını taşımasını ve yedekleyip geri yüklemesini olanaklı kıl.
 - [ ] **Kendi MCP sunucularını ekle**: bugün yalnızca yerleşik araçları ve hesapları kullanabilirsin. Bunu açmak GitHub ve Linear gibi hizmetleri kendin bağlamanı sağlar.
 - [ ] **Birlikte çalışan botlar**: bir botun işi bir başkasına vermesini sağla; örneğin farklı modellerle taslak ve gözden geçirme, maliyetler ayrı izlensin.
-- [ ] **Sesli mesaj dökümü**: botlar bugün Telegram sesli mesajlarını duyamaz ve WeChat platformun kendi dökümüne dayanır.
-- [ ] **Bağımsız bir mobil uygulama**: bugün botlarına WeChat, Feishu, Telegram, Slack veya Discord'dan ulaşırsın.
+- [x] **Sesli mesaj dökümü**: WhatsApp, Telegram, Discord ve Slack sesli mesajları bota metin olarak ulaşır; WeChat platformun kendi dökümüne dayanır.
+- [ ] **Bağımsız bir mobil uygulama**: bugün botlarına WeChat, Feishu, Telegram, Slack, Discord veya WhatsApp'tan ulaşırsın.
 
 Başka bir fikrin mi var? Bir [issue](https://github.com/wmn1525/AnyModelBot/issues) aç veya bir [tartışma](https://github.com/wmn1525/AnyModelBot/discussions) başlat. Ele aldığımız maddeler [`roadmap`](https://github.com/wmn1525/AnyModelBot/labels/roadmap) etiketiyle izlenir.
 

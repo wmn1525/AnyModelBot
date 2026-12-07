@@ -1,4 +1,4 @@
-// 代码着色：按需加载 ui/vendor/hljs 里的 highlight.js 核心和语言（scripts/vendor-hljs.mjs 复制进来的约 30 种），
+// 代码着色：按需加载 ui/vendor/hljs 里的 highlight.js 核心和语言（scripts/vendor-hljs.mjs 复制进来的约 40 种），
 // 一个语言只加载一次。认不出的语言、加载失败都按纯文本（不着色）。
 import { escapeHtml, splitHighlighted, LANGS } from "./preview-types.js";
 
@@ -9,6 +9,7 @@ const ALIASES = {
   yml: "yaml", toml: "ini", conf: "ini", cfg: "ini", env: "bash", rs: "rust", kt: "kotlin", kts: "kotlin", cs: "csharp", "c#": "csharp", "c++": "cpp", cc: "cpp", cxx: "cpp", hpp: "cpp",
   h: "c", rb: "ruby", md: "markdown", docker: "dockerfile", make: "makefile", mk: "makefile", golang: "go", jsonc: "json", json5: "json", jsonl: "json", ndjson: "json",
   text: "plaintext", txt: "plaintext", plain: "plaintext", log: "plaintext", groovy: "gradle", postgres: "sql", postgresql: "sql", mysql: "sql", sqlite: "sql",
+  patch: "diff", bat: "dos", batch: "dos", cmd: "dos", ps1: "powershell", pwsh: "powershell", ps: "powershell", tex: "latex", gql: "graphql", objc: "objectivec", "objective-c": "objectivec", proto: "protobuf", pl: "perl",
 };
 
 export function normalizeLang(lang) {

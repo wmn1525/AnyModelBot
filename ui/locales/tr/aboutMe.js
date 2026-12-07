@@ -7,6 +7,7 @@ export default {
   sourceChat: "{bot} not etti · {time}",
   sourceYou: "Sen düzenledin · {time}",
   sourceTeam: "Ekip belleğinden · {time}",
+  sourceImport: "{app} uygulamasından · {time}",
   locked: "Botlar bunu geri değiştirmez",
   edit: "Düzenle",
   delete: "Sil",

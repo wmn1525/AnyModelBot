@@ -1,6 +1,6 @@
 # Importar y administrar habilidades
 
-[简体中文](./skills.md) | [English](./skills_en.md) | [日本語](./skills_ja.md) | [한국어](./skills_ko.md) | [Русский](./skills_ru.md) | Español | [Português (Brasil)](./skills_pt.md) | [Türkçe](./skills_tr.md)
+[简体中文](./skills.md) | [繁體中文（台灣）](./skills_zh-TW.md) | [English](./skills_en.md) | [日本語](./skills_ja.md) | [한국어](./skills_ko.md) | [Русский](./skills_ru.md) | Español | [Português (Brasil)](./skills_pt.md) | [Türkçe](./skills_tr.md)
 
 A partir de AnyModelBot 0.1.24, puedes agregar a un bot flujos de trabajo que ya tengas, en forma de paquetes de habilidades ZIP, para tareas como informes semanales, procesamiento de documentos o investigación.
 
@@ -58,7 +58,8 @@ Las habilidades se ejecutan con los permisos que ya tiene el bot. Una habilidad 
 ## Usar en un chat
 
 - Haz clic en **+** › **Habilidades y apps**, a la izquierda del cuadro de mensaje, para ver las habilidades y apps que este bot puede usar ahora. Al elegir una, se escribe "Usa {nombre} para ayudarme a…" en el cuadro; completa la frase y envíala. El bot decide si la usa.
-- En la configuración, cada habilidad muestra **Activa**, **Activa desde tu próximo mensaje** o **Cargando** junto a su nombre, y debajo una línea **Prueba decir**. Haz clic en esa línea para ponerla en el cuadro de mensaje de este bot.
+- En la lista de habilidades del bot, cada una muestra **Activa**, **Se aplica cuando termine la tarea actual** o **Cargando** junto a su nombre, una etiqueta de origen y una línea de descripción. El interruptor cambia la configuración de la próxima tarea: si el bot está trabajando, activar o desactivar se aplica cuando termine esa tarea. Si no se puede guardar, vuelve a su valor y te pide reintentar.
+- **Ver** abre los detalles: origen, bots que la usan, archivos, fecha de importación, ubicación (puedes copiar la ruta completa), descripción, el ejemplo propio de la habilidad (**Prueba a decir**) si lo tiene y las instrucciones. Se muestran para leer, sin el encabezado YAML; no se ejecutan scripts ni se cargan imágenes externas.
 - Mientras el bot usa una habilidad o una app, el proceso sobre su respuesta muestra "Usando la habilidad · {nombre}" y, para las apps, una línea por herramienta: "Usando {app} · {herramienta}" (con el nombre visible de la herramienta cuando la app lo ofrece). Al terminar la respuesta, se resume en una línea, "Usado: …", que puedes expandir para ver todos los pasos.
 - Pregúntale al bot "¿Qué habilidades tienes?" o "¿Qué apps tienes?" y te dirá cuáles puede usar ahora, cada una con un ejemplo que puedes enviar.
 - Una habilidad cuyo `SKILL.md` indica `disable-model-invocation: true` nunca la usa el bot por su cuenta y no aparece en **Habilidades y apps**. Escribe `/nombre-de-la-habilidad` en un mensaje para usarla.

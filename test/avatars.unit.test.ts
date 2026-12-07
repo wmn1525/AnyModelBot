@@ -11,7 +11,7 @@ import { BOT_AVATARS, CATALOG_AVATARS, PICKABLE_AVATARS, normalizeSettings } fro
 // @ts-expect-error Browser i18n is an unbundled JS module.
 import * as ui from "../ui/lib/i18n.js";
 
-const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
+const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8").replaceAll("\r\n", "\n");
 const src = read("ui/components/avatar.js");
 const block = (name: string) => {
   const m = src.match(new RegExp(`export const ${name} = (\\{[\\s\\S]*?\\n\\});`));

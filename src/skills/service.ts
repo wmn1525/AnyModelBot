@@ -103,6 +103,11 @@ export class UserSkills {
     return lib ? `${own}|${mine}|${lib}` : mine ? `${own}|${mine}` : own;
   }
   list(botId: string): UserSkill[] { return this.index(botId).skills; }
+  /** 这个调用名的技能在这个机器人上开着没有（装的、我存的、库里的） */
+  isOn(botId: string, name: string): boolean {
+    if (!this.store.getBot(botId)) return false;
+    return this.list(botId).some((s) => s.name === name && s.enabled) || this.mine.forBot(botId).some((s) => s.name === name) || this.library.enabledFor(botId).some((e) => e.name === name);
+  }
   /** 模型能不能自己用这个技能：SKILL.md 里 disable-model-invocation 为真时不能（DSH 不把它放进模型的技能目录） */
   modelInvocable(botId: string, skill: Pick<UserSkill, "digest"> & { library?: boolean }): boolean {
     let ok = invocable.get(skill.digest);
@@ -121,14 +126,17 @@ export class UserSkills {
   applied(botId: string): ReadonlyMap<string, string> | undefined { return this.deployed.get(botId); }
   private deployed = new Map<string, Map<string, string>>();
   detail(botId: string, name: string): UserSkill & { instructions: string } {
+    const { skill, read } = this.find(botId, name);
+    return { ...skill, instructions: read() };
+  }
+  /** 找到这个机器人上的技能；说明正文要用时才读（读不到不影响其他字段）。library：装到库条目上的 */
+  find(botId: string, name: string): { skill: UserSkill; read: () => string; library?: LibraryEntry } {
     const skill = this.list(botId).find((s) => s.name === name);
-    if (!skill) {
-      // 装到库条目上的（这个机器人用着的同名库条目被 ZIP / GitHub 替换过）
-      const lib = this.libraryTarget(botId, name);
-      if (!lib) throw new SkillError("not_found", 404);
-      return { ...this.asUserSkill(lib, botId), instructions: this.library.text(lib.id) };
-    }
-    return { ...skill, instructions: fs.readFileSync(path.join(this.root(botId), "packages", skill.digest, "SKILL.md"), "utf8") };
+    if (skill) return { skill, read: () => fs.readFileSync(path.join(this.root(botId), "packages", skill.digest, "SKILL.md"), "utf8") };
+    // 装到库条目上的（这个机器人用着的同名库条目被 ZIP / GitHub 替换过）
+    const lib = this.libraryTarget(botId, name);
+    if (!lib) throw new SkillError("not_found", 404);
+    return { skill: this.asUserSkill(lib, botId), read: () => this.library.text(lib.id), library: lib };
   }
   /** 库条目在一个机器人上的样子（和按机器人存的技能同一种字段） */
   asUserSkill(e: LibraryEntry, botId: string): UserSkill {

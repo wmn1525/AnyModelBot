@@ -31,7 +31,7 @@ const s = t.home.hero.stage;
 const u = t.home.tour.ui;
 const P = t.home.bots.personas;
 const L = t.home.bots.looks;
-const isZh = lang === "zh" || lang === "ja" || lang === "ko";
+const isZh = lang.startsWith("zh") || lang === "ja" || lang === "ko";
 // 要点和"App 界面目前是简体中文"这类提示放在同一行小字里，不再单独占一行
 const meta = [...t.home.hero.trust.map((x) => fmt(x, v)), ...(t.home.hero.appUiNote ? [t.home.hero.appUiNote] : [])];
 // —— 标题：中文逐字、英文逐词拆成小块，--i 是出场次序；关键词里的块另有 --j（扫光的次序）——

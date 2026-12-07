@@ -466,6 +466,48 @@ function WinCase({ name, note, w = 1240, ...app }) {
 const INTERIM_REPLY = "我先看看下载目录里有什么。\n\n找到 12 张截图，按日期分进了 3 个文件夹，顺手挑了一张做封面。\n\n整理好了：截图都在「截图/2026-10」下面，清单和封面在下面。";
 const MD = "支持 **粗体**、`行内代码`、[链接](https://api.okinto.com)：\n\n- 列表项\n- 第二项\n\n```js\nconst ok = true;\n```";
 
+const RICH = String.raw`能量 $E=mc^2$，化学式 $\ce{2H2 + O2 -> 2H2O}$，价格 $5 到 $10。脚注[^1]、==标记==、H<sub>2</sub>O、<kbd>Ctrl</kbd>。
+
+$$
+x = \frac{-b \pm \sqrt{b^2-4ac}}{2a}
+$$
+
+> [!NOTE]
+> 说明：先算 $\Delta$
+
+> [!TIP]
+> 提示
+
+> [!IMPORTANT]
+> 重要
+
+> [!WARNING]
+> 注意
+
+> [!CAUTION]
+> 警告
+
+<details><summary>推导过程</summary>
+
+1. 第一步
+   ${"```"}python
+   d = b*b - 4*a*c
+   ${"```"}
+2. 第二步
+
+</details>
+
+${"```"}mermaid
+flowchart LR
+  A[开始] --> B{通过?}
+  B -->|是| C[完成]
+  B -->|否| A
+${"```"}
+
+写错的公式显示原文：$\nosuch{x}$
+
+[^1]: 脚注排在最后，点编号跳过来`;
+
 function Gallery() {
   const mode = useStore(themeMode);
   const [compare, setCompare] = useState(false);
@@ -691,6 +733,7 @@ const { mounted, leaving } = usePresence(open);   /* design/motion.js：退场�
             <div class="msg-row user"><div class="msg">帮我比较一下几个模型</div><div class="msg-actions"><${CopyButton} text="帮我比较一下几个模型" /><span class="when num">09:24</span></div></div>
             <div class="msg-row assistant last"><div class="work-line"><span>用时 1 分 24 秒</span></div><div class="msg"><${Markdown} text=${MD} /></div>
               <div class="msg-actions"><${CopyButton} text=${MD} /><span class="when num">09:26</span></div></div>
+            <div class="msg-row assistant"><div class="msg"><${Markdown} text=${RICH} /></div></div>
             <div class="msg-row user"><div class="msg">再整理成日报</div></div>
             <div class="msg-row assistant"><div class="work-line live"><span class="shimmer">思考中 12 秒</span></div></div>
             <div class="msg-row assistant live"><div class="work-line live"><span class="shimmer">正在回复 4 秒</span></div><div class="msg"><${Markdown} text="好的，先按群把今天的消息分组，再挑出要你处理的" /></div></div>

@@ -27,7 +27,7 @@ export const RULE_RUN_CAP_MS = 15 * 60_000;
  */
 const COMMON_DENY = ["present", "ask_user_question", "app_connect", "task_start", "task_message", "task_list", "rule_create", "rule_update", "routine_library", "background_pause", "message_bot", "bot_request", "generate_image", "generate_video", "media_models", "media_docs"];
 export const RULE_DENY: Readonly<Record<"observe" | "act", string[]>> = {
-  observe: [...COMMON_DENY, "remember", "forget", "notion_create_page", "notion_update_page"],
+  observe: [...COMMON_DENY, "remember", "forget", "notion_create_page", "notion_update_page", "write_spreadsheet", "write_document"],
   act: COMMON_DENY,
 };
 /** 按前缀拒绝的工具（MCP 的电脑操作，名字随平台变化，没法列全） */
@@ -108,6 +108,8 @@ export interface RuleView {
   resultStyle?: "line" | "brief";
   /** 从任务库建的：任务名按当前语言；任务下架了是 removed */
   source?: { id: string; version: number; params: Record<string, unknown>; title?: string; removed?: boolean };
+  /** 从别的应用导入的：应用，以及开启前还缺什么（关着的才查） */
+  origin?: { app: string; name: string; missing: string[] };
 }
 
 export function whenOf(rule: Pick<RuleRow, "trigger">, withZone = false, l: Lang = currentLang()): string {

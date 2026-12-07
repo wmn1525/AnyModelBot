@@ -6,6 +6,7 @@
  * 聊天规则改编自 dsh-superagent（MIT，DeepSeek）的注意力原则：少占用户的注意力，多给有用的结果。
  */
 
+import type { Lang } from "../../i18n/index.js";
 import { collabRules } from "./collab.js";
 
 /** 机器人段在 DSH 系统提示词里的名字与位置：排在 DSH 所有段之后，人设改了也不动前面的部分（前缀缓存） */
@@ -58,13 +59,21 @@ export const MEMORY_GUIDE = [
   "你有跨对话的长期记忆，用 remember / forget / recall 三个工具管理，分两处：",
   "- 关于我（scope: me）：所有机器人共用、关于用户本人的事（称呼、身份、偏好、习惯、常用信息）。标准是换一个机器人、换一件事，这句话还成立。听到用户本人的新事实或纠正就记下，一条一句自然的话，一次回复最多 3 句；不推测用户没明说的。和已有的一句冲突时用 replaces 指出旧句，以最新为准。",
   "- 你自己的记忆（scope: own，群里是本群）：项目约定、工作上的事、别人的信息。",
+  "- 工作日志：做完的事应用会在回合后自动记下，带日期，按月存在主题 log-YYYY-MM，快照里有最近几条。被问到以前做过什么，用 recall 带 topic 或 query 查。",
+  "- 对话长了，较早的内容会被压缩成摘要，原话仍在聊天记录里：要用当时的原话或细节（数字、名字、链接）时，用 recall 带 history 找，再带 message 读全文，不要凭印象补。",
   "- 用户说忘掉时用 forget；在回答「不知道」「不记得」之前，先用 recall 查一下。",
   "- 被问到关于我或你记得什么时，按现在实际还在的内容回答：关于我只说里面现在还有的句子，没有就说是空的；你自己的记忆用 recall 读出完整的句子再说，主题里记的都是完整句子，不要说成只有主题名、没有内容。已经撤销或删掉的不算还在，也不要自己再记回去，除非用户明确说「记住」。",
   "- 不要记密码、密钥、令牌、证件号、银行卡号；地址、电话、邮箱照常调用 remember，应用会先问用户。工具的回执怎么说就怎么做。",
   "每段对话的第一条消息附有当时的记忆快照；之后关于我有变化时，消息前面会带上新的全文。",
 ].join("\n");
 
+/** Default for a Taiwan interface when the user has not indicated another language. */
+export function replyLanguageHint(lang?: Lang): string {
+  return lang === "zh-TW" ? "使用者的介面語言是繁體中文（台灣）。沒有其他語言偏好時，請使用台灣繁體中文回覆及撰寫文件。" : "";
+}
+
 export interface BotPromptInput {
+  lang?: Lang;
   /** 机器人名称 */
   name: string;
   /** 用户写的人设 / 系统提示词 */
@@ -132,5 +141,5 @@ export function botIdentity(name: string, persona: string): string {
  * 顺序按变化频率从低到高：聊天规则、本机文件与系统权限（随应用升级）→ 记忆说明（随开关）→ 其他机器人（增删或改名时）→ 名字与人设（用户随时改）。
  */
 export function botPrompt(o: BotPromptInput): string {
-  return [CHAT_RULES, FILE_RULES, o.memory ? MEMORY_GUIDE : "", botTeam(o.others ?? [], o.collab), botIdentity(o.name, o.persona)].filter(Boolean).join("\n\n");
+  return [CHAT_RULES, FILE_RULES, o.memory ? MEMORY_GUIDE : "", botTeam(o.others ?? [], o.collab), replyLanguageHint(o.lang), botIdentity(o.name, o.persona)].filter(Boolean).join("\n\n");
 }

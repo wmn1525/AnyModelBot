@@ -1,3 +1,4 @@
+import billing from "./billing.js";
 import templates from "./templates.json" with { type: "json" };
 import scheduled from "./scheduled.js";
 import routines from "./routines.js";
@@ -44,7 +45,11 @@ import troubleshoot from "./troubleshoot.js";
 import ui from "./ui.js";
 import folder from "./folder.js";
 import skillLib from "./skillLib.js";
-export default { skillLib, folder, attach, routines, routineLibrary, aboutMe, collab, feedback, skills, mySkills, skillItems, templates, scheduled, welcome, apps, firstUse, updates, search,
+import skillDetail from "./skillDetail.js";
+import dataImport from "./dataImport.js";
+import telemetry from "./telemetry.js";
+
+export default { billing, telemetry, dataImport, skillDetail, skillLib, folder, attach, routines, routineLibrary, aboutMe, collab, feedback, skills, mySkills, skillItems, templates, scheduled, welcome, apps, firstUse, updates, search,
   official,
   access,
   account,

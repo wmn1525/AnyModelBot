@@ -7,9 +7,10 @@ import { confirmSheet, failed, saved, toast } from "../lib/store.js";
 import { fmtSep } from "../lib/format.js";
 import { t } from "../lib/i18n.js";
 
-/** 来源那一行：{机器人}从对话里记下 · {时间} / 你改过 / 原团队记忆 · {时间} */
+/** 来源那一行：{机器人}从对话里记下 · {时间} / 你改过 / 原团队记忆 · {时间} / 从 {应用} 导入 · {时间} */
 function sourceText(l) {
   if (l.source === "team") return t("aboutMe.sourceTeam", { time: fmtSep(l.createdAt) });
+  if (l.source === "import") return t("aboutMe.sourceImport", { app: l.from || "?", time: fmtSep(l.createdAt) });
   if (l.source === "you") return t("aboutMe.sourceYou", { time: fmtSep(l.updatedAt) });
   return t("aboutMe.sourceChat", { bot: l.botName || "?", time: fmtSep(l.updatedAt) });
 }

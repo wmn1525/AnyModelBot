@@ -29,4 +29,5 @@ import collab from "./collab.js";
 import feedback from "./feedback.js";
 import attachments from "./attachments.js";
 import folders from "./folders.js";
-export default { folders, attachments, aboutMe, collab, feedback, connections, apps, skills, mySkills, media, activity, magpie, app, cu, approvals, pwsh, desktop, tasks, channel, web, cli, rules, delivery, access, diag, account, agent, runtime, modelflare, official } satisfies TranslatedCatalog;
+import dataImport from "./dataImport.js";
+export default { dataImport, folders, attachments, aboutMe, collab, feedback, connections, apps, skills, mySkills, media, activity, magpie, app, cu, approvals, pwsh, desktop, tasks, channel, web, cli, rules, delivery, access, diag, account, agent, runtime, modelflare, official } satisfies TranslatedCatalog;

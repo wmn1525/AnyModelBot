@@ -21,6 +21,9 @@ export async function requestNotify() {
 export function plainSnippet(text, max = 120) {
   const s = String(text || "")
     .replace(/```[\s\S]*?```/g, () => ` ${t("notify.code")} `)
+    .replace(/\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\begin\{(\w+\*?)\}[\s\S]*?\\end\{\1\}/g, () => ` ${t("notify.formula")} `)
+    .replace(/\\[()]/g, "")
+    .replace(/\[\^[^\]\s]+\](?::[^\n]*)?|<\/?[a-z][^<>]*>/gi, "")
     .replace(/!\[[^\]]*\]\([^)]*\)/g, () => ` ${t("notify.image")} `)
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/[`*_#>|~]/g, "")

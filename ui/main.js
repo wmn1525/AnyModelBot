@@ -31,7 +31,9 @@ import { BotAvatar, MAIN_CHAR } from "./components/avatar.js";
 import { Onboarding } from "./screens/onboarding.js";
 import { CoachMark } from "./components/guide.js";
 import { WhatsNewHost, openWhatsNew } from "./components/whats-new.js";
+import { TelemetryNote, TelemetryPreviewHost, openTelemetryPreview, trackSettingsTab, trackView } from "./components/telemetry.js";
 import { FeedbackHost } from "./components/feedback.js";
+import { BillingHost } from "./components/billing.js";
 import { SkillDetailHost } from "./components/skill-detail.js";
 import { LocalImportHost } from "./components/local-import.js";
 import { LibraryAddHost } from "./components/library-add.js";
@@ -282,6 +284,13 @@ function App() {
     guideConnected.current = connected;
     if (connected) loadGuide();
   }, [connected, account?.state]);
+  // 匿名使用统计：打开了哪个页面（只有页面名，见 components/telemetry.js）
+  useEffect(() => {
+    if (!mf) return;
+    if (!connected) return void trackView("onboarding");
+    trackView(searchOpen ? "search" : route.view);
+    if (route.view === "settings" && !searchOpen) trackSettingsTab(route.tab);
+  }, [!!mf, connected, route.view, route.tab, searchOpen]);
   // 升级后第一次进到主界面：弹一次"更新了什么"（全新安装、首次登录引导时不弹）
   useEffect(() => {
     if (!connected) return;
@@ -744,11 +753,12 @@ function App() {
           onOpenSearch=${openSearch} />`}
     ${!sideOff && html`<${Splitter} class="split-side" size="--side-w" label=${t("app.resizeSide")} value=${sideW} room=${room("--panel-track")} onCommit=${(v) => setPrefs({ sideW: v })} />`}
     <main class="main">
+      <${TelemetryNote} settings=${settings} onChanged=${reloadSettings} onView=${openTelemetryPreview} />
       ${mf.keyChangeNotice && html`<div class="key-change-note"><${Notice} action=${html`<${IconButton} icon="close" label=${t("common.close")} onClick=${async () => { await api("/account/key-notice", { method: "DELETE" }); reloadMf(); }} />`}>${t("firstUse.keyChanged")}<//></div>`}
       <div class="route-content" inert=${searchOpen || undefined}>
       ${view === "chat" && bot && html`<${ChatScreen} key=${bot.id} bot=${bot} models=${models} modelsError=${modelsError} reloadModels=${reloadModels}
         initialFocus=${{ id: route.messageId, query: route.query, nonce: messageJump }} onBackToSearch=${fromSearch ? () => openSearch() : undefined}
-        defaultModel=${settings && settings.defaultModel} infoOpen=${panelOpen} onToggleInfo=${togglePanel}
+        defaultModel=${settings && settings.defaultModel} onDefaultModelStale=${reloadSettings} infoOpen=${panelOpen} onToggleInfo=${togglePanel}
         onWorking=${onWorking} pending=${pending[bot.id] || 0} serverBusy=${!!agentWorking[bot.id]} onOpenSettings=${openSettings} onOpenBotSettings=${openBotSettings} onBotUpdated=${onBotUpdated}
         account=${managed ? account : null} onAccount=${setAccount} cuBlocked=${cuBlocked.includes(bot.id)} />`}
       ${view === "discover" && html`<${DiscoverScreen} catalog=${catalog} onOpen=${openCatalog} onTemplates=${() => openTemplates("discover")} />`}
@@ -761,7 +771,7 @@ function App() {
         expanded=${workExpanded && expandedState?.via === "app"} onExpand=${(open) => setExpandedState(open ? { scope: resourceScope, via: "app" } : null)}
         frameHost=${workHost} panelOpen=${panelOpen} onTogglePanel=${togglePanel} onEntry=${(entry) => setAppEntry({ catalogId: appCatalogId, entry })}
         onInstalled=${onInstalled} onBotUpdated=${onBotUpdated} onOpenBotSettings=${openBotSettings} onOpenSettings=${openSettings}
-        chatProps=${{ models, modelsError, reloadModels, defaultModel: settings && settings.defaultModel, onWorking, pending: (bot && pending[bot.id]) || 0, serverBusy: !!(bot && agentWorking[bot.id]), onOpenSettings: openSettings, onOpenBotSettings: openBotSettings, onBotUpdated, account: managed ? account : null, onAccount: setAccount, cuBlocked: !!(bot && cuBlocked.includes(bot.id)) }} />`}
+        chatProps=${{ models, modelsError, reloadModels, defaultModel: settings && settings.defaultModel, onDefaultModelStale: reloadSettings, onWorking, pending: (bot && pending[bot.id]) || 0, serverBusy: !!(bot && agentWorking[bot.id]), onOpenSettings: openSettings, onOpenBotSettings: openBotSettings, onBotUpdated, account: managed ? account : null, onAccount: setAccount, cuBlocked: !!(bot && cuBlocked.includes(bot.id)) }} />`}
       ${view === "group" && routedGroup && bots && html`<${GroupScreen} key=${routedGroup.id} group=${routedGroup} bots=${bots} models=${models} modelsError=${modelsError} reloadModels=${reloadModels} defaultModel=${settings?.defaultModel} account=${managed ? account : null} onEdit=${() => setGroupSheet({ group: routedGroup })} onOpenSettings=${openSettings} onChanged=${reloadGroups}
         initialFocus=${{ id: route.messageId, query: route.query, nonce: messageJump }} onBackToSearch=${fromSearch ? () => openSearch() : undefined} />`}
       ${view === "conversation" && html`<${ConversationHistoryScreen} key=${route.conversationId} conversationId=${route.conversationId} initialFocus=${{ id: route.messageId, query: route.query, nonce: messageJump }} onBack=${() => openSearch()} onBot=${openChat} bots=${bots || []} />`}
@@ -807,10 +817,12 @@ function App() {
     ${groupSheet && bots && html`<${GroupSheet} group=${groupSheet.group} bots=${bots} onClose=${() => setGroupSheet(null)}
       onSaved=${async (g) => { setGroupSheet(null); await reloadGroups(); openGroup(g.id); }} />`}
     <${WhatsNewHost} update=${update} onUpdateChanged=${reloadUpdate} />
+    <${TelemetryPreviewHost} />
     <${PairChatHost} />
     <${RoutineHost} bots=${bots || []} models=${models} defaultModel=${settings?.defaultModel || ""} account=${managed ? account : null} onBotsChanged=${reloadBots} />
     <${AppDialogHost} bots=${bots || []} chatBot=${!searchOpen ? appChatTarget : null} onOpenSettings=${(tab) => openSettings(tab)} />
     <${FeedbackHost} />
+    <${BillingHost} account=${managed ? account : null} />
     <${DialogHost} />
   </div>`;
 }

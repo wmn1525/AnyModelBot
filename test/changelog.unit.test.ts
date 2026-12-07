@@ -22,7 +22,9 @@ describe("更新日志", () => {
     const en = changelogSection(fs.readFileSync("CHANGELOG_en.md", "utf8"), version);
     expect(zh).toBeTruthy();
     expect(en).toBeTruthy();
-    expect(notes.startsWith(`${zh}\n\n---\n\n${en}`)).toBe(true);
+    const tw = changelogSection(fs.readFileSync("CHANGELOG_zh-TW.md", "utf8"), version);
+    expect(tw).toBeTruthy();
+    expect(notes.startsWith(`${zh}\n\n---\n\n${tw}\n\n---\n\n${en}`)).toBe(true);
   });
 
   it("这个版本没写更新日志：脚本失败，发布流程开始就停下", () => {

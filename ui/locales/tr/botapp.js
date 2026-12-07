@@ -24,6 +24,7 @@ export default {
     "channel-send": "Sohbet kanallarına kendiliğinden mesaj gönderir",
     "computer-use": "Bilgisayarını kullanır",
     accounts: "Bağladığın hesapları kullanır",
+    castaly: "Castaly’de üretim yap (kullanım ücretlidir)",
   },
   intro: {
     hello: "Merhaba, ben {name}.",

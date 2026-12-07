@@ -19,6 +19,10 @@ export default {
     {
       "text": "电脑操作驱动（Cua）的遥测环境变量被置 0；magpie 的自动更新被关闭。",
       "path": "src/agent/cua-driver.ts · src/magpie/supervisor.ts"
+    },
+    {
+      "text": "使用统计默认关闭。启用后查看报告预览。只有明确配置 `AMB_TELEMETRY_URL` 并显示过统计说明后，报告才会发到该地址。接收服务的数据处理规则由部署者提供。",
+      "path": "src/telemetry/schema.ts"
     }
   ]
 };

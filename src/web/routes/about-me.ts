@@ -7,7 +7,7 @@ const ERR = { empty: "aboutMe.empty", tooLong: "aboutMe.tooLong", secret: "about
 
 /** 给界面的一句：机器人记下的标是哪个机器人（被删了的照旧显示当时的名字） */
 export function publicLine(l: AboutLine) {
-  return { id: l.id, text: l.text, source: l.source, locked: l.locked, botId: l.botId ?? "", botName: l.botName ?? "", createdAt: l.createdAt, updatedAt: l.updatedAt, sensitive: l.sensitive ?? "" };
+  return { id: l.id, text: l.text, source: l.source, locked: l.locked, botId: l.botId ?? "", botName: l.botName ?? "", from: l.importedFrom ?? "", createdAt: l.createdAt, updatedAt: l.updatedAt, sensitive: l.sensitive ?? "" };
 }
 export function publicChange(h: AboutChange & { undoable?: boolean }) {
   return { id: h.id, at: h.at, op: h.op, text: (h.op === "delete" ? h.before?.text : h.after?.text) ?? "", old: h.op === "edit" ? (h.before?.text ?? "") : "", by: h.by, botId: h.botId ?? "", botName: h.botName ?? "", conversationId: h.conversationId ?? "", undone: !!h.undoneAt, undoOf: h.undoOf ?? "", undoable: !!h.undoable };

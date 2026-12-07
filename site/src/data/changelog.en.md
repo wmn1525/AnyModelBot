@@ -1,8 +1,65 @@
 # Changelog
 
-[简体中文](./CHANGELOG.md) | English | [日本語](./CHANGELOG_ja.md) | [한국어](./CHANGELOG_ko.md) | [Русский](./CHANGELOG_ru.md) | [Español](./CHANGELOG_es.md) | [Português (Brasil)](./CHANGELOG_pt.md) | [Türkçe](./CHANGELOG_tr.md)
+[简体中文](./CHANGELOG.md) | [繁體中文（台灣）](./CHANGELOG_zh-TW.md) | English | [日本語](./CHANGELOG_ja.md) | [한국어](./CHANGELOG_ko.md) | [Русский](./CHANGELOG_ru.md) | [Español](./CHANGELOG_es.md) | [Português (Brasil)](./CHANGELOG_pt.md) | [Türkçe](./CHANGELOG_tr.md)
 
 This covers changes you'll notice in the app. For older versions, see the [GitHub releases](https://github.com/wmn1525/AnyModelBot/releases).
+
+## 0.1.54 - 2026-12-07
+
+### New
+
+- Connect WhatsApp, import local skills, read PDF and Office documents, render formulas and diagrams in replies, and continue Claude Code or Codex sessions. Traditional Chinese (Taiwan) is available.
+- Okinto accounts top up in the web console. Usage statistics are off by default and send only after opt-in and configuration of `AMB_TELEMETRY_URL`.
+
+## 0.1.53 - 2026-12-03
+
+### New
+
+- **Anonymous usage statistics:** by default the app sends one anonymous report a day with how often each feature is used and whether it worked, plus a few facts about the setup (such as which chat apps are connected). No conversations, files, bot names or account details. It shows us what works and what often fails. You see a notice before the first report; Settings → Privacy & security shows the exact report and turns it off, and on the command line or in Docker you can turn it off with `AMB_TELEMETRY=0` or `DO_NOT_TRACK=1`.
+
+## 0.1.52 - 2026-12-03
+
+### New
+
+- **WhatsApp:** add WhatsApp under Settings › Chat channels and scan the QR code with WhatsApp on your phone (Linked devices › Link a device). No public address and no business account needed. Then chat with your bot in your "Message yourself" chat: the messages that start with the bot's name are its replies. Pictures and files work both ways, and a reply is sent once it's finished. By default it only replies in that chat; messages other people send you are never read or answered. If the bot has its own number, turn on "Other people can ask to use it". This links your computer to your WhatsApp as a device. It isn't an official bot API, and WhatsApp may restrict some accounts, as the screen says before you scan. In Portuguese and Spanish, the getting-started checklist now connects WhatsApp first.
+- **New catalog bot, Castaly:** a workbench for images and videos, pinned at the top of the sidebar. It breaks a poster series, a product set or a short film into works and finishes them one by one, remembering your characters, products, looks and standing rules. Save what you make often as recipes and arrange the home page your way. It generates on Castaly with the Modelflare account you're signed in with: results appear on castaly.ai, and what you made there can be brought in. It can also upscale videos and smooth them with frame interpolation. Publishing to the Castaly community, withdrawing a post and deleting creation records always ask you first.
+- **Continue a Claude Code or Codex session:** when you create a bot in the desktop app, you can pick a Claude Code or Codex session on this computer. The whole conversation comes over as it is, and you carry on here.
+
+### Improvements and fixes
+
+- **Long conversations remember more:** context compaction no longer starts too early (models with a 128k window used to compact at around 30,000 tokens), and the summary is now written for a personal assistant: who you are, what you want, your preferences and corrections, what's done and what's still open. When a conversation moves to a new segment, the handover note keeps what still holds from the previous note, so earlier things survive several handovers. If the old session can't be restored, the new one still starts with your memory and the recent messages.
+- **Work log and looking back:** bots keep a dated work log of what was finished and decided. The latest 10 entries open each conversation, and you can read and delete them on the memory page. When main memory is full, new memories are no longer dropped silently: the bot tidies up first and stores the rest under topics. Bots can also look up what was said earlier in the same conversation.
+
+## 0.1.51 - 2026-12-02
+
+### New
+
+- **Read PDF, Word, Excel and PowerPoint; create Excel and Word files:** drag a PDF, Word (.docx), Excel (.xlsx) or PowerPoint (.pptx) file into web chat, up to 30 MiB each, and the bot reads its text: PDFs page by page, Word with headings, lists and tables, Excel sheet by sheet, PowerPoint with speaker notes. In agent mode the bot keeps reading long documents and can also read documents sent from chat apps. Bots can also put data into Excel spreadsheets and write content as Word documents. Old .doc / .xls / .ppt files, files with an open password and scans without text can't be read, and you're told why when you add them.
+- **Fallback model when the main one fails:** in agent mode, when the main model is temporarily unavailable (server errors, no available route, rate limits or no response for minutes) and still fails after the automatic retries, the rest of the turn uses a fallback model and the reply says so first; the next message tries the main model again. Problems such as low balance or an invalid key don't trigger a switch. You can turn it off or choose the fallback model in the bot's settings.
+
+### Improvements and fixes
+
+- **Retired models are replaced automatically:** if the model saved for a bot or chat no longer exists on the current service (retired or renamed), it's replaced before the message is sent with the newest model of the same family, or with the default model when there's none, and the reply mentions it. Scheduled rules check before they run. Web chat warns above the message box and lets you pick another model.
+- **The × on notices works on Windows:** notices at the top of the window (such as the one after switching keys) are no longer covered by the window's minimize and close buttons.
+
+## 0.1.50 - 2026-12-01
+
+### New
+
+- **Formulas, diagrams and fuller Markdown:** LaTeX formulas and Mermaid diagrams in replies are drawn in place. You can copy a formula's source, enlarge a diagram or view its source. Finished code blocks are highlighted by language, and callouts, footnotes, collapsible `<details>` and code, tables and formulas inside lists work too. A `$` in a price or path isn't taken for a formula, and anything malformed or unavailable shows its original text. Chats, groups, message history and the preview panel all behave the same, and code and formulas in your own messages are shown too.
+- **Import data page in Settings:** nothing can be imported in this version yet. The WorkBuddy import method is still being confirmed, and QwenWork, Claude Code, Codex and Doubao Work are coming soon. Skills are still imported in My skill library.
+
+### Improvements and fixes
+
+- **Skill details are easier to read:** the dialog is wider and at most three quarters of the window tall, with the title and close button always in view. Source, bots using the skill, files, import time and location are listed separately, and you can copy the full path. Long descriptions expand, and instructions are laid out for reading without the YAML header or remote images. A part that can't be read can be retried by itself.
+- **Clearer skill list:** each row shows the name, the real status, a source tag and one line of description that no longer cuts English words in half. Example prompts moved to the details. While a bot is working, turning a skill on or off says it takes effect after the current task ends. If a change can't be saved, the switch goes back and asks you to try again.
+
+## 0.1.49 - 2026-11-26
+
+### New
+
+- Added Traditional Chinese (Taiwan). Select 繁體中文（台灣） in Settings → General → Language, or follow the system language.
+- Traditional Chinese covers the desktop and web interfaces, tray and system messages, skill and task libraries, and workspaces and examples for all four built-in bots.
 
 ## 0.1.48 - 2026-11-24
 
@@ -17,8 +74,6 @@ This covers changes you'll notice in the app. For older versions, see the [GitHu
 
 - **Commands and the local console:** Linux agent commands run only when the bubblewrap sandbox is available, the command-line console now requires an access token, and web previews further isolate page scripts from other files.
 - **Okinto integration:** retains Okinto sign-in, model groups, balances, cost confirmations and direct official API keys, with the release notes and development guides updated in all eight README languages.
-
-## 0.1.48 - 2026-11-25
 
 ### New
 

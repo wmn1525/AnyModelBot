@@ -323,9 +323,11 @@ describe.skipIf(!runtime)("提示词约定", () => {
    * 不进提示词。之后 12,676，上限跟着调高到 12,900。
    * 本机文件与系统权限（PRD 2026-11-20 R11）：整理文件走文件操作与批准、不拿辅助功能 / 屏幕录制当前提、系统授权框不由机器人自称弹出，
    * 这一段（约 240）是修这个问题本身。之后 13,036，上限跟着调高到 13,100。
+   * 长对话（2026-12-03）：工作日志和回查更早的原话是功能本身：记忆说明多两条（约 165），recall 加上 history、message 两个参数
+   * 和说明（约 400）。之后 13,608，上限跟着调高到 13,650。
    * 缩短了就调低；要调高，在提交说明里写清原因。
    */
-  const BUDGET = 13_100;
+  const BUDGET = 13_650;
   it("我们的提示词加工具定义不超过字符数上限", async () => {
     const prompt = agentPersona({ computerUse: true }).length + botPrompt({ name: "小蓝", persona: PERSONA, memory: true }).length;
     const tools = JSON.stringify(await ourTools()).length;
@@ -364,7 +366,7 @@ describe.skipIf(!runtime)("提示词约定", () => {
 describe("渠道说明与第一条消息", () => {
   it("每个渠道一句；什么附加内容都没有时就是用户消息本身", () => {
     expect(placeLine({ channel: "feishu", kind: "group" })).toBe("飞书群聊（支持 Markdown）");
-    expect(placeLine({ channel: "web", kind: "dm" })).toBe("本机网页对话（支持 Markdown）");
+    expect(placeLine({ channel: "web", kind: "dm" })).toBe("本机网页对话（支持 Markdown、LaTeX 公式和 Mermaid 图表）");
     expect(segmentInput({ text: "你好" })).toBe("你好");
     // 开着记忆但还没有记忆：照样说明是空的
     expect(segmentInput({ memory: "", text: "你好" })).toContain("（目前为空）");
@@ -391,7 +393,7 @@ describe("机器人段：宿主写文件，amb-prompt 插件每次模型请求�
     const { host, done } = hostFor();
     try {
       const text = fs.readFileSync((host as any).writePatch("m"), "utf8");
-      expect(text).toContain(`- id: system-prompt\n  config:\n    personaPrefix: ${JSON.stringify(agentPersona())}\n    includeHarnessIdentity: false\n- insert:\n`);
+      expect(text).toContain(`- id: system-prompt\n  config:\n    personaPrefix: ${JSON.stringify(agentPersona())}\n    includeHarnessIdentity: false\n`);
       expect(text).toContain(`    - id: amb-prompt\n      name: ${JSON.stringify(path.join("/rt", "plugins", "amb-prompt.mjs"))}\n`);
       const env = (host as any).env();
       expect(env.AMB_PROMPT_FILE).toBe(host.promptFile);

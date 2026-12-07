@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { html, Button, Icon, Sheet, Switch, Skeleton } from "./ui.js";
-import { openGithub } from "./skill-library.js";
+import { OneLine } from "./full-text.js";
 import { api, uploadSkillZip } from "../lib/api.js";
-import { confirmSheet, failed, saved, toast } from "../lib/store.js";
+import { confirmSheet, failed, saved } from "../lib/store.js";
 import { t, has } from "../lib/i18n.js";
 import { fold } from "../lib/text-fold.js";
-import { fillChat, installedExample, loadBotSkills, setBotSkills, skillReady, skillReadyToast, useBotSkills } from "../lib/usage.js";
+import { installedExample, loadBotSkills, setBotSkills, skillReady, skillReadyToast, useBotSkills } from "../lib/usage.js";
 import { CHIPS, LIST_FOLD_AT, LIST_SEARCH_AT, chipCounts, inChip, kindOf, matches, openSkillDetail, skillsFilter, sortSkills } from "../lib/my-skills.js";
 import { openLibraryAdd, openLocalImport, reasonText } from "../lib/my-library.js";
 import { useLang } from "../lib/i18n.js";
@@ -15,36 +15,25 @@ const errorText = (e) => e?.data?.code === "mine_name" ? t("mySkills.list.mineNa
   : has(`botSettings.skills.errors.${e?.data?.code}`) ? t(`botSettings.skills.errors.${e.data.code}`)
   : ["name_on", "bot_full", "in_use"].includes(e?.data?.code) ? reasonText(e.data.code) : e?.message || t("common.error");
 
-/** 来源：GitHub 安装的带仓库（点了在浏览器打开），ZIP 导入的（含 0.1.35 及以前导入、没有记录的）是本地 ZIP，对话里存下的是我的技能 */
-function SourceLine({ source }) {
-  if (source?.type === "mine") return html`<div class="sub skill-source-line">${t("mySkills.list.sourceMine")}</div>`;
-  if (source?.type === "local") return html`<div class="sub skill-source-line">${t("skillLib.sourceLine", { source: t("skillLib.sourceLocal") })}</div>`;
-  if (source?.type !== "github") return html`<div class="sub skill-source-line">${t("botSettings.skills.sourceZip")}</div>`;
-  const repo = `${source.owner}/${source.repo}`;
-  return html`<div class="sub skill-source-line">${t("botSettings.skills.sourceGithub", { repo: "" })}<a href=${source.url} onClick=${(e) => (e.preventDefault(), openGithub(source.url))}>${repo}<${Icon} name="ext" size="xs" /></a></div>`;
-}
-
-/** 名字旁的生效状态：已生效 / 下一条消息起生效（机器人正在跑任务） / 加载中（关掉的不标） */
-function StateBadge({ state }) {
-  if (!["active", "waiting", "loading"].includes(state)) return null;
-  return html`<span class=${`badge ${state === "active" ? "ok" : "warn"} skill-state`}>${t(`chat.use.state.${state}`)}</span>`;
-}
+/** 名字旁的轻量来源标签（仓库、位置这些在详情里） */
+const sourceTag = (skill) => t(`botSettings.skills.tag.${kindOf(skill)}`);
 
 /**
- * 常驻的一行「试试这样说」：点了打开这个机器人的对话，把这句填进输入框。模型不能自己用的技能改成说明怎么用。
- * 关着的（所有来源）置灰、不能点
+ * 名字旁的生效状态：已生效 / 当前任务结束后生效（这次任务还用原来的配置，开和关都一样） / 加载中。
+ * 稳定关着的不写
  */
-function TryLine({ botId, skill }) {
-  if (!skill.enabled) return skill.example && skill.modelInvocable !== false ? html`<button type="button" class="text skill-try" disabled>${t("chat.use.try", { example: skill.example })}</button>` : null;
-  if (skill.modelInvocable === false) return html`<div class="sub skill-try">${t("botSettings.skills.manualOnly", { name: skill.name })}</div>`;
-  if (!skill.example) return null;
-  return html`<button type="button" class="text skill-try" title=${t("chat.use.fillTitle")} onClick=${() => fillChat(botId, skill.example)}>${t("chat.use.try", { example: skill.example })}</button>`;
+function StateBadge({ skill }) {
+  const state = skill.closing ? "waiting" : skill.enabled ? skill.state : "";
+  if (!["active", "waiting", "loading"].includes(state)) return null;
+  return html`<span class=${`badge ${state === "active" ? "ok" : "warn"} skill-state`}>${t(`botSettings.skills.state.${state}`)}</span>`;
 }
 
 /**
  * 机器人设置的技能区：一个列表，导入的技能和「我的技能」在一起（每个机器人都列出全部「我的技能」，在这里打开的算开着）。
  * 开着的在前、关着的在后，组内按显示的名字排；超过 10 个时顶上出搜索框和筛选胶囊，选「全部」且不在搜索时先显示 20 个。
  * 「我的技能」的行：「查看」「管理」和开关（只影响这个机器人）；其他来源：「查看」「删除」和开关。
+ * 一行两层（PRD 2026-11-25 R3）：名字、状态、来源标签，下面至多一句描述；示例口令、仓库这些在详情里。
+ * 开关是保存下来的下一任务配置：保存时这一行不能再切，没保存上恢复原值并在行里说一句。
  */
 export function Skills({ botId, botName = "", onBrowse }) {
   const lang = useLang();
@@ -56,6 +45,9 @@ export function Skills({ botId, botName = "", onBrowse }) {
   const [busy, setBusy] = useState(false);
   const [detail, setDetail] = useState(null);
   const [fresh, setFresh] = useState("");
+  // 正在保存的那一行、没保存上的那些行（按行的 key）
+  const [saving, setSaving] = useState("");
+  const [unsaved, setUnsaved] = useState(() => new Set());
   const [q, setQ] = useState("");
   const [chip, setChip] = useState("all");
   const [all, setAll] = useState(false);
@@ -106,32 +98,55 @@ export function Skills({ botId, botName = "", onBrowse }) {
     skillReadyToast((state) => t(`botSettings.skills.imported.${state}`, { name }), added ? skillReady(added) : "loading", botId, detail.name, installedExample(added || detail, name));
     setFresh(detail.name);
   });
-  const toggle = (skill, enabled) => run(async () => {
-    // 库里的条目：只改这个机器人的开关（同名已开着、容量满了就说原因，不自动关别的）
-    if (skill.library) {
-      const r = await api(`/skill-library/items/${encodeURIComponent(skill.library.id)}/bots/${encodeURIComponent(botId)}`, { method: "PUT", body: { on: enabled } });
-      setSkills(r.skills);
-      if (enabled) toast(t(r.state === "waiting" || r.state === "loading" ? "skillLib.toggleWaiting" : "skillLib.toggleOn"));
-      else saved();
-      return;
-    }
+  const keyOf = (skill) => (skill.library ? `l:${skill.library.id}` : `${kindOf(skill) === "mine" ? "m" : "s"}:${skill.name}`);
+  const markUnsaved = (key, on) => setUnsaved((set) => {
+    const next = new Set(set);
+    if (on) next.add(key);
+    else next.delete(key);
+    return next;
+  });
+  const toggle = async (skill, enabled) => {
+    if (saving || working.current) return;
+    const key = keyOf(skill);
+    setSaving(key);
+    markUnsaved(key, false);
     try {
-      const r = await api(`${base}/${encodeURIComponent(skill.name)}`, { method: "PUT", body: { enabled } });
+      // 库里的条目：只改这个机器人的开关（同名已开着、容量满了就说原因，不自动关别的）
+      const r = skill.library
+        ? await api(`/skill-library/items/${encodeURIComponent(skill.library.id)}/bots/${encodeURIComponent(botId)}`, { method: "PUT", body: { on: enabled } })
+        : await api(`${base}/${encodeURIComponent(skill.name)}`, { method: "PUT", body: { enabled } });
       setSkills(r.skills);
       saved();
     } catch (e) {
       // 「我的技能」打开时重名：这个机器人上已有同名的技能
-      if (kindOf(skill) === "mine" && e?.data?.code === "reserved_name") throw new Error(t("mySkills.list.nameTaken", { bot: botName, name: skill.name }));
-      throw e;
+      if (kindOf(skill) === "mine" && e?.data?.code === "reserved_name") failed(t("mySkills.list.nameTaken", { bot: botName, name: skill.name }));
+      // 有明确原因的（同名、容量、已不在）照原因说；其余是没保存上
+      else if (e?.data?.code) failed(errorText(e));
+      else markUnsaved(key, true);
+      // 以实际保存的为准（可能已经保存上，只是没收到回应）
+      await loadBotSkills(botId).then((list) => {
+        const now = (list || []).find((x) => keyOf(x) === key);
+        if (now && now.enabled === enabled) markUnsaved(key, false);
+      }).catch(() => {});
+    } finally {
+      setSaving("");
+      // 保存时开关是禁用的，焦点会丢：还在页面空处就还给这一行的开关
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (document.activeElement === document.body) document.querySelector(`.skill-list [data-row="${CSS.escape(key)}"] [role=switch]`)?.focus({ preventScroll: true });
+      }));
     }
-  });
+  };
   const remove = (skill) => run(async () => {
     if (!await confirmSheet({ title: t("botSettings.skills.removeTitle", { name: skill.name }), body: t("botSettings.skills.removeBody"), confirmLabel: t("common.delete"), danger: true })) return;
     const r = await api(`${base}/${encodeURIComponent(skill.name)}`, { method: "DELETE" });
     setSkills(r.skills);
     saved();
   });
-  const view = (skill, manage = false) => skill.library ? openSkillDetail({ botId, name: skill.name, kind: "library", id: skill.library.id }) : openSkillDetail({ botId, name: skill.name, kind: kindOf(skill) === "mine" ? "mine" : "imported", manage });
+  const view = (skill, manage = false) => {
+    const seed = { name: skill.name, title: skill.title, summary: skill.summary, description: skill.description };
+    if (skill.library) return openSkillDetail({ botId, name: skill.name, kind: "library", id: skill.library.id, seed });
+    openSkillDetail({ botId, name: skill.name, kind: kindOf(skill) === "mine" ? "mine" : "imported", manage, seed });
+  };
   const close = () => { if (!working.current) setDetail(null); };
 
   // —— 排序、搜索、筛选、折叠 ——
@@ -152,15 +167,21 @@ export function Skills({ botId, botName = "", onBrowse }) {
   const row = (skill) => {
     const mine = kindOf(skill) === "mine";
     const lib = !!skill.library;
-    return html`<div class=${`row${fresh === skill.name ? " fresh" : ""}${skill.enabled ? "" : " skill-off"}`} key=${lib ? `l:${skill.library.id}` : `${mine ? "m" : "s"}:${skill.name}`} data-skill=${skill.name}>
-      <div class="who"><div class="name skill-name"><span>${skill.title || skill.name}</span>${mine && skill.title !== skill.name && html`<span class="skill-file">${skill.name}</span>`}${skill.enabled && html`<${StateBadge} state=${skill.state} />`}${mine && skill.mine?.unverified && html`<span class="badge skill-unverified">${t("mySkills.list.unverified")}</span>`}</div>
-        <div class="sub skill-desc" title=${skill.summary || skill.description}>${skill.summary || skill.description}</div><${SourceLine} source=${skill.source} /><${TryLine} botId=${botId} skill=${skill} /></div>
+    const key = keyOf(skill);
+    const name = skill.title || skill.name;
+    const desc = (skill.summary || skill.description || "").trim();
+    return html`<div class=${`row skill-item${fresh === skill.name ? " fresh" : ""}${skill.enabled ? "" : " skill-off"}`} key=${key} data-row=${key} data-skill=${skill.name}>
+      <div class="who">
+        <div class="name skill-name"><span class="skill-title">${name}</span>${mine && skill.title !== skill.name && html`<span class="skill-file">${skill.name}</span>`}<${StateBadge} skill=${skill} />${mine && skill.mine?.unverified && html`<span class="badge skill-unverified">${t("mySkills.list.unverified")}</span>`}<span class="skill-src">${sourceTag(skill)}</span></div>
+        ${desc && html`<${OneLine} class="sub skill-desc" text=${desc} />`}
+        ${unsaved.has(key) && html`<div class="skill-unsaved" role="alert">${t("botSettings.skills.unsaved")}</div>`}
+      </div>
       <div class="ctl">
-        <button type="button" class="text" disabled=${busy} onClick=${() => view(skill)}>${t(mine ? "mySkills.list.view" : "common.view")}</button>
+        <button type="button" class="text" aria-label=${t("botSettings.skills.viewLabel", { name })} disabled=${busy} onClick=${() => view(skill)}>${t(mine ? "mySkills.list.view" : "common.view")}</button>
         ${lib ? null : mine
           ? html`<button type="button" class="text" disabled=${busy} onClick=${() => view(skill, true)}>${t("mySkills.list.manage")}</button>`
           : html`<button type="button" class="text danger" disabled=${busy} onClick=${() => remove(skill)}>${t("common.delete")}</button>`}
-        <span class="skill-switch" title=${t("mySkills.list.toggleHint", { bot: botName })}><${Switch} label=${t("botSettings.skills.enable", { name: skill.title || skill.name })} value=${skill.enabled} disabled=${busy} onChange=${(v) => toggle(skill, v)} /></span>
+        <span class="skill-switch" title=${t("mySkills.list.toggleHint", { bot: botName })}><${Switch} label=${t("botSettings.skills.enable", { name })} value=${skill.enabled} disabled=${busy || !!saving} onChange=${(v) => toggle(skill, v)} /></span>
       </div>
     </div>`;
   };

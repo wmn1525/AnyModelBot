@@ -1,6 +1,6 @@
 # Üçüncü taraf bildirimleri
 
-[简体中文](./THIRD_PARTY_NOTICES.md) | [English](./THIRD_PARTY_NOTICES_en.md) | [日本語](./THIRD_PARTY_NOTICES_ja.md) | [한국어](./THIRD_PARTY_NOTICES_ko.md) | [Русский](./THIRD_PARTY_NOTICES_ru.md) | [Español](./THIRD_PARTY_NOTICES_es.md) | [Português (Brasil)](./THIRD_PARTY_NOTICES_pt.md) | Türkçe
+[简体中文](./THIRD_PARTY_NOTICES.md) | [繁體中文（台灣）](./THIRD_PARTY_NOTICES_zh-TW.md) | [English](./THIRD_PARTY_NOTICES_en.md) | [日本語](./THIRD_PARTY_NOTICES_ja.md) | [한국어](./THIRD_PARTY_NOTICES_ko.md) | [Русский](./THIRD_PARTY_NOTICES_ru.md) | [Español](./THIRD_PARTY_NOTICES_es.md) | [Português (Brasil)](./THIRD_PARTY_NOTICES_pt.md) | Türkçe
 
 anymodel bot'un kendisi MIT Lisansı altında yayınlanır (LICENSE dosyasına bak). Aşağıdaki bileşenler bu programla birlikte dağıtılır veya programa taşınmıştır ve her biri özgün lisansını korur.
 
@@ -16,11 +16,23 @@ https://github.com/tailwindlabs/heroicons/releases/tag/v2.2.0
 
 Sol ve sağ panel denetimleri Lucide 1.73.0'dan `panel-left` / `panel-right` kullanır ve önceki yuvarlatılmış dikdörtgeni dikey bir ayırıcıyla korur. Kaynak ve köken: `ui/icons/lucide.js` ve `ui/icons/lucide-source.json`. Tam ISC / MIT lisansları: [ui/icons/lucide-LICENSE](./ui/icons/lucide-LICENSE).
 
-## highlight.js (önizleme panelinde kod vurgusu)
+## highlight.js (kod vurgusu)
 
-Önizleme panelinin kod görünümü ve Markdown kod blokları highlight.js 11.12.0 ile vurgulanır. Yalnızca çekirdek ve 31 yaygın dil dağıtılır (npm paketi `@highlightjs/cdn-assets` içindeki resmi ES modülü derlemesi), `ui/vendor/hljs/` içinde, `scripts/vendor-hljs.mjs` ile kopyalanır. highlight.js BSD-3-Clause lisanslıdır, telif Ivan Sagalaev ve katkıda bulunanlar; tam lisans [ui/vendor/hljs/LICENSE](./ui/vendor/hljs/LICENSE) içindedir.
+Önizleme panelinin kod görünümü ile sohbet ve belgelerdeki kod blokları highlight.js 11.12.0 ile vurgulanır. Yalnızca çekirdek ve 43 yaygın dil dağıtılır (npm paketi `@highlightjs/cdn-assets` içindeki resmi ES modülü derlemesi), `ui/vendor/hljs/` içinde, `scripts/vendor-hljs.mjs` ile kopyalanır. highlight.js BSD-3-Clause lisanslıdır, telif Ivan Sagalaev ve katkıda bulunanlar; tam lisans [ui/vendor/hljs/LICENSE](./ui/vendor/hljs/LICENSE) içindedir.
 
 https://github.com/highlightjs/highlight.js
+
+## KaTeX (formüller)
+
+Sohbetlerdeki ve önizleme panelindeki formüller KaTeX 0.19.1 ile, kimya formülleri onun mhchem eklentisiyle dizilir. Yalnızca ES modülleri, stil dosyası ve woff2 yazı tipleri dağıtılır, `ui/vendor/katex/` içinde; `scripts/vendor-markdown.mjs` bunları npm paketinden bütünlük denetimiyle kopyalar. KaTeX MIT lisanslıdır, telif Khan Academy ve katkıda bulunanlar; tam lisans [ui/vendor/katex/LICENSE](./ui/vendor/katex/LICENSE) içindedir.
+
+https://github.com/KaTeX/KaTeX
+
+## Mermaid (diyagramlar)
+
+Sohbetlerdeki ve önizleme panelindeki diyagramlar Mermaid 12.3.0 ile çizilir. Tarayıcı için ES modülü derlemesi `ui/vendor/mermaid/` içinde dağıtılır (d3, cytoscape, elkjs, DOMPurify ve diğer bağımlılıkları kendi lisanslarıyla içerir; liste `ui/vendor/mermaid/VERSION` dosyasındadır); `scripts/vendor-markdown.mjs` onu npm paketinden bütünlük denetimiyle kopyalar. Mermaid MIT lisanslıdır, telif Knut Sveidqvist ve katkıda bulunanlar; tam lisans [ui/vendor/mermaid/LICENSE](./ui/vendor/mermaid/LICENSE) içindedir.
+
+https://github.com/mermaid-js/mermaid
 
 ## magpie (yerleşik model ağ geçidi, ikili olarak gelir; arayüz biçeminin parçaları ondan uyarlanmıştır)
 
@@ -100,9 +112,11 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 - qrcode-terminal 0.12.0 — Apache-2.0 (paketteki LICENSE dosyasına bak)
 - ws 8.22.0 — MIT
 - yauzl 3.4.0 — MIT
+- unpdf 2.2.3 — MIT (Mozilla PDF.js içerir, Apache-2.0; lisans metni LICENSES/Apache-2.0.txt içinde)
 - yaml 2.9.1 — ISC
 - electron-updater 6.8.12 — MIT
 - @modelcontextprotocol/client 2.2.0 — MIT
+- baileys 7.0.1 — MIT (WhatsApp kanalı için protokol uygulaması, Copyright (c) Rajeh Taher/WhiskeySockets; whatsapp-rust-bridge içerir, MIT)
 
 Geçişli bağımlılıkların lisansları her paketle birlikte node_modules içinde tutulur. Masaüstü uygulama ayrıca Electron (MIT) ve Chromium gibi bileşenler içerir; lisansları kurulum dizinindeki LICENSE ve LICENSES.chromium.html içindedir.
 

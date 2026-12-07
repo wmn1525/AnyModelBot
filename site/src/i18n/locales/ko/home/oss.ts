@@ -19,6 +19,10 @@ export default {
     {
       "text": "컴퓨터 사용 드라이버(Cua)의 텔레메트리 환경 변수를 0으로 설정하고 magpie의 자동 업데이트를 비활성화했습니다.",
       "path": "src/agent/cua-driver.ts · src/magpie/supervisor.ts"
+    },
+    {
+      "text": "사용 통계는 기본적으로 꺼져 있습니다. 켜면 보고서를 미리 볼 수 있습니다. `AMB_TELEMETRY_URL`을 설정하고 안내가 표시된 후에만 해당 주소로 전송됩니다. 데이터 처리는 수신 서비스 운영자의 정책을 따릅니다.",
+      "path": "src/telemetry/schema.ts"
     }
   ]
 };

@@ -536,7 +536,7 @@ const openSheets = [];
 
 /** 自绘确认框：焦点先在"取消"（安全选项），Esc 关闭，Tab 在框内循环 */
 /** sticky：点遮罩不关（扫码、填表进行到一半时，误点不该把流程丢掉）；Esc 和关闭钮照常 */
-export function Sheet({ title, onClose, children, wide, label, leaving, closable = true, sticky = false, framed = false, footer, class: cls = "" }) {
+export function Sheet({ title, onClose, children, wide, label, leaving, closable = true, sticky = false, framed = false, footer, bodyLabel, class: cls = "" }) {
   const ref = useRef(null);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -556,7 +556,13 @@ export function Sheet({ title, onClose, children, wide, label, leaving, closable
       if (e.key === "Tab" && ref.current) {
         const f = [...ref.current.querySelectorAll("button:not(:disabled), input, textarea, a[href], [tabindex='0']")];
         if (!f.length) return;
-        const i = f.indexOf(document.activeElement);
+        const at = document.activeElement;
+        // 焦点不在对话框里（刚点过遮罩、触发的按钮没了）：回到对话框，不落到背景上
+        if (!ref.current.contains(at) && !at?.closest?.(".pop")) {
+          e.preventDefault();
+          return f[e.shiftKey ? f.length - 1 : 0].focus();
+        }
+        const i = f.indexOf(at);
         if (e.shiftKey && i <= 0) {
           e.preventDefault();
           f[f.length - 1].focus();
@@ -576,7 +582,7 @@ export function Sheet({ title, onClose, children, wide, label, leaving, closable
   return html`<div class=${cx("scrim", leaving && "leaving")} onPointerDown=${(e) => !sticky && e.target === e.currentTarget && onClose()}>
     <div class=${cx("sheet", wide && "wide", framed && "framed", scrolled && "scrolled", cls)} ref=${ref} role="dialog" aria-modal="true" aria-label=${label || title}>
       ${title && html`<div class="sheet-head"><h2>${title}</h2>${closable && html`<${IconButton} icon="close" iconSize="md" class="sheet-close" label=${t("common.close")} onClick=${onClose} />`}</div>`}
-      ${framed ? html`<div class="sheet-body" onScroll=${(e) => setScrolled(e.currentTarget.scrollTop > 0)}>${children}</div>${footer && html`<footer class="sheet-footer">${footer}</footer>`}` : children}
+      ${framed ? html`<div class="sheet-body" ...${bodyLabel ? { tabIndex: 0, role: "region", "aria-label": bodyLabel } : {}} onScroll=${(e) => setScrolled(e.currentTarget.scrollTop > 0)}>${children}</div>${footer && html`<footer class="sheet-footer">${footer}</footer>`}` : children}
     </div>
   </div>`;
 }

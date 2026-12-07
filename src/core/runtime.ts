@@ -10,6 +10,7 @@ import { TurnStopped, type TurnFolder, type TurnImage } from "../agent/host.js";
 import { describeStep, fmtSecs, type ActivityStep } from "../agent/activity.js";
 import type { Store } from "../store/db.js";
 import { logger } from "../log.js";
+import { shownModel, type ModelCheck } from "./model-check.js";
 import type { AgentManager } from "../agent/manager.js";
 import { promptButtons, promptText, questionsOf } from "../agent/approvals.js";
 import { segmentInput, type ChatPlace } from "../agent/prompts/index.js";
@@ -19,13 +20,17 @@ import { isBotProviderModel, isGatewayGroupModel } from "../providers/modelflare
 import type { ApprovalRow, Conversation } from "../store/db.js";
 import type { AccessControl } from "./access.js";
 import { takeTaskNotes } from "./task-notes.js";
-import { t } from "../i18n/index.js";
+import { IMPORTED_FIRST } from "../agent/session-import.js";
+import { lang, t } from "../i18n/index.js";
+import { replyLanguageHint } from "../agent/prompts/system.js";
 import { localProxyFailureHint } from "../network-error.js";
 import type { CuBlocked } from "../tools/computer-use/permissions.js";
 import { installPromptLinks, MAX_CARDS_PER_MESSAGE, type SkillInstalls } from "../skills/installs.js";
 import type { SkillDrafts } from "../skills/drafts.js";
 import type { Attachments } from "../attachments/service.js";
+import { LIMITS } from "../attachments/limits.js";
 import type { FolderBinding, FolderService } from "../folders/service.js";
+import { failureKind, telemetry } from "../telemetry/index.js";
 
 const log = logger("runtime");
 /** 只发了附件、没有文字的消息在重启提醒里怎么称呼 */
@@ -128,6 +133,8 @@ export interface RuntimeOptions {
    * 会话与界面里保存的仍是不带 provider 的 id。缺省原样发送。
    */
   route?: (botId: string, model: string) => string;
+  /** 存下的模型已不在当前服务的列表里时换掉（core/model-check.ts）；外部端点不给 */
+  modelCheck?: Pick<ModelCheck, "settle">;
   /** 谁能和机器人对话（主人 + 允许名单）；缺省不限制 */
   access?: AccessControl;
   /**
@@ -171,24 +178,49 @@ const MAX_SHOWN_FILES = 8;
 /**
  * 一轮里模型说的话和交付的文件：回合中间说的话一段一段交给渠道（网页、飞书卡片显示，微信不发），
  * present 交付的文件马上给网页看（文件本身照旧在回复之后发）；回合结束时随回复存进历史。
+ * drafts：模型正在写的回复边写边显示（stream.update，网页对话）。这一步最后带了工具调用时，写的话变成回合中间说的话，
+ * 草稿先清掉再交 interim；不带时草稿留着，回合结束时由回复（stream.finish）换成定稿。
+ * 飞书卡片、Slack 等的 stream.update 会把整张卡换成这段文字（中间说的话就没了），所以只给网页
  */
 export class TurnSaid {
   readonly interim: string[] = [];
   readonly presented: string[] = [];
   /** 等代理启动时显示过的临时文字（「代理已就绪，正在处理…」）：第一段话来了就换掉 */
   provisional = false;
+  /** 正显示着模型正在写的回复（等代理启动的那句临时文字不再盖掉它） */
+  drafting = false;
+  /** 这一轮换到了备用模型时说的那句（微信不显示回合中间的话：写在回复后面） */
+  fallbackNote = "";
 
-  constructor(private out: ReplySession) {}
+  constructor(
+    private out: ReplySession,
+    private opts: { drafts?: boolean } = {},
+  ) {}
 
   readonly observer = {
     onInterim: (text: string) => {
       // 不 await：几个操作按调用顺序交给渠道
-      if (this.provisional) {
+      if (this.provisional || this.drafting) {
         this.provisional = false;
+        this.drafting = false;
         void this.out.apply({ type: "stream.update", text: "" });
       }
       this.interim.push(text);
       void this.out.apply({ type: "interim", text });
+    },
+    onDraft: (text: string) => {
+      if (!this.opts.drafts) return;
+      // 还在等代理启动时的那句临时文字也由正在写的回复换掉；换了一次尝试（重试）时草稿回到空的
+      if (!text && !this.drafting) return;
+      this.provisional = false;
+      this.drafting = !!text;
+      void this.out.apply({ type: "stream.update", text });
+    },
+    // 主模型重试后仍然失败，这一轮余下的请求改用备用模型：和回合中间说的话一样显示在回复前面
+    onFallback: (from: string, to: string, code: string) => {
+      const why = t(code === "TIMEOUT" ? "runtime.fallbackWhyTimeout" : code === "RATE_LIMIT" ? "runtime.fallbackWhyBusy" : "runtime.fallbackWhyError");
+      this.fallbackNote = t("runtime.modelFallback", { from: shownModel(from), to: shownModel(to), why });
+      this.observer.onInterim(this.fallbackNote);
     },
     onPresent: (files: string[]) => {
       for (const f of files) {
@@ -326,7 +358,8 @@ export class BotRuntime {
         continue;
       }
       const newest = i === history.length - 1;
-      const size = m.attachments.reduce((n, a) => n + (a.kind === "text" ? a.size : 0), 0);
+      // 文档随消息给的是读出的文字，最多 docInlineChars 字
+      const size = m.attachments.reduce((n, a) => n + (a.kind === "text" ? a.size : a.kind === "document" ? LIMITS.docInlineChars : 0), 0);
       // 这一条的附件总是完整给；更早的文件在字符预算内才重读全文
       const refs = newest || size <= charsLeft ? m.attachments : m.attachments.filter((a) => a.kind === "image");
       const skipped = m.attachments.filter((a) => !refs.includes(a));
@@ -512,11 +545,20 @@ export class BotRuntime {
       }
     }
 
-    const model = await this.resolveModel(conv.model, bot.defaultModel).catch(async (e: Error) => {
-      await out.apply({ type: "text", text: `⚠️ ${e.message}` });
-      return "";
+    // 存下的模型下线了、改名了、换了 Key 后没有了：先换掉（存下），回复前面说一句换成了哪个
+    const settled = await this.opts.modelCheck?.settle(bot.id, conv.id).catch((e: Error) => {
+      log.warn("model check failed", { message: e.message.slice(0, 200) });
+      return undefined;
     });
+    const model =
+      settled?.model ||
+      (await this.resolveModel(conv.model, bot.defaultModel).catch(async (e: Error) => {
+        await out.apply({ type: "text", text: `⚠️ ${e.message}` });
+        return "";
+      }));
     if (!model) return;
+    // 说过一次就清空（代理接手后又退回纯对话时不再说）
+    const replaced = { text: settled?.change ? t("runtime.modelReplaced", { from: shownModel(settled.change.from), to: shownModel(settled.change.to) }) : "" };
     // 右下角选的是纯图片生成型号：这条文字就是文生图指令，直接走图片接口（不当聊天模型调用、不拼聊天记录）
     if (!pre && this.opts.imageGen) {
       const web = ev.channel === "web" && ev.conversation.kind !== "group" && ev.conversation.id === "console";
@@ -530,7 +572,10 @@ export class BotRuntime {
         if ("refuse" in plan) {
           store.addMessage(conv.id, "assistant", plan.refuse);
           await out.apply({ type: "text", text: plan.refuse });
-        } else await this.opts.imageGen.run(plan, out, signal);
+        } else {
+          telemetry.count("turn_mode", "image");
+          await this.opts.imageGen.run(plan, out, signal);
+        }
         this.answered(conv.id, run);
         return;
       }
@@ -549,15 +594,19 @@ export class BotRuntime {
     }
 
     let note = "";
+    // 统计：这条由纯对话回答；代理可用却没接手时是「退回纯对话」。答完已经计过的，之后投递出错不再计成失败
+    let mode: "plain" | "fallback" = "plain";
+    let counted = false;
     if (agent?.available) {
       const place: ChatPlace = { channel: ev.channel, kind: ev.conversation.kind === "group" ? "group" : "dm" };
-      const handled = await this.handleAgent(agent, bot.id, conv.id, text, routed, place, out, seen, run, ev.sender.id, !!pre?.images.length, this.turnFolder(ev.folder));
+      const handled = await this.handleAgent(agent, bot.id, conv.id, text, routed, place, out, seen, run, ev.sender.id, !!pre?.images.length, this.turnFolder(ev.folder), replaced);
       if (handled === true) return;
       // 应用正在退出：代理进程没了不是该改用纯对话的时候，留给下次启动提醒
       if (this.closing) {
         run.interrupted = true;
         return;
       }
+      mode = "fallback";
       // 代理进程还在启动（第一次可能要几分钟）：这条消息先由模型直接回答，不让用户干等
       if (handled === "starting") note = t("runtime.startingNote");
     }
@@ -566,7 +615,8 @@ export class BotRuntime {
     run.userStored = true;
     const history = store.contextWindow(conv.id, this.opts.contextMessages, this.opts.contextChars);
     const messages: ChatMessage[] = [];
-    if (bot.systemPrompt.trim()) messages.push({ role: "system", content: bot.systemPrompt });
+    const system = [replyLanguageHint(lang()), bot.systemPrompt].filter((part) => part.trim()).join("\n\n");
+    if (system) messages.push({ role: "system", content: system });
     messages.push(...this.withAttachments(bot.id, history.filter((m) => m.role !== "system"), canSee));
     const last = messages[messages.length - 1];
     if (!pre && seen.length && last?.role === "user" && typeof last.content === "string") {
@@ -590,10 +640,16 @@ export class BotRuntime {
       });
       const finalText = full || acc || t("runtime.emptyReply");
       store.addMessage(conv.id, "assistant", finalText);
-      await out.apply({ type: "stream.finish", text: note ? `${note}\n\n${finalText}` : finalText });
+      telemetry.count("turn", ev.channel, "done");
+      telemetry.count("turn_mode", mode);
+      counted = true;
+      const notes = [replaced.text, note].filter(Boolean).join("\n\n");
+      await out.apply({ type: "stream.finish", text: notes ? `${notes}\n\n${finalText}` : finalText });
     } catch (e) {
       const err = e as Error & { status?: number };
+      if (!counted) telemetry.count("turn_mode", mode);
       if (signal.aborted) {
+        if (!counted) telemetry.count("turn", ev.channel, "stopped");
         // 停止：已生成的部分保留，末尾注明；还没出字就只说已中止
         const msg = acc ? `${acc}\n\n${t("runtime.stoppedMark")}` : stoppedText(Date.now() - run.since);
         store.addMessage(conv.id, "assistant", msg);
@@ -601,6 +657,10 @@ export class BotRuntime {
         return;
       }
       log.warn("model call failed", { model, status: err.status, message: err.message });
+      if (!counted) {
+        telemetry.count("turn", ev.channel, "failed");
+        telemetry.count("turn_fail", failureKind(err.message, err.status));
+      }
       // 带着图片的请求被上游拒绝：按真实原因说，不自动去掉图片或换接口重发
       const imageRejected = !acc && !!pre?.images.length && imageRejection(err);
       const msg = acc ? `${acc}\n\n${t("runtime.interrupted", { error: err.message })}` : imageRejected ? `⚠️ ${t("attachments.upstreamImage")}\n${err.message.slice(0, 300)}` : t("runtime.modelFailed", { model, error: err.message });
@@ -807,6 +867,8 @@ export class BotRuntime {
     attachedImages = false,
     /** 这条消息绑定的工作文件夹（回合开始时刚核对过；undefined = 默认工作区） */
     folder?: TurnFolder,
+    /** 回复前面要说的一句（存下的模型不在了、刚换掉）：代理真的接手时才说（说了就清空），回退到纯对话时由那边说 */
+    notice: { text: string } = { text: "" },
   ): Promise<boolean | "starting"> {
     const { store } = this.opts;
     const signal = inflight.abort.signal;
@@ -842,8 +904,8 @@ export class BotRuntime {
       // 这一轮结束了还在「正在整理技能…」的卡（机器人没交草稿）：整理失败，带重试
       drafts?.settle(convId);
     };
-    // 模型在回合中间说的话、交付的文件：马上显示，结束时随回复存下
-    const said = new TurnSaid(out);
+    // 模型在回合中间说的话、交付的文件：马上显示，结束时随回复存下；网页对话里正在写的回复边写边显示
+    const said = new TurnSaid(out, { drafts: webConv });
     await out.apply({ type: "typing", on: true });
     await out.apply({ type: "stream.start" });
     // 代理进程还没就绪（第一次启动可能要几分钟）：先说清楚在等什么，而不是一直"思考中"。模型说的第一段话或最终回复会替换这段文字
@@ -852,6 +914,8 @@ export class BotRuntime {
     if (host.state !== "running") {
       const since = Date.now();
       const show = () => {
+        // 模型已经在写了：不再用临时文字盖掉它
+        if (said.drafting) return void clearInterval(startup);
         said.provisional = true;
         if (host.state === "running") {
           clearInterval(startup);
@@ -865,8 +929,12 @@ export class BotRuntime {
       startup = setInterval(show, 5000);
     }
     // 交给代理之前就被停止：不用动代理进程（启动在后台继续），直接收尾
+    // 统计：答完已经计过的，之后投递出错不再计成失败
+    let counted = false;
     const stoppedEarly = async () => {
       clearInterval(startup);
+      telemetry.count("turn", place.channel, "stopped");
+      telemetry.count("turn_mode", "agent");
       log.info("message stopped before the agent took it", { bot: botId, conversationId: convId });
       const msg = stoppedText(Date.now() - inflight.since);
       if (!inflight.userStored) store.addMessage(convId, "user", text);
@@ -896,21 +964,25 @@ export class BotRuntime {
         }
       }
       if (signal.aborted) return await stoppedEarly();
+      // 换了模型：和回合中间说的话一样显示在回复前面、随回复存下；微信不发中间的话，单独发一条
+      if (notice.text) {
+        const say = notice.text;
+        notice.text = "";
+        said.observer.onInterim(say);
+        if (store.getConversation(convId)?.channel === "weixin") await out.apply({ type: "text", text: say });
+      }
       // 新对话的第一句：交接便条还在后台写就等一会儿（最多 8 秒，期间照常「思考中」/「正在输入」）
       if (!store.getAgentSession(convId)) await agent.seedReady?.(convId);
       if (signal.aborted) return await stoppedEarly();
-      const first = store.getAgentSession(convId) ? text : firstInput(agent, botId, convId, text, place);
-      // 后台任务的结果发出去之后，下一条聊天消息带上那张便条：聊天代理知道发生了什么；
-      // 关于我在这段开始之后变了（别的机器人刚记下的）：带上新的全文
-      const notes = [takeTaskNotes(store, convId), store.getAgentSession(convId) ? (agent.aboutMeUpdate?.(botId, convId) ?? "") : "", agent.collab?.chatNote(botId, convId) ?? ""].filter(Boolean).join("\n\n");
-      const input = notes ? `${notes}\n\n${first}` : first;
+      const input = turnText(agent, store, botId, convId, text, place);
       const runOnce = async () => {
         // runTurn 同步登记回合，之后的停止交给代理（TurnStopped，会重启代理进程）
         const turn = agent.runTurn(botId, {
           conversationId: convId,
           senderId,
           ...(folder !== undefined ? { folder } : {}),
-          text: input,
+          text: input.text,
+          freshText: input.freshText,
           model,
           ...(images.length ? { images } : {}),
           onStep,
@@ -949,12 +1021,16 @@ export class BotRuntime {
       const ruleChanges = agent.tasks?.pendingRuleActions(convId) || [];
       const replyChannel = store.getConversation(convId)?.channel;
       if (ruleChanges.length && replyChannel !== "web" && replyChannel !== "feishu") reply.text += `\n\n${t("rules.undoHint")}`;
+      if (replyChannel === "weixin" && said.fallbackNote) reply.text += `\n\n${said.fallbackNote}`;
       // 关于我：聊天软件里没有按钮，记下、改了、删了的那一行直接写在回复后面，回「撤销」可撤回（网页对话里是带按钮的一行）
       if (replyChannel !== "web") {
         const lines = aboutMeLines(agent, convId, inflight.since);
         if (lines) reply.text += `\n\n${lines}`;
       }
       const replyId = store.addMessage(convId, "assistant", reply.text, [...steps.values()], { interim: reply.interim, files: r.files });
+      telemetry.count("turn", place.channel, "done");
+      telemetry.count("turn_mode", "agent");
+      counted = true;
       agent.tasks?.finishRuleActions(convId, replyId);
       await out.apply({ type: "stream.finish", text: reply.text });
       if (replyChannel === "feishu") for (const change of ruleChanges) {
@@ -984,6 +1060,14 @@ export class BotRuntime {
       }
       if (!inflight.userStored) store.addMessage(convId, "user", text);
       inflight.userStored = true;
+      if (!counted) {
+        telemetry.count("turn_mode", "agent");
+        if (err instanceof TurnStopped) telemetry.count("turn", place.channel, err.reason === "user" ? "stopped" : err.reason);
+        else {
+          telemetry.count("turn", place.channel, "failed");
+          telemetry.count("turn_fail", failureKind(err.message));
+        }
+      }
       let msg: string;
       if (err instanceof TurnStopped && err.reason === "permission") {
         const paused = this.pauseForPermission(botId, convId, err, [...steps.values()], said, { senderId, text });
@@ -1100,9 +1184,8 @@ export class BotRuntime {
       fl.abort.signal.addEventListener("abort", halt, { once: true });
       try {
         if (!store.getAgentSession(convId)) await agent.seedReady?.(convId);
-        const first = store.getAgentSession(convId) ? input : firstInput(agent, botId, convId, input, { channel: conv.channel, kind: conv.kind === "group" ? "group" : "dm" });
-        const notes = [takeTaskNotes(store, convId), store.getAgentSession(convId) ? (agent.aboutMeUpdate?.(botId, convId) ?? "") : "", agent.collab?.chatNote(botId, convId) ?? ""].filter(Boolean).join("\n\n");
-        r = await agent.runTurn(botId, { conversationId: convId, text: notes ? `${notes}\n\n${first}` : first, model: routed, onStep: (step) => void steps.set(step.id, step), observer: {} });
+        const turn = turnText(agent, store, botId, convId, input, { channel: conv.channel, kind: conv.kind === "group" ? "group" : "dm" });
+        r = await agent.runTurn(botId, { conversationId: convId, text: turn.text, freshText: turn.freshText, model: routed, onStep: (step) => void steps.set(step.id, step), observer: {} });
       } catch (e) {
         log.warn("collab turn failed", { bot: botId, message: (e as Error).message.slice(0, 200) });
         return { error: (e as Error).message };
@@ -1143,7 +1226,7 @@ export class BotRuntime {
     const asked = store.listMessages(convId, 20).filter((m) => m.role === "user").at(-1)?.content;
     markInflight(store, convId, asked || t("runtime.jobResult"));
     const steps = new Map<string, ActivityStep>();
-    const said = new TurnSaid(out);
+    const said = new TurnSaid(out, { drafts: conv.channel === "web" });
     const unbind = agent.approvals.bindSink(convId, async (row) => void (await out.apply(interactiveOp(row))));
     const halt = () => agent.stopTurn(convId);
     fl.abort.signal.addEventListener("abort", halt, { once: true });
@@ -1300,6 +1383,36 @@ export class BotRuntime {
         return null;
     }
   }
+}
+
+/**
+ * 从别的代理迁来的对话（agent/session-import.ts）：代理会话已经带着迁来的历史，但在这边还没说过第一句。
+ * 这一句照样按一段的首条输入来（渠道、记忆快照）。取一次就清掉。
+ */
+function takeImportedFirst(store: Store, convId: string): boolean {
+  if (store.getKV(IMPORTED_FIRST + convId) !== "1") return false;
+  store.deleteKV(IMPORTED_FIRST + convId);
+  return true;
+}
+
+/**
+ * 这一回合交给代理的文字，两种写法：
+ * - text：按现在的情况写。这个对话还没有代理会话（或刚迁来、在这边还没说过第一句）时是一段的首条输入，否则就是这条消息。
+ * - freshText：真正交出去时这条消息落在了一段新的代理会话上才用（agent/host.ts 的 TurnInput.freshText）。写 text 的时候对话还挂在
+ *   旧会话上，等排到它时会话可能已经换了：上下文管家正好在这中间换了段，或者旧会话恢复不了。那时只发这条消息的话，
+ *   新的一段既没有记忆快照也没有交接便条，用户看到的就是机器人突然失忆。
+ * 前面的便条两种写法都带，只取一次：后台任务的结果发出去之后下一条聊天消息带上那张便条（聊天代理知道发生了什么）、协作的提醒；
+ * 关于我在这段开始之后变了（别的机器人刚记下的）时带上新的全文，首条输入的记忆快照里本来就有，不重复带。
+ */
+export function turnText(agent: AgentManager, store: Store, botId: string, convId: string, text: string, place?: ChatPlace): { text: string; freshText: () => string } {
+  const started = !!store.getAgentSession(convId) && !takeImportedFirst(store, convId);
+  const join = (...parts: string[]) => parts.filter(Boolean).join("\n\n");
+  const task = takeTaskNotes(store, convId);
+  const about = started ? (agent.aboutMeUpdate?.(botId, convId) ?? "") : "";
+  const chat = agent.collab?.chatNote(botId, convId) ?? "";
+  let fresh: string | undefined;
+  const freshText = () => (fresh ??= join(task, chat, firstInput(agent, botId, convId, text, place)));
+  return { text: started ? join(task, about, chat, text) : freshText(), freshText };
 }
 
 /**

@@ -19,6 +19,10 @@ export default {
     {
       "text": "As variáveis de ambiente de telemetria do driver de uso do computador (Cua) são definidas como 0; a atualização automática do magpie está desativada.",
       "path": "src/agent/cua-driver.ts · src/magpie/supervisor.ts"
+    },
+    {
+      "text": "As estatísticas ficam desativadas por padrão. Ative-as para visualizar o relatório. O relatório só é enviado ao endereço configurado em `AMB_TELEMETRY_URL` após a exibição do aviso. O operador do serviço determina como os dados são tratados.",
+      "path": "src/telemetry/schema.ts"
     }
   ]
 };

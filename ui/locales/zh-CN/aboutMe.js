@@ -7,6 +7,7 @@ export default {
   sourceChat: "{bot}从对话里记下 · {time}",
   sourceYou: "你改过 · {time}",
   sourceTeam: "原团队记忆 · {time}",
+  sourceImport: "从 {app} 导入 · {time}",
   locked: "机器人不会改回去",
   edit: "改",
   delete: "删除",

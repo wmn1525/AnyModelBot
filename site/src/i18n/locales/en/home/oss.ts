@@ -19,6 +19,10 @@ export default {
     {
       "text": "Telemetry environment variables of the computer-use driver (Cua) are set to 0; magpie's auto-update is disabled.",
       "path": "src/agent/cua-driver.ts · src/magpie/supervisor.ts"
+    },
+    {
+      "text": "Usage statistics are off by default. Enable them to preview the report. The app sends reports only to an explicitly configured `AMB_TELEMETRY_URL` after showing the notice. The operator of that endpoint determines its data handling.",
+      "path": "src/telemetry/schema.ts"
     }
   ]
 };

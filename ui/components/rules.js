@@ -214,8 +214,9 @@ export function RuleDetail({ rule, runs: given, onChanged, full = false }) {
   </div>`;
 }
 
-/** 从任务库建的：「来自任务库：{任务名}」，点了打开任务详情；任务下架了只写一句，点不开 */
+/** 从任务库建的：「来自任务库：{任务名}」，点了打开任务详情；任务下架了只写一句，点不开。从别的应用导入的：写来源和开启前还缺什么 */
 function RuleOrigin({ rule }) {
+  if (rule.origin) return html`<p class="hint rule-origin">${t("dataImport.ruleFrom", { app: rule.origin.name })}</p>${rule.origin.missing.length > 0 && html`<p class="hint rule-origin tone-warning">${t("dataImport.ruleMissing", { list: rule.origin.missing.join(t("chat.use.sep")) })}</p>`}`;
   if (!rule.source) return null;
   if (rule.source.removed) return html`<p class="hint rule-origin">${t("routines.fromLibraryRemoved")}</p>`;
   return html`<p class="hint rule-origin"><button type="button" class="text" onClick=${() => openRoutine(rule.source.id)}>${t("routines.fromLibrary", { task: rule.source.title })}</button></p>`;

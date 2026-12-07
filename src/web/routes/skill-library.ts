@@ -25,21 +25,16 @@ import type http from "node:http";
 import { SkillError } from "../../skills/archive.js";
 import { skillDisplay, skillState } from "../../skills/display.js";
 import type { LibraryItem } from "../../skills/service.js";
-import { readJson, send, type Route, type WebContext } from "../http.js";
-import { skillsView } from "../skills.js";
-
-/** 请求是不是从本机来的（回环地址） */
-function fromLoopback(req: http.IncomingMessage): boolean {
-  const a = req.socket.remoteAddress ?? "";
-  return a === "127.0.0.1" || a === "::1" || a === "::ffff:127.0.0.1" || a.startsWith("127.");
-}
+import { readSkillDoc } from "../../skills/instructions.js";
+import { localReason, readJson, send, type Route, type WebContext } from "../http.js";
+import { detailFields, skillsView } from "../skills.js";
 
 export function skillLibraryRoutes(ctx: WebContext): Route {
   const { app } = ctx;
   const skills = app.userSkills;
 
   /** 这一端能不能查找本机技能：web 不是桌面版（命令行、Docker 打开的网页）· remote 桌面版但不是这台电脑上打开的 */
-  const reasonOf = (req: http.IncomingMessage): "web" | "remote" | undefined => (!app.desktop ? "web" : !fromLoopback(req) ? "remote" : undefined);
+  const reasonOf = (req: http.IncomingMessage) => localReason(app, req);
   const botName = (id: string) => app.store.getBot(id)?.name ?? "";
 
   const itemView = (i: LibraryItem) => {
@@ -108,9 +103,12 @@ export function skillLibraryRoutes(ctx: WebContext): Route {
         const item = skills.libraryView().find((i) => i.id === id);
         if (!item) throw new SkillError("not_found", 404);
         if (seg.length === 3 && m === "GET") {
-          const instructions = item.kind === "library" ? skills.library.text(id) : item.kind === "mine" ? skills.mine.text(item.name) : skills.detail(id.split(":")[1], item.name).instructions;
+          const doc = readSkillDoc(() => item.kind === "library" ? skills.library.text(id) : item.kind === "mine" ? skills.mine.text(item.name) : skills.detail(id.split(":")[1], item.name).instructions);
           const paths = item.kind === "library" ? skills.library.paths(id) : [];
-          return send(res, 200, { item: { ...itemView(item), instructions, paths } });
+          // 「我存的」的体积按正文算（库索引里没有）
+          const bytes = item.bytes || (item.kind === "mine" && "instructions" in doc ? Buffer.byteLength(doc.instructions) : 0);
+          const invocable = item.kind !== "library" || skills.modelInvocable("", { digest: skills.library.get(id)!.digest, library: true });
+          return send(res, 200, { item: { ...itemView(item), modelInvocable: invocable, ...detailFields({ ...item, bytes }, { botName, local: !reasonOf(req) }), paths, ...doc } });
         }
         if (seg.length === 4 && seg[3] === "remove" && m === "POST") {
           if (item.kind !== "library") throw new SkillError("not_removable", 409);

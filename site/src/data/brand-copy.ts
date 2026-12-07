@@ -1,4 +1,11 @@
 export const brandCopy = {
+  "zh-TW": {
+    partnerTitle: "聯絡 okbot",
+    partnerLead: "了解 Okinto 帳戶、模型服務與合作方式。",
+    contact: "註冊與服務設定請前往 Okinto 控制台。產品問題和合作請透過 GitHub 聯絡。",
+    register: "前往 Okinto 控制台",
+    issues: "前往 GitHub Issues",
+  },
   "zh": {
     "contact": "反馈与合作请通过项目 GitHub Issues 联系。",
     "partnerTitle": "联系 okbot",

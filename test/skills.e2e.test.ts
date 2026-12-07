@@ -88,9 +88,9 @@ it.skipIf(!browserAvailable)("浏览器：导入预览、取消、添加、查�
     await page.getByRole("dialog").getByRole("button", { name: "添加技能", exact: true }).click();
     const row = list.locator(".row").filter({ has: page.locator(".name", { hasText: "browser-skill" }) });
     await row.waitFor();
-    await row.getByRole("button", { name: "查看", exact: true }).click();
-    await page.getByRole("dialog").locator("summary").click();
-    expect(await page.getByRole("dialog").locator("pre").textContent()).toContain("initial instructions");
+    await row.getByRole("button", { name: "查看 browser-skill", exact: true }).click();
+    await page.getByRole("dialog").locator(".sd-doc").waitFor();
+    expect(await page.getByRole("dialog").locator(".sd-doc").textContent()).toContain("initial instructions");
     await page.getByRole("dialog").getByRole("button", { name: "关闭", exact: true }).last().click();
     await row.getByRole("switch").click();
     await page.waitForFunction(() => document.querySelector('.skill-list [role="switch"]')?.getAttribute("aria-checked") === "false");

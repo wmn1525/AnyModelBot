@@ -1,6 +1,6 @@
 # 第三者に関する告知
 
-[简体中文](./THIRD_PARTY_NOTICES.md) | [English](./THIRD_PARTY_NOTICES_en.md) | 日本語 | [한국어](./THIRD_PARTY_NOTICES_ko.md) | [Русский](./THIRD_PARTY_NOTICES_ru.md) | [Español](./THIRD_PARTY_NOTICES_es.md) | [Português (Brasil)](./THIRD_PARTY_NOTICES_pt.md) | [Türkçe](./THIRD_PARTY_NOTICES_tr.md)
+[简体中文](./THIRD_PARTY_NOTICES.md) | [繁體中文（台灣）](./THIRD_PARTY_NOTICES_zh-TW.md) | [English](./THIRD_PARTY_NOTICES_en.md) | 日本語 | [한국어](./THIRD_PARTY_NOTICES_ko.md) | [Русский](./THIRD_PARTY_NOTICES_ru.md) | [Español](./THIRD_PARTY_NOTICES_es.md) | [Português (Brasil)](./THIRD_PARTY_NOTICES_pt.md) | [Türkçe](./THIRD_PARTY_NOTICES_tr.md)
 
 anymodel bot 自体は MIT ライセンスで公開されています（LICENSE 参照）。以下は本プログラムに同梱、または移植されたコンポーネントです。それぞれ元のライセンスが適用されます。
 
@@ -16,11 +16,23 @@ https://github.com/tailwindlabs/heroicons/releases/tag/v2.2.0
 
 左右パネルの操作には Lucide 1.73.0 の `panel-left` / `panel-right` を使用し、以前の角丸の枠と縦線の図形を維持しています。ソースと出典は `ui/icons/lucide.js`、`ui/icons/lucide-source.json`、ISC / MIT ライセンス全文は [ui/icons/lucide-LICENSE](./ui/icons/lucide-LICENSE) にあります。
 
-## highlight.js（プレビューパネルのコード色分け）
+## highlight.js（コードの色分け）
 
-プレビューパネルのコード表示と Markdown のコードブロックは highlight.js 11.12.0 で色分けしています。同梱するのはコアとよく使う 31 言語だけで（npm パッケージ `@highlightjs/cdn-assets` の公式 ES モジュール版）、`ui/vendor/hljs/` にあり、`scripts/vendor-hljs.mjs` でコピーしています。BSD-3-Clause ライセンスで、著作権は Ivan Sagalaev とコントリビューターに帰属します。ライセンス全文は [ui/vendor/hljs/LICENSE](./ui/vendor/hljs/LICENSE) にあります。
+プレビューパネルのコード表示と、会話や文書のコードブロックは highlight.js 11.12.0 で色分けしています。同梱するのはコアとよく使う 43 言語だけで（npm パッケージ `@highlightjs/cdn-assets` の公式 ES モジュール版）、`ui/vendor/hljs/` にあり、`scripts/vendor-hljs.mjs` でコピーしています。BSD-3-Clause ライセンスで、著作権は Ivan Sagalaev とコントリビューターに帰属します。ライセンス全文は [ui/vendor/hljs/LICENSE](./ui/vendor/hljs/LICENSE) にあります。
 
 https://github.com/highlightjs/highlight.js
+
+## KaTeX（数式）
+
+会話とプレビューパネルの数式は KaTeX 0.19.1 で組版し、化学式にはその mhchem 拡張を使っています。同梱するのは ES モジュール、スタイルシート、woff2 フォントだけで、`ui/vendor/katex/` にあり、`scripts/vendor-markdown.mjs` が npm パッケージからコピーして整合性を確認しています。MIT ライセンスで、著作権は Khan Academy とコントリビューターに帰属します。ライセンス全文は [ui/vendor/katex/LICENSE](./ui/vendor/katex/LICENSE) にあります。
+
+https://github.com/KaTeX/KaTeX
+
+## Mermaid（図）
+
+会話とプレビューパネルの図は Mermaid 12.3.0 で描画しています。ブラウザー向けの ES モジュール版（d3、cytoscape、elkjs、DOMPurify などの依存ライブラリを含み、それぞれ元のライセンスに従います。一覧は `ui/vendor/mermaid/VERSION`）を `ui/vendor/mermaid/` に同梱し、`scripts/vendor-markdown.mjs` が npm パッケージからコピーして整合性を確認しています。MIT ライセンスで、著作権は Knut Sveidqvist とコントリビューターに帰属します。ライセンス全文は [ui/vendor/mermaid/LICENSE](./ui/vendor/mermaid/LICENSE) にあります。
+
+https://github.com/mermaid-js/mermaid
 
 ## magpie（内蔵モデルゲートウェイのバイナリ配布、一部の画面スタイルを改変利用）
 
@@ -96,9 +108,11 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 - qrcode-terminal 0.12.0 — Apache-2.0（パッケージ内の LICENSE 参照）
 - ws 8.22.0 — MIT
 - yauzl 3.4.0 — MIT
+- unpdf 2.2.3 — MIT（Mozilla PDF.js を同梱、Apache-2.0。ライセンス本文は LICENSES/Apache-2.0.txt）
 - yaml 2.9.1 — ISC
 - electron-updater 6.8.12 — MIT
 - @modelcontextprotocol/client 2.2.0 — MIT
+- baileys 7.0.1 — MIT（WhatsApp チャンネルのプロトコル実装、Copyright (c) Rajeh Taher/WhiskeySockets。whatsapp-rust-bridge を同梱、MIT）
 
 間接依存のライセンスは node_modules の各パッケージに保持されています。デスクトップアプリには Electron（MIT）や Chromium なども含まれます。それらのライセンスはインストール先の LICENSE と LICENSES.chromium.html にあります。
 

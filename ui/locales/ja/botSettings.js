@@ -2,6 +2,10 @@ export default {
   "skills": {
     "head": "スキル",
     "note": "このボットに作業手順を追加します。変更は実行中の作業が終了してから反映されます。",
+    "unsaved": "保存できませんでした。もう一度お試しください",
+    "viewLabel": "{name} を表示",
+    "state": {"active": "有効", "waiting": "実行中のタスクが終わると反映", "loading": "読み込み中"},
+    "tag": {"mine": "自分で保存", "local": "このパソコンから", "zip": "ZIP から", "github": "GitHub"},
     "import": "ZIP をインポート",
     "importSub": "ZIP ごとにスキル 1 つ、最大 20 MB。スキルの GitHub リンクをボットに送ってインストールすることもできます",
     "browse": "スキルライブラリを見る",
@@ -62,7 +66,12 @@ export default {
     "followGlobalWith": "全体の既定設定を使う（{model}）",
     "utility": "バックグラウンド処理用モデル",
     "utilitySub": "メモリの整理、コンテキスト管理、引き継ぎメモに使います",
-    "sameAsChat": "チャットと同じモデル"
+    "sameAsChat": "チャットと同じモデル",
+    "fallback": "メインのモデルが使えないときは予備モデルに切り替える",
+    "fallbackSub": "サーバーエラー、レート制限、数分間応答なしで再試行しても失敗したとき、そのターンの残りを予備モデルで続けます",
+    "fallbackModel": "予備モデル",
+    "fallbackModelSub": "自動：ボットの既定 → 全体の既定 → 低価格モデル",
+    "fallbackAuto": "自動"
   },
   "budget": {
     "name": "予算",

@@ -11,6 +11,8 @@ export default {
   },
   "toBottom": "一番下にスクロール",
   "copyMessage": "メッセージをコピー",
+  "modelGone": "現在のモデル「{model}」はこのサービスのモデル一覧にありません。提供終了か、名前が変わった可能性があります。",
+  "modelGoneSwitch": "別のモデルを選ぶ",
   "commandsLabel": "コマンド",
   "commands": {
     "stop": "処理中のメッセージを停止",
@@ -129,7 +131,7 @@ export default {
     "guideTitle": "こんにちは、{name} です",
     "guideBody": "5 分ほどで、チェックリストを通じてできることを体験できます。",
     "title": "{name} と話してみましょう",
-    "body": "ここでボットを試せます。右パネルから WeChat、Feishu、Telegram、Slack、Discord に接続できます。",
+    "body": "ここでボットを試せます。右パネルから WeChat、Feishu、Telegram、WhatsApp、Slack、Discord に接続できます。",
     "sample": "どんなことを手伝ってくれますか？",
     "helpChip": "/help でコマンドを表示"
   },

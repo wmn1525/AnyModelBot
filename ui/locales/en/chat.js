@@ -11,6 +11,8 @@ export default {
   },
   "toBottom": "Scroll to bottom",
   "copyMessage": "Copy message",
+  "modelGone": "The current model \"{model}\" is no longer in this service's model list. It may have been retired or renamed.",
+  "modelGoneSwitch": "Pick another model",
   "commandsLabel": "Commands",
   "commands": {
     "stop": "Stop the message in progress",
@@ -129,7 +131,7 @@ export default {
     "guideTitle": "Hi, I'm {name}",
     "guideBody": "Take 5 minutes and walk through the checklist to see what I can do.",
     "title": "Start chatting with {name}",
-    "body": "Test your bot right here. Connect WeChat, Feishu, Telegram, Slack or Discord in the right panel.",
+    "body": "Test your bot right here. Connect WeChat, Feishu, Telegram, WhatsApp, Slack or Discord in the right panel.",
     "sample": "What can you help me with?",
     "helpChip": "/help for commands"
   },

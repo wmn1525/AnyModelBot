@@ -1,8 +1,68 @@
 # Registro de alterações
 
-[简体中文](./CHANGELOG.md) | [English](./CHANGELOG_en.md) | [日本語](./CHANGELOG_ja.md) | [한국어](./CHANGELOG_ko.md) | [Русский](./CHANGELOG_ru.md) | [Español](./CHANGELOG_es.md) | Português (Brasil) | [Türkçe](./CHANGELOG_tr.md)
+[简体中文](./CHANGELOG.md) | [繁體中文（台灣）](./CHANGELOG_zh-TW.md) | [English](./CHANGELOG_en.md) | [日本語](./CHANGELOG_ja.md) | [한국어](./CHANGELOG_ko.md) | [Русский](./CHANGELOG_ru.md) | [Español](./CHANGELOG_es.md) | Português (Brasil) | [Türkçe](./CHANGELOG_tr.md)
 
 Aqui estão as mudanças que você vai notar no app. Para versões mais antigas, veja as [versões no GitHub](https://github.com/wmn1525/AnyModelBot/releases).
+
+## 0.1.54 - 2026-12-07
+
+### Novidades
+
+- Conecte o WhatsApp, importe habilidades locais, leia PDFs e documentos do Office, veja fórmulas e diagramas nas respostas e continue sessões do Claude Code ou Codex. O app inclui chinês tradicional (Taiwan).
+- A recarga do Okinto continua no console web. As estatísticas ficam desligadas por padrão e só são enviadas após ativação e configuração de `AMB_TELEMETRY_URL`.
+
+## 0.1.53 - 2026-12-03
+
+### Novidades
+
+- **Recarga e assinatura dentro do app:** com o Modelflare conectado, Recarregar abre dentro do app e funciona como a página de recarga do Modelflare: primeiro o valor, depois a forma de pagamento. Cada valor mostra quanto você recebe e o bônus, e o resumo do pedido lista o que você paga, os créditos recebidos, os bônus, os cupons e a taxa de nota fiscal. Você paga na página de pagamento que abre no navegador (o WeChat Pay é um QR code no app), e o saldo se atualiza sozinho quando o pagamento chega. Um pedido que você ainda não pagou aparece primeiro. Também dá para comprar um plano de assinatura novo e resgatar códigos. Trocar de plano, gerenciar a renovação automática, notas fiscais e o histórico de pedidos continuam no site, e membros de uma conta gerenciada por empresa continuam recarregando lá.
+- **Estatísticas de uso anônimas:** por padrão, o app envia um relatório anônimo por dia com quantas vezes cada recurso foi usado e se deu certo, mais alguns dados da configuração (como quais apps de chat estão conectados). Sem conversas, arquivos, nomes de bots ou dados da conta. Isso mostra o que funciona e o que falha com frequência. Antes do primeiro envio aparece um aviso; em Configurações → Privacidade e segurança você vê o relatório exatamente como é enviado e pode desativá-lo, e na linha de comando ou no Docker dá para desativar com `AMB_TELEMETRY=0` ou `DO_NOT_TRACK=1`.
+
+## 0.1.52 - 2026-12-03
+
+### Novidades
+
+- **WhatsApp:** adicione o WhatsApp em Configurações › Canais de chat e escaneie o QR code com o WhatsApp do celular (Dispositivos conectados › Conectar dispositivo). Não precisa de endereço público nem de conta comercial. Depois, converse com o bot na sua conversa com você mesmo (o contato marcado como “você”): as mensagens que começam com o nome do bot são as respostas dele. Imagens e arquivos funcionam nos dois sentidos, e a resposta é enviada quando fica pronta. Por padrão, ele só responde nessa conversa; as mensagens que outras pessoas mandam para você não são lidas nem respondidas. Se o bot tiver um número só dele, ative “Outras pessoas podem pedir para usar”. Isso conecta seu computador ao seu WhatsApp como um dispositivo. Não é uma API oficial para bots, e o WhatsApp pode restringir algumas contas, como a tela avisa antes de escanear. Em português e espanhol, a lista de primeiros passos agora conecta o WhatsApp primeiro.
+- **Mensagens de voz viram texto:** mande um áudio para o bot no WhatsApp, Telegram, Discord ou Slack e ele recebe a transcrição e responde. O idioma é detectado automaticamente; até 25 MB por mensagem. A transcrição passa pela sua conexão com a Modelflare, ou pela OpenAI se você não conectou a Modelflare mas adicionou uma chave oficial da OpenAI. Quando não dá para transcrever, o bot explica o motivo. As mensagens de voz do WeChat continuam usando a transcrição do próprio WeChat.
+- **Novo bot do catálogo, Castaly:** uma bancada para imagens e vídeos, fixada no topo da barra lateral. Ele divide uma série de pôsteres, um conjunto de imagens de produto ou um curta em obras e finaliza uma por uma, lembrando seus personagens, produtos, estilos e regras permanentes. Salve como receitas o que você faz com frequência e organize a página inicial do seu jeito. Ele gera no Castaly com a conta Modelflare em que você entrou: os resultados aparecem em castaly.ai, e o que você fez lá pode ser trazido para continuar. Também melhora a nitidez de vídeos e interpola quadros. Publicar na comunidade do Castaly, retirar uma publicação e excluir registros de criação sempre perguntam a você antes.
+- **Continue uma sessão do Claude Code ou do Codex:** ao criar um bot no app de desktop, você pode escolher uma sessão do Claude Code ou do Codex neste computador. A conversa inteira vem como está, e você continua aqui.
+
+### Melhorias e correções
+
+- **Conversas longas lembram mais:** a compactação do contexto não começa mais cedo demais (modelos com janela de 128k compactavam por volta de 30.000 tokens), e o resumo agora é escrito para um assistente pessoal: quem você é, o que você quer, suas preferências e correções, o que está feito e o que ainda está em aberto. Quando a conversa passa para um novo trecho, a nota de passagem mantém o que ainda vale da nota anterior, então as coisas mais antigas sobrevivem a várias passagens. Se a sessão antiga não puder ser restaurada, a nova ainda começa com sua memória e as mensagens recentes.
+- **Registro de trabalho e consulta do que foi dito:** os bots mantêm um registro de trabalho datado do que foi concluído e decidido. As 10 entradas mais recentes abrem cada conversa, e você pode ler e excluir na página de memória. Quando a memória principal está cheia, as memórias novas não são mais descartadas em silêncio: o bot organiza primeiro e guarda o restante em tópicos. Os bots também podem procurar o que foi dito antes na mesma conversa.
+
+## 0.1.51 - 2026-12-02
+
+### Novidades
+
+- **Ler PDF, Word, Excel e PowerPoint; criar arquivos do Excel e do Word:** arraste para o chat web um PDF, Word (.docx), Excel (.xlsx) ou PowerPoint (.pptx) de até 30 MiB e o bot lê o texto: PDFs página a página, Word com títulos, listas e tabelas, Excel planilha a planilha e PowerPoint com as anotações do orador. No modo agente, ele continua lendo documentos longos e também lê os que chegam de apps de chat. Os bots também podem colocar dados em planilhas do Excel e escrever conteúdo como documentos do Word. Arquivos .doc / .xls / .ppt antigos, arquivos com senha de abertura e digitalizações sem texto não podem ser lidos; o motivo aparece ao adicioná-los.
+- **Modelo reserva quando o principal falha:** no modo agente, se o modelo principal ficar indisponível por um tempo (erros do servidor, nenhuma rota disponível, limites de uso ou minutos sem resposta) e continuar falhando após as novas tentativas automáticas, o resto do turno usa um modelo reserva e a resposta avisa antes; a próxima mensagem volta a tentar o principal. Problemas como saldo insuficiente ou chave inválida não fazem a troca. Você pode desligar ou escolher o modelo reserva nas configurações do bot.
+- **As respostas aparecem enquanto são escritas:** no chat web, a resposta que o modelo está escrevendo aparece aos poucos. A linha de status diz se está aguardando resposta, pensando, preparando uma chamada de ferramenta, respondendo ou tentando de novo após um erro; no WeChat ou no Feishu, envie `/status` para ver o mesmo. Uma resposta longa não é mais interrompida como travada enquanto ainda está sendo escrita.
+
+### Melhorias e correções
+
+- **Modelos descontinuados são trocados sozinhos:** se o modelo salvo em um bot ou conversa não existir mais no serviço atual (descontinuado ou renomeado), antes de enviar a mensagem ele é trocado pela versão mais nova da mesma família, ou pelo modelo padrão se não houver, e a resposta avisa. As regras agendadas conferem antes de rodar. O chat web avisa acima da caixa de mensagem e deixa escolher outro modelo.
+- **O × dos avisos funciona no Windows:** os avisos no topo da janela (como o que aparece depois de trocar de chave) não ficam mais cobertos pelos botões de minimizar e fechar.
+
+## 0.1.50 - 2026-12-01
+
+### Novidades
+
+- **Fórmulas, diagramas e Markdown mais completo:** fórmulas LaTeX e diagramas Mermaid são desenhados na própria resposta. Você pode copiar o código de uma fórmula, ampliar um diagrama ou ver o código dele. Blocos de código concluídos são coloridos conforme a linguagem, e funcionam avisos, notas de rodapé, `<details>` recolhíveis e código, tabelas e fórmulas dentro de listas. Um `$` em preço ou caminho não é tratado como fórmula, e o que estiver malformado ou não carregar aparece como texto. Vale para conversas, grupos, histórico e painel de visualização, e o código e as fórmulas das suas mensagens também aparecem.
+- **Página Importar dados nas configurações:** ainda não é possível importar nada nesta versão. O método de importação do WorkBuddy está sendo confirmado, e QwenWork, Claude Code, Codex e Doubao Work chegarão em breve. As habilidades continuam sendo importadas em Minha biblioteca de habilidades.
+
+### Melhorias e correções
+
+- **Detalhes da habilidade mais fáceis de ler:** a janela ficou mais larga e ocupa no máximo três quartos da altura, com o título e o botão de fechar sempre visíveis. Origem, bots que a usam, arquivos, data de importação e local aparecem separados, e você pode copiar o caminho completo. Descrições longas podem ser expandidas, e as instruções aparecem para leitura, sem o cabeçalho YAML nem imagens externas. O que não puder ser lido pode ser tentado de novo separadamente.
+- **Lista de habilidades mais clara:** cada linha mostra o nome, o estado real, uma etiqueta de origem e uma linha de descrição que não corta mais as palavras. Os exemplos foram para os detalhes. Enquanto um bot trabalha, ativar ou desativar informa que entra em vigor quando a tarefa atual terminar. Se não for possível salvar, o botão volta ao valor anterior e pede para tentar de novo.
+
+## 0.1.49 - 2026-11-26
+
+### Novidades
+
+- Adicionado suporte a chinês tradicional (Taiwan). Selecione 繁體中文（台灣） em Configurações → Geral → Idioma ou use o idioma do sistema.
+- A tradução abrange as interfaces para desktop e web, o menu da bandeja, as mensagens do sistema, as bibliotecas de habilidades e tarefas e os espaços de trabalho e exemplos dos quatro bots integrados.
 
 ## 0.1.48 - 2026-11-24
 
@@ -17,8 +77,6 @@ Aqui estão as mudanças que você vai notar no app. Para versões mais antigas,
 
 - Comandos do agente no Linux só executam quando o sandbox bubblewrap está disponível; o console local por linha de comando agora exige token de acesso, e as prévias web isolam melhor os scripts dos outros arquivos.
 - Preserva o login Okinto, grupos de modelos, saldos, confirmação de custos e chaves de API oficiais. README e guias de desenvolvimento são atualizados nos oito idiomas.
-
-## 0.1.48 - 2026-11-25
 
 ### Novidades
 

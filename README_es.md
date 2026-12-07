@@ -1,6 +1,6 @@
-<h1 align="center">okbot</h1>
+> **0.1.54** · Conecta WhatsApp, importa habilidades locales, lee PDF y documentos de Office, muestra fórmulas y diagramas en las respuestas y continúa sesiones de Claude Code o Codex. La app está disponible en chino tradicional (Taiwán). El saldo de Okinto se recarga en la consola web. Las estadísticas están desactivadas de forma predeterminada y solo se envían al activarlas y configurar `AMB_TELEMETRY_URL`. [Español](./CHANGELOG_es.md#0154---2026-12-07)
 
-> 0.1.48 · Sincroniza upstream 0.1.41–0.1.47: turco, comentarios en la app, adjuntos, ZIP, carpetas de trabajo y referencias para generar imágenes; mantiene Okinto, grupos y saldos.
+<h1 align="center">okbot</h1>
 
 <p align="center"><b>Un equipo de bots de IA en tu propia computadora. Cualquier modelo, pago por uso.</b></p>
 
@@ -8,6 +8,7 @@
   <a href="https://bot.okinto.com/es/">Sitio web</a> |
   <a href="https://github.com/wmn1525/AnyModelBot/releases">Descargar</a> |
   <a href="./README.md">简体中文</a> |
+[简体中文](./README.md) | [繁體中文（台灣）](./README_zh-TW.md) | [English](./README_en.md) | [日本語](./README_ja.md) | [한국어](./README_ko.md) | [Русский](./README_ru.md) | **Español** | [Português (Brasil)](./README_pt.md) | [Türkçe](./README_tr.md)
   <a href="./README_en.md">English</a> |
   <a href="./README_ja.md">日本語</a> |
   <a href="./README_ko.md">한국어</a> |
@@ -109,7 +110,7 @@ Requisitos para compilar desde el código fuente: Node.js 22.13+ y Go 1.26.8+. P
 
 # 🌠 Capturas de pantalla
 
-Estas capturas muestran la interfaz en chino simplificado. La app también está disponible en inglés, japonés, coreano, ruso, español y portugués (Brasil); puedes cambiar el idioma en Ajustes.
+Estas capturas muestran la interfaz en chino simplificado. La app también está disponible en chino tradicional (Taiwán), inglés, japonés, coreano, ruso, español, portugués (Brasil) y turco; puedes cambiar el idioma en Ajustes.
 
 
 
@@ -154,6 +155,7 @@ Un bot es más que una ventana de chat: tiene una personalidad, un modelo predet
 - **Carpetas de trabajo y ZIP.** En la app de escritorio, elige una carpeta encima del cuadro de mensaje y el bot lee y edita los archivos donde están (con acceso de espacio de trabajo, los cambios dentro de esa carpeta no piden aprobación cada vez); arrastra un ZIP al chat y el bot lo extrae de forma segura cuando digas qué hacer.
 - **Imágenes como referencias para generar.** Con la sesión de Okinto iniciada, añade imágenes a un chat y activa «Usar como referencias para generar imágenes»: el modelo elegido abajo a la derecha genera una imagen nueva a partir de ellas. También puedes elegir un modelo de generación de imágenes y crear una imagen con una frase. Si algo lo impide, una nota encima del cuadro de mensaje explica por qué.
 - **Importar habilidades desde este equipo.** La app de escritorio encuentra las habilidades que Claude Code, Codex, Cursor y herramientas similares instalaron en este equipo y, tras revisarlas, las importa de una vez a Mi biblioteca de habilidades; la biblioteca guarda una copia de cada habilidad y cada bot decide si la activa.
+- **Fórmulas y diagramas.** Las respuestas muestran fórmulas LaTeX, diagramas Mermaid, código coloreado, avisos y notas al pie; puedes copiar el código de una fórmula y ampliar un diagrama.
 - **Los comandos con barra**, como `/model` y `/reset`, funcionan en la app y en todos los canales de chat. En un canal de chat, `/bot` cambia a otro bot.
 
 
@@ -212,10 +214,12 @@ El entorno de ejecución está construido sobre [DeepSeek Harness](https://githu
 
 - **Memoria que perdura.** Lo que tiene que ver contigo vive en Sobre mí, compartido por todos tus bots: lo dices una vez y todos lo saben, y puedes verlo, editarlo o deshacerlo en Configuración. Los bots preguntan antes de guardar una dirección, un teléfono o un correo. Cada bot y grupo también tiene su propia memoria, guardada en Markdown y por separado. Lo que parece una contraseña o una clave no se guarda.
 - **Los chats largos siguen siendo manejables.** Un gestor de contexto compacta la conversación o empieza un nuevo tramo con un resumen de traspaso antes de que se llene la ventana de contexto.
-- **Cuentas compartidas por todos los bots.** Agrega una sola vez tus cuentas de chat de WeChat, Feishu, Telegram, Slack y Discord en Ajustes › Canales de chat. Todos los bots las comparten, y cada canal puede tener varias cuentas con alias. Envía una vez `/bot nombre` en una app de chat para hablar con otro bot.
+- **Cuentas compartidas por todos los bots.** Agrega una sola vez tus cuentas de chat de WeChat, Feishu, Telegram, Slack, Discord y WhatsApp en Ajustes › Canales de chat. Todos los bots las comparten, y cada canal puede tener varias cuentas con alias. Envía una vez `/bot nombre` en una app de chat para hablar con otro bot.
 - **Conectar apps.** Apps y habilidades, en el menú del avatar, incluye conectores para Feishu, Tencent Docs, DingTalk, Amap, Yuque, Notion, GitHub, Linear, Atlassian y Canva, y puedes agregar conectores MCP personalizados (servidores remotos o comandos locales). Conecta una vez y todos los bots pueden usarlo de forma predeterminada; puedes restringirlo por bot y por herramienta. Las herramientas de solo lectura se ejecutan de inmediato, las escrituras te preguntan primero, y las eliminaciones o cualquier cosa que se envíe a otras personas siempre preguntan.
 - **WeChat y Feishu.** Escanea un código QR para conectar WeChat, o conecta un bot de Feishu con tarjetas de respuesta que se actualizan en tiempo real. WeChat también admite imágenes y archivos.
 - **Telegram, Slack y Discord.** Pega un token en Ajustes › Canales de chat. No hace falta una dirección pública. Las respuestas aparecen a medida que se escriben, y las imágenes y los archivos funcionan en ambos sentidos. Por ahora solo funcionan los mensajes directos, y las aprobaciones y las preguntas se responden por texto.
+- **WhatsApp.** Escanea un código QR con WhatsApp en tu teléfono para vincularlo. No hace falta una dirección pública. Chatea con tu bot en tu chat contigo mismo (el contacto marcado como «Tú»), también con imágenes y archivos; de forma predeterminada solo te responde a ti. No es una API oficial para bots, y WhatsApp puede restringir algunas cuentas.
+- **Mensajes de voz.** Envía una nota de voz por WhatsApp, Telegram, Discord o Slack y el bot la recibe como texto. WeChat usa la transcripción de la propia plataforma.
 - **Cuatro formas de ejecutarlo.** App de escritorio, línea de comandos, Docker o la consola web local en `127.0.0.1:3600`.
 
 
@@ -225,9 +229,9 @@ El entorno de ejecución está construido sobre [DeepSeek Harness](https://githu
 ## 🔒 Tus datos en local, y una interfaz agradable
 
 - **Tus datos se quedan contigo.** Las conversaciones, la memoria, los archivos y las claves de API se guardan en tu dispositivo. La consola local solo escucha en `127.0.0.1` y solo se abre con un token de acceso (la app de escritorio genera uno nuevo en cada inicio).
-- **Responde ante ti.** De forma predeterminada, un bot solo responde a su propietario (la cuenta de WeChat que escaneó el código QR; en Feishu, Telegram, Slack y Discord, la primera persona que le escribe después de conectarlo, es decir, tú) y a las personas que autorices. Cualquier otra persona recibe un aviso de una línea y no se llama a ningún modelo; puedes darle acceso desde el panel de información o respondiendo `yes <code>` en el chat.
+- **Responde ante ti.** De forma predeterminada, un bot solo responde a su propietario (la cuenta de WeChat o WhatsApp que escaneó el código QR; en Feishu, Telegram, Slack y Discord, la primera persona que le escribe después de conectarlo, es decir, tú) y a las personas que autorices. Cualquier otra persona recibe un aviso de una línea y no se llama a ningún modelo; puedes darle acceso desde el panel de información o respondiendo `yes <code>` en el chat.
 - **Las respuestas no se pierden.** Cada respuesta se guarda localmente antes de enviarse; los errores de red se reintentan, el envío se reanuda después de un reinicio y, si la ventana de 24 horas de WeChat ya se cerró, la respuesta espera y llega junto con tu siguiente mensaje.
-- **Telemetría desactivada.** La telemetría del controlador de uso de la computadora incluido está desactivada, y el gateway integrado se ejecuta con la actualización automática deshabilitada.
+- **Estadísticas de uso que puedes ver y desactivar.** De forma predeterminada, la app envía un informe de uso anónimo al día: cuántas veces se usa cada función y si funcionó, sin chats, archivos ni cuenta. En Ajustes › Privacidad y seguridad puedes ver el contenido exacto y desactivarlo, y también con la variable de entorno `AMB_TELEMETRY=0`; consulta [docs/privacy_es.md](./docs/privacy_es.md#anonymous-usage-statistics). La telemetría del controlador de uso de la computadora incluido está desactivada, y el gateway integrado se ejecuta con la actualización automática deshabilitada.
 - **Actualizaciones desde la app.** A partir de la 0.1.29, las apps de escritorio instaladas activan de forma predeterminada Ajustes → General → Descargar actualizaciones automáticamente. Las versiones nuevas se descargan en segundo plano y, cuando están listas, ofrecen Reiniciar y actualizar. La instalación requiere tu clic y que no haya tareas en ejecución; desactiva la opción si prefieres descargar manualmente. Quienes tengan la 0.1.28 o una anterior deben instalar manualmente la 0.1.29 o una posterior una vez. Las instalaciones con Docker o desde el código fuente se siguen actualizando manualmente. A partir de la 0.1.30, el primer inicio después de una actualización muestra qué cambió, el botón de actualización junto a tu cuenta en la barra lateral descarga la actualización y permite reiniciar para instalarla cuando esté lista y el registro de cambios está siempre en Ajustes → Acerca de.
 - **Claro, oscuro o según el sistema.** Seis personajes de bot, y sus ojos siguen tu puntero.
 - **Bandeja del sistema e inicio automático.** Cierra la ventana para ocultarla en la bandeja; el inicio automático está disponible en macOS y Windows.
@@ -247,7 +251,7 @@ En la segunda mitad de 2026 se lanzaron, uno tras otro, [Grok Bot](https://x.ai/
 | Dónde se ejecuta | Tu propia computadora o servidor | Computadora en la nube de xAI | Computadora en la nube de OpenAI | Nube de Anthropic |
 | Modelos | GPT, Claude, Gemini, Grok y más (con Okinto o API oficiales) | Principalmente los modelos Grok de xAI | Modelos de OpenAI | Claude (Opus 5.5) |
 | Costo | App gratis, modelos cobrados por token | Suscripción | Suscripción a ChatGPT Pro / Business Premium | Suscripción a Claude Pro / Max |
-| Dónde lo usas | App de escritorio (Windows, macOS, Linux), Docker, WeChat, Feishu, Telegram, Slack, Discord | App de escritorio, iPhone | ChatGPT, Slack, Teams | iOS, Android, claude.ai |
+| Dónde lo usas | App de escritorio (Windows, macOS, Linux), Docker, WeChat, Feishu, Telegram, Slack, Discord, WhatsApp | App de escritorio, iPhone | ChatGPT, Slack, Teams | iOS, Android, claude.ai |
 | Disponibilidad | Descárgalo ya | Beta | Mercados seleccionados | Vista previa de investigación, lista de espera en EE. UU. |
 
 okbot también trabaja en segundo plano: una tarea que le encargas puede terminar en segundo plano y enviar el resultado a tu app de chat, y todo lo que necesite tu aprobación o tu respuesta aparece en “Te necesita”, en la barra lateral. Cada paso que da un bot está a la vista, y antes de hacer cualquier cosa fuera de su espacio de trabajo te pregunta.
@@ -279,7 +283,7 @@ Okinto guarda registros de las solicitudes; su [Centro de confianza](https://api
 | Gateway de modelos | [magpie](https://github.com/yetone/magpie) (Go, MIT), integrado e iniciado por la app |
 | Entorno de ejecución de agentes | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (MIT), en un proceso aparte |
 | Uso de la computadora | [Cua Driver](https://github.com/trycua/cua), integrado |
-| Canales | Feishu (conexión persistente + tarjetas en tiempo real), WeChat (iLink), Telegram (long polling), Slack (Socket Mode), Discord (Gateway) |
+| Canales | Feishu (conexión persistente + tarjetas en tiempo real), WeChat (iLink), Telegram (long polling), Slack (Socket Mode), Discord (Gateway), WhatsApp (dispositivo vinculado, Baileys) |
 | Conectar apps | Conectores integrados: Feishu, Tencent Docs, DingTalk, Amap, Yuque, Notion, GitHub, Linear, Atlassian, Canva; MCP personalizado: Streamable HTTP (compatible con SSE), comandos locales |
 | Pruebas y CI | Vitest, GitHub Actions |
 
@@ -290,14 +294,14 @@ Direcciones que estamos explorando. No son promesas, y el orden no es un calenda
 - [x] **Tareas programadas**: que un bot ejecute trabajos según un horario (ya disponible como reglas, ver más arriba).
 - [x] **Chats grupales en la app**: crea un grupo en la app y chatea con varios bots a la vez.
 - [ ] **Chats grupales en los canales de chat**: por ahora, los canales de chat solo manejan conversaciones uno a uno.
-- [x] **Interfaz multilingüe**: la app está disponible en chino simplificado, inglés, japonés, coreano, ruso, español y portugués (Brasil); puedes cambiar el idioma en Ajustes.
+- [x] **Interfaz multilingüe**: la app está disponible en chino simplificado, chino tradicional (Taiwán), inglés, japonés, coreano, ruso, español, portugués (Brasil) y turco; puedes cambiar el idioma en Ajustes.
 - [ ] **Uso de la computadora en macOS**: verificar el modo directo en más computadoras reales y sacarlo de la beta.
 - [ ] **Correo, calendario y activación por eventos**: conectar cuentas de correo y calendario, y permitir que las reglas se ejecuten en cuanto algo ocurre (un mensaje de cierta persona, una reunión a punto de empezar), no solo según un horario. Las ejecuciones activadas por contenido externo reciben menos permisos, para que un texto escrito por otra persona no pueda darle órdenes a tu bot.
 - [ ] **Alojamiento siempre activo, copias de seguridad y migración**: las reglas no se ejecutan mientras tu computadora está apagada. Queremos que cualquiera pueda desplegarlo en su propio servidor con un clic, trasladar allí sus chats, su memoria y sus cuentas, y hacer y restaurar copias de seguridad.
 - [ ] **Agregar tus propios servidores MCP**: hoy solo puedes usar las herramientas y cuentas integradas. Abrir esto te permitirá conectar tú mismo servicios como GitHub y Linear.
 - [ ] **Bots que trabajan juntos**: que un bot le pase trabajo a otro, por ejemplo, para redactar y revisar con modelos distintos, con los costos registrados por separado.
-- [ ] **Transcripción de mensajes de voz**: hoy los bots no pueden escuchar los mensajes de voz de Telegram, y en WeChat dependen de la transcripción de la propia plataforma.
-- [ ] **Una app móvil independiente**: hoy llegas a tus bots desde WeChat, Feishu, Telegram, Slack o Discord.
+- [x] **Transcripción de mensajes de voz**: los mensajes de voz de WhatsApp, Telegram, Discord y Slack llegan al bot como texto; en WeChat dependen de la transcripción de la propia plataforma.
+- [ ] **Una app móvil independiente**: hoy llegas a tus bots desde WeChat, Feishu, Telegram, Slack, Discord o WhatsApp.
 
 ¿Tienes otra idea? Abre un [issue](https://github.com/wmn1525/AnyModelBot/issues) o inicia una [discusión](https://github.com/wmn1525/AnyModelBot/discussions). Lo que decidamos abordar se sigue con la etiqueta [`roadmap`](https://github.com/wmn1525/AnyModelBot/labels/roadmap).
 

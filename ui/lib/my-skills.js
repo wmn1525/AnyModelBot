@@ -23,12 +23,12 @@ const HAN = /^\p{Script=Han}/u;
  */
 export function sortSkills(list, lang = getLang()) {
   const ui = new Intl.Collator(lang, { sensitivity: "base", numeric: true });
-  const pinyin = new Intl.Collator("zh-CN-u-co-pinyin", { sensitivity: "base", numeric: true });
+  const hanOrder = lang === "zh-TW" ? ui : new Intl.Collator("zh-CN-u-co-pinyin", { sensitivity: "base", numeric: true });
   const han = (s) => HAN.test(shownName(s));
   return [...(list || [])].sort((a, b) =>
     Number(!a.enabled) - Number(!b.enabled)
     || Number(han(a)) - Number(han(b))
-    || (han(a) ? pinyin : ui).compare(shownName(a), shownName(b))
+    || (han(a) ? hanOrder : ui).compare(shownName(a), shownName(b))
     || a.name.localeCompare(b.name));
 }
 
@@ -57,8 +57,10 @@ export function manageMySkills(botId) {
 }
 
 // —— 技能详情（只读的「查看」、带「导出 ZIP / 恢复上一版 / 删除」的「管理」）——
-export const skillDetail = createStore(null); // { botId, name, manage }
-export const openSkillDetail = (o) => skillDetail.set({ at: Date.now(), ...o });
+// { botId, name, kind, id, manage, seed }：seed 是列表里已有的字段（标题、描述），详情读到之前先显示
+export const skillDetail = createStore(null);
+let opened = 0;
+export const openSkillDetail = (o) => skillDetail.set({ ...o, at: ++opened });
 export const closeSkillDetail = () => skillDetail.set(null);
 
 /** 打开这个机器人的对话并发一句话（「重试」整理技能、「设成定时」） */

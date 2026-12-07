@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import { firstUseModel } from "./account/first-model.js";
+import { ModelCheck, chooseFallback } from "./core/model-check.js";
 import { CuPermissions, type CuPermissionHooks } from "./tools/computer-use/permissions.js";
 import { saveConfigFile, type AppConfig, type ReasoningEffort } from "./config.js";
 import { Store, type Bot, type ChannelAccount } from "./store/db.js";
@@ -21,8 +22,10 @@ import { LarkTransport, type FeishuTransport } from "./channels/feishu/transport
 import { WeixinChannel } from "./channels/weixin/channel.js";
 import { WeixinLogin } from "./channels/weixin/login.js";
 import { MessengerChannel } from "./channels/messenger/channel.js";
-import { MESSENGER_FIELDS, createTransport, telegramOffsetKey } from "./channels/messenger/index.js";
+import { MESSENGER_FIELDS, createTransport, telegramOffsetKey, whatsappAuthDir } from "./channels/messenger/index.js";
 import { PlatformError, type MessengerTransport } from "./channels/messenger/transport.js";
+import { WhatsAppLogin, WhatsAppTransport, phoneOf, type WaIdentity, type WaOpen } from "./channels/messenger/whatsapp.js";
+import { VoiceTranscriber, type VoiceSource } from "./channels/voice.js";
 import { startWebServer, type WebServer } from "./web/server.js";
 import { initFileLog, logFilePath, logger, mask, registerSecret } from "./log.js";
 import { AgentManager } from "./agent/manager.js";
@@ -30,6 +33,7 @@ import { normalizeSettings } from "./agent/settings.js";
 import { locateDshRuntime } from "./agent/host.js";
 import { pwshProbe } from "./tools/pwsh/index.js";
 import { findAppRoot } from "./magpie/supervisor.js";
+import { modelFamily, telemetry, type StateInput, type TelemetryBlock, type TelemetryStatus, type UsageReport } from "./telemetry/index.js";
 import { appVersion } from "./version.js";
 import { BotCatalog } from "./botkit/catalog.js";
 import { catalogConfig } from "./botkit/config.js";
@@ -54,6 +58,7 @@ import { OFFICIAL_PROVIDERS, officialFailure, officialModelName, officialOf, off
 import { AccountManager, type AccountHooks } from "./account/manager.js";
 import { NewApiAccountManager } from "./account/newapi.js";
 import { parsePlaygroundModel, type NewApiDesktop } from "./providers/newapi.js";
+import { ApiError } from "./account/client.js";
 import { AccountVault, type LegacySecretBox } from "./account/vault.js";
 import { gatewayModelInfo, loadModelInfo, type ModelInfo, type Rates } from "./account/model-info.js";
 import { Attachments } from "./attachments/service.js";
@@ -61,6 +66,7 @@ import { FolderService } from "./folders/service.js";
 import { acceptsImages } from "./llm/client.js";
 import { loadQualitySnapshot } from "./account/model-quality.js";
 import { MediaService, pickDefault } from "./tools/media/index.js";
+import { CastalyService } from "./tools/castaly/service.js";
 import { ModelCapabilities, capsFor, pureImageModel, type CapsSnapshot, type ModelCaps } from "./tools/media/capabilities.js";
 import { ImageGeneration, verdictText, type GenerationPlan } from "./imagegen/generate.js";
 import { modelVerdict } from "./imagegen/reference.js";
@@ -75,6 +81,10 @@ import { COMPACT_ENDPOINT, serverCompactionEnabled, type CompactEndpoint } from 
 import type { BotSettings } from "./agent/settings.js";
 import { UserSkills } from "./skills/service.js";
 import { LocalImports } from "./skills/local-import.js";
+import { DataImports, dataScope } from "./dataimport/service.js";
+import { workbuddy } from "./dataimport/workbuddy.js";
+import type { ImportSource } from "./dataimport/types.js";
+import { MAX_RULES } from "./tasks/rules.js";
 import { SkillInstalls } from "./skills/installs.js";
 import { SkillDrafts } from "./skills/drafts.js";
 import { skillState } from "./skills/display.js";
@@ -82,7 +92,7 @@ import { CollabService } from "./collab/service.js";
 import { TaskService } from "./tasks/service.js";
 import { RuleEvents } from "./tasks/rule-events.js";
 import { lockDataDir, type DataDirLock } from "./store/lock.js";
-import { detached, setLangPref, t, t as tr } from "./i18n/index.js";
+import { detached, lang, setLangPref, t, t as tr } from "./i18n/index.js";
 import { Attention, approvalItems, deliveryItem, type AttentionItem } from "./tasks/attention.js";
 
 const log = logger("app");
@@ -108,8 +118,8 @@ export interface DesktopHooks {
    */
   saveFileAs?(src: string, name: string): Promise<{ canceled: true } | { canceled?: false; path: string; folder: string }>;
   /** 输入框上方的「选择文件夹…」：弹出系统的目录选择器，返回选中的路径；取消返回 undefined（folders/service.ts） */
-  /** 系统目录选择器；purpose 为 skills 时（从本机导入技能）显示隐藏目录、记住另一处上次的位置 */
-  pickFolder?(o?: { purpose?: "skills" }): Promise<string | undefined>;
+  /** 系统目录选择器；purpose 为 skills（从本机导入技能）、import（数据导入）时显示隐藏目录、各自记住上次的位置 */
+  pickFolder?(o?: { purpose?: "skills" | "import" }): Promise<string | undefined>;
   /** 右侧预览 HTML 的「在浏览器中打开」：用系统默认浏览器打开本机网页（.html 的默认程序可能是编辑器） */
   openFileInBrowser?(p: string): Promise<void>;
   openInBrowser(): void;
@@ -177,8 +187,12 @@ export type OfficialConnectResult = { ok: true; models: string[] } | { ok: false
 export interface AppOptions {
   /** 测试注入：替换飞书传输层 */
   feishuTransport?: (account: { id: string; feishuAppId: string; feishuAppSecret: string; brand: "feishu" | "lark" }) => FeishuTransport;
-  /** 测试用：替换 Telegram、Slack、Discord 的传输层 */
+  /** 测试用：替换 Telegram、Slack、Discord、WhatsApp 的传输层 */
   messengerTransport?: (id: MessengerId, botId: string, credentials: Record<string, string>) => MessengerTransport;
+  /** 测试注入：替换 WhatsApp 的真实连接（扫码关联和收发都用它） */
+  whatsappOpen?: WaOpen;
+  /** 测试注入：替换语音转写用的 fetch */
+  voiceFetch?: typeof fetch;
   /** 测试注入：替换 iLink 的 fetch */
   weixinFetch?: typeof fetch;
   weixinPollTimeoutMs?: number;
@@ -190,6 +204,8 @@ export interface AppOptions {
   printQrToTerminal?: boolean;
   /** 写 <dataDir>/logs/app.log（默认 true） */
   fileLog?: boolean;
+  /** 测试注入：数据导入的来源（默认 WorkBuddy 的适配器） */
+  importSource?: ImportSource;
   /** 测试注入：主人的时区（免打扰、续期提醒；默认本机的） */
   timeZone?: string;
   /** 测试注入：主动消息的每天上限、合并间隔（delivery/index.ts） */
@@ -201,8 +217,11 @@ interface BotChannels {
   feishuError?: string;
   weixin?: WeixinChannel;
   weixinLogin?: WeixinLogin;
-  /** Telegram、Slack、Discord */
+  /** Telegram、Slack、Discord、WhatsApp */
   messengers?: Partial<Record<MessengerId, MessengerChannel>>;
+  /** WhatsApp 的传输层（解除关联要用）和进行中的扫码 */
+  whatsapp?: WhatsAppTransport;
+  whatsappLogin?: WhatsAppLogin;
   /** 启动失败或凭据失效的原因（信息面板显示） */
   messengerErrors?: Partial<Record<MessengerId, string>>;
 }
@@ -224,8 +243,12 @@ export class App {
   readonly delivery: Delivery;
   /** 谁能和机器人对话：主人 + 允许名单 + 使用请求 */
   readonly access: AccessControl;
+  /** 渠道里收到的语音消息转成文字（channels/voice.ts） */
+  readonly voice: VoiceTranscriber;
   /** 后台任务：自己的会话和文件夹，结果经出站队列回到请求它的会话；规则（3d）也由它跑（定时器是 tasks.scheduler） */
   readonly tasks: TaskService;
+  /** 存下的模型不在当前服务的列表里时换掉（core/model-check.ts）；外部端点的列表不一定完整，不核对 */
+  readonly modelCheck: ModelCheck | undefined;
   /** 机器人之间发消息（collab/service.ts） */
   readonly collab: CollabService;
   /** 事件触发的规则的入口：以后用户配置的 workload（事件源）在这里把事件交进来（见 tasks/rule-events.ts） */
@@ -247,6 +270,8 @@ export class App {
   readonly userSkills: UserSkills;
   /** 从本机导入技能（「我的技能库」和机器人设置里的「从本机导入…」） */
   readonly localImports: LocalImports;
+  /** 数据导入（设置 › 数据导入）：从别的应用复制定时任务和记忆（dataimport/service.ts） */
+  readonly dataImports: DataImports;
   /** 对话里的技能安装卡片：按 GitHub 链接读取、确认后装到这个机器人（skills/installs.ts） */
   readonly skillInstalls: SkillInstalls;
   /** 对话里「存成技能」的草稿卡：确认后存进「我的技能」（skills/drafts.ts、skills/mine.ts） */
@@ -320,6 +345,20 @@ export class App {
     if (freshData && !this.store.getKV(WHATS_NEW_SEEN) && appVersion()) this.store.setKV(WHATS_NEW_SEEN, appVersion());
     // 旧版仅有默认会话的库仍需补齐默认机器人；用户删光机器人时会话也已删除，不重新创建。
     if (!freshData && (this.store.listBots().length || !this.store.listConversations("default").length)) this.store.setKV("bots.initialized", "1");
+    // 匿名使用统计（src/telemetry）：绑定到这个库，现状在发送前现读
+    telemetry.bind({
+      usage: this.store.usage,
+      kv: this.store,
+      version: appVersion(),
+      freshData,
+      enabled: () => this.config.telemetry.enabled,
+      blocked: this.telemetryBlock(),
+      endpoint: config.telemetry.endpoint,
+      shape: () => (this.desktop ? "desktop" : process.env.AMB_DOCKER === "1" || fs.existsSync("/.dockerenv") ? "docker" : "cli"),
+      locale: () => lang(),
+      state: () => this.telemetryState(),
+      fetch: () => this.desktop?.fetch,
+    });
     this.userSkills = new UserSkills(config.dataDir, this.store);
     this.localImports = new LocalImports({
       store: this.store,
@@ -331,9 +370,21 @@ export class App {
       botName: (id) => this.store.getBot(id)?.name,
       picker: () => this.desktop?.pickFolder,
     });
+    this.dataImports = new DataImports({
+      store: this.store,
+      source: opts.importSource ?? workbuddy,
+      aboutMe: () => this.agent.aboutMe,
+      scope: () => dataScope(config.dataDir, this.account?.isolationKey ?? "local"),
+      bot: (id) => this.store.getBot(id),
+      createTask: (o) => this.tasks.createRule({ ...o, conversationId: `${o.botId}:web:console`, mode: "off", missedPolicy: "skip" }),
+      tasksFull: (botId) => this.store.listRules({ botId }).length >= MAX_RULES,
+      ruleExists: (id) => this.store.getRule(id)?.undoneUntil === 0,
+      picker: () => this.desktop?.pickFolder,
+    });
     this.outbox = new Outbox(this.store);
     this.delivery = new Delivery({ store: this.store, outbox: this.outbox, timeZone: opts.timeZone, ...opts.deliveryLimits });
     this.access = new AccessControl(this.store, { notify: (to, text, id) => this.reach(to, text, id) });
+    this.voice = new VoiceTranscriber({ sources: (botId) => this.voiceSources(botId), fetchImpl: opts.voiceFetch });
     if (config.magpie.mode === "managed") {
       this.magpie = new MagpieSupervisor({ dataDir: config.dataDir, binPath: config.magpie.binPath || undefined });
     }
@@ -408,6 +459,7 @@ export class App {
         return info && { endpoints: info.endpoints, reasoning: info.reasoning, vision: info.vision };
       },
       effort: () => this.config.llm.reasoningEffort,
+      fallbackModel: (botId, failed) => this.fallbackModelFor(botId, failed),
       // 服务端压缩：价格目录列出压缩端点只是提示，bridge 用之前会探测
       serverCompaction: {
         listed: async (model) => {
@@ -437,6 +489,22 @@ export class App {
           })
         : undefined,
       mediaReady: () => !!this.magpie?.modelflareInfo().connected,
+      // Castaly 创作（目录 Bot 的 castaly 权限）：用登录账户的令牌调 connected-app 接口，账户管理器要到 start() 才创建
+      castaly: new CastalyService({
+        api: (method, p, init) => {
+          if (!(this.account instanceof AccountManager)) throw new ApiError(t("account.sign_in_first"), 409);
+          return this.account.castaly(method, p, init);
+        },
+        signedIn: () => this.account instanceof AccountManager && this.account.signedIn,
+        issuer: () => modelflareIssuer(),
+        pricingUrl: () => `${modelflareIssuer()}/api/pricing`,
+        keyFor: (botId) => this.botKey(botId),
+        workspace: (botId) => path.join(config.dataDir, "workspaces", botId),
+        defaults: () => ({ image: this.config.media.imageModel, video: this.config.media.videoModel }),
+        sniff: (data) => sniffImage(data),
+        // 取产物、读目录和账户接口一样：桌面版走系统代理
+        fetchImpl: (input, init) => this.accountFetch(input, init),
+      }),
       // 账号登录时自然语言生图也只用这条会话当前选的精确型号（PRD 2026-11-23 R4）；自定义 Key 照旧
       imageGate: (botId, conversationId, requested) => this.imageGate(botId, conversationId, requested),
       // install_skill 工具：卡片出在这个对话里；渠道里只有主人能装
@@ -450,7 +518,19 @@ export class App {
       onNotice: (text) => this.notice("warn", text),
     });
     this.attention = new Attention({ store: this.store });
+    this.modelCheck = this.magpie
+      ? new ModelCheck({
+          store: this.store,
+          list: (force) => this.runtime.listModels(force),
+          defaultModel: () => this.config.llm.defaultModel,
+          setDefaultModel: (model) => this.setDefaultModel(model),
+          pick: async (list) => firstUseModel(list, await this.modelInfo().catch(() => ({})), this.account?.knownBalanceUsd()).model,
+          exempt: (model) => this.imageOnlyModel(model),
+        })
+      : undefined;
     this.tasks = new TaskService({
+      // 规则运行前核对一次模型（只用定时规则的人不发消息，下线的模型会让规则天天失败）
+      settleModel: async (botId, conversationId) => void (await this.modelCheck?.settle(botId, conversationId)),
       ruleActor: (conv) => this.agent.turnsInProgress.get(conv.id)?.senderId,
       canManageAllRules: (conv, senderId) => {
         const owner = this.access.owner(conv.account || conv.botId, conv.channel);
@@ -485,6 +565,7 @@ export class App {
         return c && b && this.store.getBot(botId)?.settings.budget.enabled ? { ...b, at: c.at } : undefined;
       },
       mySkills: this.userSkills.mine,
+      skillOn: (botId, name) => this.userSkills.isOn(botId, name),
       // 任务库：必需的应用连没连（没账号 = 没连；要用户处理凭证 = 要重新授权；其余算连着）
       appState: (id) => {
         const v = this.apps.view().apps.find((a) => a.key === id);
@@ -563,6 +644,7 @@ export class App {
         return effort !== "auto" && (await this.infoOf(model))?.reasoning === true ? effort : undefined;
       },
       route: (botId, model) => this.routeModel(botId, model),
+      modelCheck: this.modelCheck,
       access: this.access,
       // Key 可能在 OKINTO 控制台被删了：核对一下，重新签发了就让失败的那条消息再试一次
       recoverKey: () => (this.account?.signedIn ? this.account.repairKeys(15_000) : Promise.resolve(false)),
@@ -577,6 +659,35 @@ export class App {
         run: (plan, out, signal) => this.imageGen!.run(plan, out, signal),
       },
     });
+  }
+
+  /** 主模型重试后仍然失败时这一轮换哪个（规则见 core/model-check.ts chooseFallback）；空串 = 不换 */
+  private async fallbackModelFor(botId: string, failed: string): Promise<string> {
+    const bot = this.store.getBot(botId);
+    if (!bot) return "";
+    const list = await this.runtime.listModels().catch(() => [] as string[]);
+    return chooseFallback({
+      setting: bot.settings.fallback,
+      botDefault: bot.defaultModel,
+      globalDefault: this.config.llm.defaultModel,
+      failed,
+      list,
+      trustSetting: !this.magpie,
+      route: (m) => this.routeModel(botId, m),
+      bare: bareModel,
+      cheap: async () => firstUseModel(list, await this.modelInfo().catch(() => ({})), this.account?.knownBalanceUsd()).model,
+    });
+  }
+
+  /**
+   * 纯图片生成型号（在原选择器里选的，不在对话模型列表里）：模型核对不把它当成下线了。
+   * 只有账号登录才选得到；能力读不到时按名字认，宁可不换
+   */
+  private async imageOnlyModel(model: string): Promise<boolean> {
+    if (!this.capsAccount() || officialOf(model)) return false;
+    const snap = await this.modelCaps.within(3000);
+    if (snap.models.size) return pureImageModel(capsFor(snap, bareModel(model)));
+    return /image|imagen|seedream|seedance|flux|dall-e|recraft|ideogram|midjourney|kling|veo|sora|wan\d/i.test(model);
   }
 
   /** 型号能力绑定的账户摘要：账号登录（不是只填 Key）时才有 */
@@ -1109,6 +1220,12 @@ export class App {
   async start(): Promise<void> {
     // 同一个数据目录只能有一个宿主（两个调度器会把规则跑两遍、两个渠道连接抢同一个微信）：桌面版另有单实例锁
     this.lock ??= lockDataDir(this.config.dataDir);
+    if (telemetry.owns(this.store.usage)) {
+      telemetry.count("app_start");
+      telemetry.start();
+      const st = telemetry.status();
+      if (st.enabled) log.info(st.sending ? "anonymous usage statistics are on (Settings › Privacy & security, or AMB_TELEMETRY=0, turns them off)" : "anonymous usage statistics are on but not sent yet", { blocked: st.blocked || undefined, noticeSeen: st.noticeSeen });
+    }
     if (this.magpie) {
       try {
         await this.magpie.start();
@@ -1238,6 +1355,8 @@ export class App {
     await this.agent.stop();
     if (this.account instanceof NewApiAccountManager) await this.account.close();
     await this.apps.stop();
+    // 统计：没写进库的写进去，能发就把今天的发一次（最多等几秒）；库关掉之前
+    if (telemetry.owns(this.store.usage)) await telemetry.stop();
     await this.magpie?.stop();
     this.store.close();
     this.lock?.release();
@@ -1299,6 +1418,7 @@ export class App {
     const p = this.requireOfficial(id);
     const key = apiKey.trim();
     const listed = await this.magpie.listOfficialModels(p, key);
+    telemetry.count("official_key", listed.ok ? "ok" : "err");
     if (!listed.ok) return { ok: false, ...officialFailure(p, listed.error, key) };
     const picks = officialPicks(listed.models);
     await this.magpie.connectOfficial(p, key, picks);
@@ -1438,6 +1558,65 @@ export class App {
     await this.magpie.disconnectModelflare();
     await this.account?.refresh();
     await this.runtime.listModels(true).catch(() => []);
+  }
+
+  // ---------- 匿名使用统计（src/telemetry） ----------
+
+  /** 开关之外不让发送的原因（见 telemetry/index.ts） */
+  private telemetryBlock(): TelemetryBlock {
+    const c = this.config.telemetry;
+    if (c.env === "off") return "env";
+    if (!c.endpoint) return "endpoint";
+    if (c.env !== "on" && fs.existsSync(path.join(findAppRoot(), ".git"))) return "dev";
+    return "";
+  }
+
+  telemetryStatus(): TelemetryStatus {
+    return telemetry.status();
+  }
+
+  /** 设置里的开关。环境变量关掉的不能在界面上打开 */
+  setTelemetry(on: boolean): void {
+    if (this.config.telemetry.env === "off") throw new Error(t("web.telemetryEnvOff"));
+    this.config.telemetry.enabled = on;
+    saveConfigFile(this.config.dataDir, (f) => (f.telemetry = { ...(f.telemetry ?? {}), enabled: on }));
+    telemetry.enabledChanged();
+  }
+
+  /** 今天这一份发出去是什么样（设置里「查看会发送的内容」）；关着时没有 */
+  telemetryPreview(): UsageReport | null {
+    return telemetry.status().enabled && telemetry.owns(this.store.usage) ? telemetry.report() : null;
+  }
+
+  /** 现状：只数个数、看连没连，不读任何名字和内容（清单见 telemetry/schema.ts 的 STATE） */
+  private telemetryState(): StateInput {
+    const bots = this.store.listBots();
+    const mf = this.modelflareStatus();
+    const officialOn = mf.official;
+    const modelflareOn = mf.mode === "managed" && mf.connected;
+    const apps = this.apps.view();
+    const counts = this.store.usage.totals();
+    return {
+      gateway: mf.mode === "external" ? "external" : modelflareOn && officialOn ? "both" : modelflareOn ? "modelflare" : officialOn ? "official" : "none",
+      signed_in: !!this.account?.signedIn,
+      agent: this.config.agent.mode === "off" ? "off" : this.agent.available ? "dsh" : "unavailable",
+      model_family: modelFamily(this.config.llm.defaultModel),
+      bots: bots.length,
+      catalog_bots: bots.flatMap((b) => (b.origin === "catalog" && b.app ? [b.app.catalogId] : [])),
+      groups: this.store.listGroups().length,
+      channels: this.store.listChannelAccounts().filter((a) => a.enabled).map((a) => a.channel),
+      channel_accounts: this.store.listChannelAccounts().length,
+      apps: apps.apps.filter((a) => a.connected).map((a) => (a.custom ? "custom" : a.app)),
+      custom_apps: apps.customCount,
+      my_skills: this.userSkills.mine.list().length,
+      rules: counts.rules,
+      rules_on: counts.rulesOn,
+      tasks_open: counts.tasksOpen,
+      conversations: counts.conversations,
+      guide_done: this.config.ui.guide.done,
+      guide_hidden: this.config.ui.guide.hidden,
+      auto_update: this.config.ui.autoDownloadUpdates,
+    };
   }
 
   setDefaultModel(model: string): void {
@@ -1611,11 +1790,30 @@ export class App {
   private startMessenger(key: string, id: MessengerId, ch: BotChannels): void {
     const acct = this.store.getMessengerAccount(key, id);
     if (!acct || ch.messengers?.[id] || this.store.getChannelAccount(key, id)?.enabled === false) return;
-    for (const secret of Object.values(acct.credentials)) registerSecret(secret);
-    const transport = this.opts.messengerTransport?.(id, key, acct.credentials) ?? createTransport(id, key, acct.credentials, this.store);
+    // WhatsApp 存的是账号是谁和一个开关，不是密钥
+    if (id !== "whatsapp") for (const secret of Object.values(acct.credentials)) registerSecret(secret);
+    const transport =
+      this.opts.messengerTransport?.(id, key, acct.credentials) ??
+      createTransport(id, key, acct.credentials, this.store, {
+        authDir: whatsappAuthDir(this.config.dataDir, key),
+        open: this.opts.whatsappOpen,
+        // 「给自己发消息」里回复前面写这个对话现在归哪个机器人
+        selfLabel: () => this.store.getBot(botForPeer(this.store, key, "whatsapp", this.store.getMessengerAccount(key, "whatsapp")?.credentials.jid ?? ""))?.name ?? "",
+        onIdentity: (me) => this.rememberWhatsApp(key, me),
+      });
+    if (transport instanceof WhatsAppTransport) ch.whatsapp = transport;
     const channel = new MessengerChannel(key, transport, this.runtime, this.queue, this.outbox);
     channel.delivery = this.delivery;
     channel.route = (peer) => botForPeer(this.store, key, id, peer);
+    channel.transcribe = (botId, audio, mime) =>
+      this.voice.transcribe(botId, audio, mime).then(
+        (text) => (telemetry.count("voice", "ok"), text),
+        (e) => {
+          telemetry.count("voice", "err");
+          throw e;
+        },
+      );
+    if (id === "whatsapp") channel.admit = (m) => this.whatsappAdmits(key, m.chatId);
     channel.onFatal = (detail) => {
       (ch.messengerErrors ??= {})[id] = detail;
       this.notice("warn", t("app.messenger_failed", { name: this.store.getChannelAccount(key, id)?.label ?? key, channel: MESSENGER_LABEL[id], message: detail }));
@@ -1634,6 +1832,7 @@ export class App {
     await ch?.messengers?.[id]?.stop().catch(() => {});
     if (ch?.messengers) delete ch.messengers[id];
     if (ch?.messengerErrors) delete ch.messengerErrors[id];
+    if (ch && id === "whatsapp") ch.whatsapp = undefined;
   }
 
   /**
@@ -1641,6 +1840,9 @@ export class App {
    * 换了一个机器人（凭据变了）：主人对不上了，连上后第一个发消息的人成为主人；Telegram 的收取位置也作废。
    */
   async connectMessenger(key: string, id: MessengerId, input: Record<string, unknown>): Promise<void> {
+    // WhatsApp 没有凭据可填：扫码关联（startWhatsAppLogin）
+    if (id === "whatsapp") throw new PlatformError(t("channel.wa_not_linked"), true);
+    telemetry.count("channel_connect", id, "start");
     const old = this.store.getMessengerAccount(key, id);
     const credentials: Record<string, string> = {};
     for (const field of MESSENGER_FIELDS[id]) {
@@ -1652,7 +1854,10 @@ export class App {
     try {
       name = (await transport.verify?.())?.name ?? name;
     } catch (e) {
-      if ((e as PlatformError).rejected) throw e;
+      if ((e as PlatformError).rejected) {
+        telemetry.count("channel_connect", id, "err");
+        throw e;
+      }
       log.warn("couldn't verify the credentials now, saving anyway", { channel: id, message: (e as Error).message.slice(0, 200) });
     }
     const changed = MESSENGER_FIELDS[id].some((f) => f !== "appToken" && credentials[f] !== old?.credentials[f]);
@@ -1663,15 +1868,107 @@ export class App {
     }
     this.store.saveMessengerAccount({ botId: key, channel: id, credentials, name });
     this.ensureChannelAccount(key, id, name || MESSENGER_LABEL[id]);
+    telemetry.count("channel_connect", id, "ok");
     await this.startBot(key);
   }
 
   async disconnectMessenger(key: string, id: MessengerId): Promise<void> {
+    if (id === "whatsapp") {
+      const ch = this.channels.get(key);
+      ch?.whatsappLogin?.cancel();
+      // 解除关联：手机上「已关联的设备」里这一台跟着消失；没连着就只删本机的登录态
+      await ch?.whatsapp?.logout();
+    }
     await this.stopMessenger(key, id);
     this.access.resetOwner(key, id);
     this.store.deleteMessengerAccount(key, id);
     this.store.deleteChannelAccount(key, id);
     if (id === "telegram") this.store.deleteKV(telegramOffsetKey(key));
+    if (id === "whatsapp") await fs.promises.rm(whatsappAuthDir(this.config.dataDir, key), { recursive: true, force: true }).catch(() => {});
+  }
+
+  // ---------- WhatsApp：扫码关联、准入、语音转写的去处 ----------
+  /**
+   * 扫码把这台电脑关联成一台设备。扫码用一个临时目录：成功了才换掉原来的登录态（重新扫码失败时原来的还能用）。
+   * 主人就是扫码的这个账号（core/access.ts）：默认只在它「给自己发消息」的对话里回复。
+   */
+  startWhatsAppLogin(key: string): WhatsAppLogin {
+    const ch = this.channels.get(key) ?? {};
+    this.channels.set(key, ch);
+    ch.whatsappLogin?.cancel();
+    const dir = whatsappAuthDir(this.config.dataDir, key);
+    const pending = `${dir}.login`;
+    const login = new WhatsAppLogin({ authDir: pending, open: this.opts.whatsappOpen, printTerminal: this.opts.printQrToTerminal ?? true, ...(this.opts.whatsappOpen ? { settleMs: 0 } : {}) });
+    ch.whatsappLogin = login;
+    telemetry.count("channel_connect", "whatsapp", "start");
+    void login.run().then(async (me) => {
+      if (!me) return;
+      telemetry.count("channel_connect", "whatsapp", "ok");
+      try {
+        // 原来那台设备先解除关联（手机上不会留下一台用不了的），再换上新的登录态
+        await ch.whatsapp?.logout();
+        await this.stopMessenger(key, "whatsapp");
+        await fs.promises.rm(dir, { recursive: true, force: true });
+        await fs.promises.rename(pending, dir);
+        const old = this.store.getMessengerAccount(key, "whatsapp");
+        const name = phoneOf(me.jid);
+        this.store.saveMessengerAccount({ botId: key, channel: "whatsapp", credentials: { ...(old?.credentials.others ? { others: old.credentials.others } : {}), jid: me.jid, lid: me.lid }, name });
+        const account = this.ensureChannelAccount(key, "whatsapp", MESSENGER_LABEL.whatsapp);
+        if (!account.enabled) this.store.saveChannelAccount({ ...account, enabled: true });
+        await this.startBot(key);
+        this.notice("info", t("app.whatsapp_connected", { name: name || account.label }));
+      } catch (e) {
+        log.error("saving the whatsapp login failed", { message: (e as Error).message });
+        this.notice("warn", t("app.messenger_failed", { name: key, channel: MESSENGER_LABEL.whatsapp, message: (e as Error).message }));
+      }
+    });
+    return login;
+  }
+
+  /** 连上后才知道完整的账号信息（匿名地址有时扫码当下还没有）：记下来，判断「给自己发消息」要用 */
+  private rememberWhatsApp(key: string, me: WaIdentity): void {
+    const acct = this.store.getMessengerAccount(key, "whatsapp");
+    if (!acct || (acct.credentials.jid === me.jid && (acct.credentials.lid ?? "") === me.lid)) return;
+    this.store.saveMessengerAccount({ botId: key, channel: "whatsapp", credentials: { ...acct.credentials, jid: me.jid, lid: me.lid }, name: phoneOf(me.jid) || acct.name });
+  }
+
+  /**
+   * WhatsApp 的这条消息归不归机器人管。关联的是用户自己的号：「给自己发消息」的对话算，已经在允许名单里的人算；
+   * 其他人默认不算（他们是在找用户本人），除非这个账号开了「其他人可以申请使用」——那时走和别的渠道一样的使用请求。
+   */
+  private whatsappAdmits(key: string, chatId: string): boolean {
+    const c = this.store.getMessengerAccount(key, "whatsapp")?.credentials;
+    if (!c?.jid) return false;
+    if (chatId === c.jid) return true;
+    return this.store.getAccess(key, "whatsapp", chatId)?.status === "allowed" || c.others === "request";
+  }
+
+  /** 「其他人可以申请使用」开关（给机器人单独准备了一个号的用法） */
+  setWhatsAppOthers(key: string, on: boolean): boolean {
+    const acct = this.store.getMessengerAccount(key, "whatsapp");
+    if (!acct) return false;
+    const { others: _others, ...rest } = acct.credentials;
+    this.store.saveMessengerAccount({ botId: key, channel: "whatsapp", credentials: on ? { ...rest, others: "request" } : rest, name: acct.name });
+    return true;
+  }
+
+  /**
+   * 语音转写能发去哪：连了 Modelflare 用这个机器人的 Key；另外填了 OpenAI 官方 Key 的可以直连 OpenAI。
+   * 没有内置网关时（自己指定了 OpenAI 兼容的模型地址）就发给那个地址。
+   */
+  private voiceSources(botId: string): VoiceSource[] {
+    if (!this.magpie) {
+      const baseUrl = this.config.magpie.externalBaseUrl.replace(/\/+$/, "");
+      return baseUrl ? [{ baseUrl, key: this.config.magpie.externalApiKey, discover: true }] : [];
+    }
+    const out: VoiceSource[] = [];
+    const key = this.account instanceof NewApiAccountManager && this.account.active
+      ? "" : this.magpie.modelflareInfo().connected ? this.botKey(botId) : "";
+    if (key) out.push({ baseUrl: modelflareBaseUrl(this.config.modelflare.line), key, headers: this.requestHeaders(), discover: true });
+    const openai = officialProvider("openai");
+    const openaiKey = openai?.chat ? this.magpie.providerKey(officialProviderId(openai.id)) : "";
+    if (openai?.chat && openaiKey) out.push({ baseUrl: openai.chat, key: openaiKey, discover: false });
+    return out;
   }
 
   /** 连接（或改凭据）飞书应用：Secret 留空沿用已保存的；App ID 留空就是移除。换了应用：单聊会话都是新的，连上后第一个发消息的人成为主人 */
@@ -1683,6 +1980,7 @@ export class App {
     const base = this.ensureChannelAccount(key, "feishu", t("app.feishu_account_name"));
     const lark = (brand ?? (same ? cur?.credentials.brand : undefined)) === "lark";
     this.store.saveChannelAccount({ ...base, credentials: { appId, appSecret: appSecret || cur?.credentials.appSecret || "", ...(lark ? { brand: "lark" } : {}) } });
+    telemetry.count("channel_connect", "feishu", "ok");
     await this.stopFeishu(key);
     await this.startBot(key);
   }
@@ -1760,6 +2058,8 @@ export class App {
     const ch = this.channels.get(key);
     const error = ch?.messengerErrors?.[id];
     const st: ChannelStatus = error ? { state: "error", detail: error, since: Date.now() } : ch?.messengers?.[id]?.status ?? { state: "disabled", since: 0 };
+    // WhatsApp 存的不是密钥：给号码和开关，不给掩码
+    if (id === "whatsapp") return { ...st, account: { name: acct.name, saved: {}, others: acct.credentials.others === "request" } } as ChannelStatus & { account: { name: string; saved: Record<string, string> } };
     return { ...st, account: { name: acct.name, saved: Object.fromEntries(Object.entries(acct.credentials).map(([k, v]) => [k, mask(v)])) } };
   }
 
@@ -1767,6 +2067,7 @@ export class App {
     const ch = this.channels.get(key);
     if (!ch) return;
     ch.weixinLogin?.cancel();
+    ch.whatsappLogin?.cancel();
     this.runtime.registerReplier(key, "feishu", undefined);
     this.runtime.registerReplier(key, "weixin", undefined);
     for (const id of MESSENGERS) await this.stopMessenger(key, id);
@@ -1793,8 +2094,10 @@ export class App {
       pollDelayMs: this.opts.weixinFetch ? 50 : 1000,
     });
     ch.weixinLogin = login;
+    telemetry.count("channel_connect", "weixin", "start");
     void login.run().then(async (res) => {
       if (!res) return;
+      telemetry.count("channel_connect", "weixin", "ok");
       // 换了一个微信扫码：原来的主人留在允许名单里（可以移除），不会被拦在外面
       const prevOwner = this.store.getWeixinAccount(key)?.ownerUserId;
       this.store.saveWeixinAccount({ botId: key, botToken: res.botToken, ilinkBotId: res.ilinkBotId, baseUrl: res.baseUrl, ownerUserId: res.userId });
@@ -1845,6 +2148,7 @@ export class App {
       telegram: this.messengerStatus(key, "telegram"),
       slack: this.messengerStatus(key, "slack"),
       discord: this.messengerStatus(key, "discord"),
+      whatsapp: { ...this.messengerStatus(key, "whatsapp"), ...(ch?.whatsappLogin ? { login: ch.whatsappLogin.snapshot } : {}) },
     };
   }
 }

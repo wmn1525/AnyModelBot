@@ -11,7 +11,7 @@ export { BOT_PERMISSIONS, normalizeAppRef, type BotAppRef, type BotPermission } 
 
 /** 文案必须有这两种语言；其余语言缺了退回 en */
 export const REQUIRED_LANGS = ["zh-CN", "en"] as const;
-export const BOT_LANGS = ["zh-CN", "en", "ja", "ko", "ru", "es", "pt", "tr"] as const;
+export const BOT_LANGS = ["zh-CN", "zh-TW", "en", "ja", "ko", "ru", "es", "pt", "tr"] as const;
 
 /** 示例数据按语言放一份：sample.<语言>.json。规则和文案一样，zh-CN、en 必须有，其余语言缺了退回 en */
 export const sampleName = (lang: string): string => `sample.${lang}.json`;
@@ -43,6 +43,12 @@ export const LIMITS = {
   /** 音视频预览经父页面下载为 Blob，限制单次内存占用。 */
   mediaBytes: 200 * 1024 * 1024,
 } as const;
+
+/**
+ * 后来加的权限，从哪个 App 版本开始有。老版本的 App 不认识这项权限，整份 bot.json 都读不了，
+ * 所以声明了它的 Bot 的 minAppVersion 不能更低（check.ts 的 permissions.min-app-version）。
+ */
+export const PERMISSION_SINCE: Record<string, string> = { castaly: "0.1.52" };
 
 /**
  * 界面套件后来加的能力，从哪个 App 版本开始有。套件随 App 发布，界面用到的话 minAppVersion 不能更低，

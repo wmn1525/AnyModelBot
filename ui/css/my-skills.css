@@ -5,10 +5,20 @@
 .skill-file { font: var(--fs-xs) var(--code); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .skill-name { display: flex; align-items: center; gap: var(--space-2); min-width: 0; flex-wrap: wrap; }
 .badge.skill-unverified { --badge-fg: var(--faint); color: var(--muted); }
-/* 描述只显示一行 */
-.skill-list .skill-desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* 关着的行：「试试这样说」置灰不可点（所有来源） */
-.skill-list .skill-try:disabled { color: var(--muted); cursor: default; }
+/* 一行一个技能：名字主导，来源是轻量标签，描述一行（截断由 components/full-text.js 按词算） */
+.skill-list .skill-item { --row-py: var(--space-4); }
+.skill-list .skill-title { font-size: var(--fs-lg); font-weight: var(--fw-medium); color: var(--fg); white-space: normal; overflow-wrap: anywhere; }
+.skill-list .skill-src { padding: 0 var(--space-2); border-radius: var(--r-ctl); background: var(--pill); font-size: var(--fs-2xs); font-weight: var(--fw-regular); line-height: var(--ctl-xs); color: var(--muted); white-space: nowrap; }
+.skill-list .skill-desc { margin-top: var(--space-1-5); }
+.skill-list .skill-unsaved { margin-top: var(--space-1); font-size: var(--fs-xs); color: var(--red); }
+
+/* —— 一行放不下的文字（components/full-text.js） —— */
+.one-line { min-width: 0; overflow: hidden; white-space: nowrap; }
+.one-line[tabindex], .cut-line[tabindex] { --focus-offset: -2px; border-radius: var(--r-mark); cursor: default; }
+.cut-line { display: flex; min-width: 0; overflow: hidden; white-space: nowrap; }
+.cut-line .cut-head { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.cut-line .cut-tail { flex: none; max-width: 70%; overflow: hidden; text-overflow: ellipsis; }
+.full-text-pop > div { padding: var(--group-pad); overflow: auto; max-height: inherit; font-size: var(--fs-sm); line-height: var(--lh-normal); color: var(--fg); overflow-wrap: anywhere; white-space: pre-wrap; }
 .skill-switch { display: inline-flex; }
 .skill-filter { display: grid; gap: var(--space-2); margin-bottom: var(--space-2); }
 .skill-search { display: flex; align-items: center; gap: var(--space-2); height: var(--ctl-lg); padding: 0 var(--space-3); border-radius: var(--r-ctl); background: var(--well); color: var(--muted); }
@@ -22,9 +32,36 @@
 .skill-list .skill-none { gap: var(--space-2); }
 
 /* —— 技能详情（查看 / 管理） —— */
-.skill-detail-title { display: inline-flex; align-items: baseline; gap: var(--space-2); min-width: 0; flex-wrap: wrap; }
-.skill-detail .actions { flex-wrap: wrap; }
-.skill-detail .actions .grow { flex: 1; }
+.sheet.skill-detail { --sheet-w: 800px; max-height: min(75dvh, calc(100dvh - 2 * var(--float-inset))); }
+.sheet.skill-detail > .sheet-head { border-bottom-color: var(--line-2); padding-bottom: var(--space-4); }
+.skill-detail .sheet-body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-5); overscroll-behavior: contain; --focus-offset: -2px; }
+.skill-detail .sheet-footer { flex-wrap: wrap; }
+.skill-detail .sheet-footer .grow { flex: 1; }
+.skill-detail-title { display: grid; gap: var(--space-0-5); min-width: 0; }
+.skill-detail-title .skill-file { white-space: normal; overflow-wrap: anywhere; font-weight: var(--fw-regular); letter-spacing: normal; }
+.sd-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: var(--space-4) var(--space-5); margin: 0; padding-bottom: var(--space-5); border-bottom: 1px solid var(--line-2); /* 描边：元数据和正文之间的细线 */ }
+.sd-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); align-content: start; min-width: 0; }
+.sd-field.wide { grid-column: 1 / -1; }
+.sd-field dt, .sd-sec > h3, .sd-try > h3 { margin: 0; font-size: var(--fs-xs); font-weight: var(--fw-regular); color: var(--muted); line-height: var(--lh-snug); letter-spacing: normal; }
+.sd-field dd { margin: 0; font-size: var(--fs-md); color: var(--fg); line-height: var(--lh-snug); overflow-wrap: anywhere; }
+.sd-field .mono { font-family: var(--code); font-size: var(--fs-sm); }
+.sd-path { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.sd-path .cut-line { flex: 1; font-family: var(--code); font-size: var(--fs-sm); }
+.sd-copy { flex: none; max-width: 60%; height: auto; min-height: var(--ctl-sm); white-space: normal; }
+.sd-sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1-5); min-width: 0; }
+.sd-sec > h3.sd-title { font-size: var(--fs-lg); font-weight: var(--fw-semibold); color: var(--fg); }
+.sheet .sd-desc { margin: 0; font-size: var(--fs-md); line-height: var(--lh-relaxed); color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; }
+.sd-desc.clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.sd-more { justify-self: start; margin-inline-start: calc(-1 * var(--ctl-px-sm)); }
+.sheet .sd-none { margin: 0; color: var(--muted); font-size: var(--fs-md); }
+.sheet .sd-state { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--muted); font-size: var(--fs-md); }
+.sd-try { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); padding: var(--space-3) var(--group-pad); border-radius: var(--r-card); background: var(--well); font-size: var(--fs-md); color: var(--fg); }
+.sd-try p { margin: 0; }
+.sd-doc > .md > :first-child { margin-top: 0; }
+.sd-doc .md { overflow-wrap: anywhere; }
+.sheet .sd-note { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
+.sd-plain { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--fs-md); line-height: var(--lh-relaxed); color: var(--fg-2); }
+.sd-unverified { margin: 0; }
 .skill-export-note { margin: 0; }
 
 /* —— 草稿卡 —— */
@@ -64,9 +101,6 @@
 
 /* —— 规则：用技能 —— */
 .rule-skill { color: var(--muted); }
-/* 「查看技能说明 ›」本身带箭头，不要原生的三角 */
-.skill-detail .skill-instructions > summary { list-style: none; cursor: pointer; }
-.skill-detail .skill-instructions > summary::-webkit-details-marker { display: none; }
 
 /* —— 我的技能库（PRD 2026-11-25）：库页面、机器人设置里的「从技能库添加…」、本机导入对话框 —— */
 .ml-bar { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }

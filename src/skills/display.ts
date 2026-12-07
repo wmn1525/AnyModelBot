@@ -89,6 +89,12 @@ export function skillDisplay(skill: Pick<UserSkill, "name" | "description" | "so
   return { title, summary, example, ...(id ? { library: id } : {}) };
 }
 
+/** 现成的示例口令（技能库里写的、SKILL.md 带的）；没有就是空串，不用通用说法凑一句（技能详情用） */
+export function skillExample(skill: { source?: UserSkill["source"]; example?: string }, l: Lang = currentLang()): string {
+  const id = libraryId(skill.source);
+  return (id && libraryText(id, "try", l)) || skill.example || "";
+}
+
 /**
  * 机器人进程里技能的现状（agent/host.ts skillRuntime）：
  * running 进程在跑；starting 正在启动或为换技能重启；busy 有聊天、后台任务或后台命令在跑，换技能要等它们结束；
@@ -113,4 +119,9 @@ export function skillState(skill: Pick<UserSkill, "name" | "digest" | "enabled">
   if (!rt.running) return "active";
   if (rt.applied?.get(skill.name) === skill.digest) return "active";
   return rt.busy ? "waiting" : "loading";
+}
+
+/** 关掉了，但正在跑的任务还用着它：要到当前任务结束后才真的停用 */
+export function skillClosing(skill: Pick<UserSkill, "name" | "digest" | "enabled">, rt: SkillRuntime | undefined): boolean {
+  return !skill.enabled && !!rt?.running && rt.busy && rt.applied?.get(skill.name) === skill.digest;
 }

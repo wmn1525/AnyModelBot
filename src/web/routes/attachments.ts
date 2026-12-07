@@ -19,11 +19,12 @@
 import crypto from "node:crypto";
 import type http from "node:http";
 import path from "node:path";
-import { ATTACHMENT_PROTOCOL, IMAGE_TYPES, LIMITS, SEND_VERSION, TEXT_TYPES, ZIP_EXT, maxBytesOf, type RejectCode } from "../../attachments/limits.js";
+import { ATTACHMENT_PROTOCOL, DOC_EXTS, IMAGE_TYPES, LEGACY_EXTS, LIMITS, SEND_VERSION, TEXT_TYPES, ZIP_EXT, maxBytesOf, type RejectCode } from "../../attachments/limits.js";
 import { AttachmentError, Attachments, publicAttachment, validClientId, type AttachmentErrorCode } from "../../attachments/service.js";
 import { FolderError, type FolderBinding } from "../../folders/service.js";
 import { t, type MessageKey } from "../../i18n/index.js";
 import { logger } from "../../log.js";
+import { telemetry } from "../../telemetry/index.js";
 import { HttpError, consoleConvId, readJson, send, webEvent, type Route, type WebContext } from "../http.js";
 import { pureImageModel } from "../../tools/media/capabilities.js";
 import { referenceVerdict, type RefItem, type RefVerdict } from "../../imagegen/reference.js";
@@ -199,7 +200,7 @@ export function attachmentsRoutes(ctx: WebContext): Route {
       protocol: ATTACHMENT_PROTOCOL,
       sendVersion: SEND_VERSION,
       limits: LIMITS,
-      formats: { text: Object.keys(TEXT_TYPES), image: Object.keys(IMAGE_TYPES), zip: [ZIP_EXT] },
+      formats: { text: Object.keys(TEXT_TYPES), image: Object.keys(IMAGE_TYPES), zip: [ZIP_EXT], document: Object.keys(DOC_EXTS), legacy: LEGACY_EXTS },
       /** ZIP 要靠代理的文件工具处理：代理模式关着时不收（界面提示开启代理模式） */
       zip: zipOk(),
       /** 文本附件由运行机器人的这台设备完整解码后交给模型 */
@@ -255,6 +256,8 @@ export function attachmentsRoutes(ctx: WebContext): Route {
         app.store.ensureConversation(botId, "web", "console", "控制台");
         const r = svc.reserve(botId, conv, { segment: String(b.segment ?? ""), batch: String(b.batch ?? ""), items: Array.isArray(b.items) ? b.items : [] }, { zipOk: zipOk() });
         if (r.items.length) setNotice(conv, null);
+        for (const it of r.items) telemetry.count("attachment", it.kind);
+        telemetry.add(r.rejected.length, "attachment_rejected");
         // 逐项：加进去的照常返回，不合格的各带原因（界面汇总成一句「部分文件未添加」）
         return send(res, 200, { items: r.items.map(publicAttachment), rejected: r.rejected, revision: svc.revision(botId, conv) });
       }
@@ -265,9 +268,13 @@ export function attachmentsRoutes(ctx: WebContext): Route {
         if (!target) throw new AttachmentError("not_found", 404);
         const release = svc.beginUpload(botId);
         try {
-          // ZIP 原文件最多 50 MiB；图片 / 文本、规范化后的图片 10 MiB
+          // ZIP 原文件最多 50 MiB、文档 30 MiB；图片 / 文本、规范化后的图片 10 MiB。文档在这里读出文字（可能要几秒）
           const data = await readBody(req, seg[4] === "content" ? maxBytesOf(target.kind) : LIMITS.maxFileBytes);
-          const item = data === "too_large" ? svc.reject(botId, id, "size") : seg[4] === "content" ? svc.receive(botId, id, data) : svc.rendition(botId, id, data);
+          const item =
+            data === "too_large" ? svc.reject(botId, id, "size")
+            : seg[4] !== "content" ? svc.rendition(botId, id, data)
+            : target.kind === "document" ? await svc.receiveDocument(botId, id, data)
+            : svc.receive(botId, id, data);
           return send(res, 200, { item: publicAttachment(item), revision: svc.revision(botId, conv) });
         } finally {
           release();
@@ -410,7 +417,7 @@ export function attachmentsRoutes(ctx: WebContext): Route {
           const turn = startLive(botId, "");
           svc.setTurn(botId, clientMessageId, turn.id);
           const message = app.store.getMessage(receipt.messageId);
-          const composed = svc.compose(message?.attachments ?? [], botId, text, { images: true });
+          const composed = svc.compose(message?.attachments ?? [], botId, text, { images: true, agent: app.agent.available });
           const ev = webEvent(botId, text);
           ev.prepared = { messageId: receipt.messageId, text: composed.text, images: composed.images };
           ev.folder = folder;

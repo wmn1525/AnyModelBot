@@ -1,2 +1,2 @@
 highlight.js 11.12.0 (@highlightjs/cdn-assets, BSD-3-Clause)
-bash c cpp csharp css dart dockerfile go gradle ini java javascript json kotlin less lua makefile markdown php plaintext properties python r ruby rust scss sql swift typescript xml yaml
+bash c cpp csharp css dart diff dockerfile dos go gradle graphql http ini java javascript json kotlin latex less lua makefile markdown matlab nginx objectivec perl php plaintext powershell properties protobuf python r ruby rust scala scss sql swift typescript xml yaml

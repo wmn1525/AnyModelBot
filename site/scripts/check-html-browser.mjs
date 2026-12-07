@@ -31,7 +31,7 @@ try {
   page.on("response", response => { if (response.url().startsWith(origin) && response.status() >= 400) problems.push(response.status() + " " + response.url()); });
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: width === 1440 ? 1000 : 844 });
-    for (const lang of ["", "en", "ja", "ko", "ru", "es", "pt"]) {
+    for (const lang of ["", "zh-TW", "en", "ja", "ko", "ru", "es", "pt", "tr"]) {
       for (const view of ["", "download", "pricing", "privacy", "partners"]) {
         const pathname = "/" + [lang, view].filter(Boolean).join("/");
         const response = await page.goto(origin + pathname, { waitUntil: "networkidle" });

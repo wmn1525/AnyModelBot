@@ -7,6 +7,7 @@ export default {
   "sourceChat": "{bot}이(가) 대화에서 기록 · {time}",
   "sourceYou": "직접 수정함 · {time}",
   "sourceTeam": "이전 팀 기억 · {time}",
+  sourceImport: "{app}에서 가져옴 · {time}",
   "locked": "봇이 되돌리지 않아요",
   "edit": "수정",
   "delete": "삭제",

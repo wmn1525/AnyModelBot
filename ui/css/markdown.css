@@ -1,0 +1,74 @@
+/* 回复里 Markdown 的扩展部分：公式、图表、提示块、折叠块、脚注、内嵌 HTML。基本的标题、列表、表格、代码块在 chat.css 的 .md。
+   对话、群聊、历史消息和右侧预览共用；KaTeX 自己的样式在 components 层（ui/vendor/katex），这里盖得过它。 */
+@layer app {
+  /* —— 公式 —— */
+  .katex { font-size: 1.12em; overflow-wrap: normal; word-break: normal; }
+  .md-formula.raw { font-family: var(--code); font-size: .86em; color: var(--fg-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .md-formula.block { display: block; overflow-x: auto; overflow-y: hidden; padding: var(--space-1) 0; }   /* 上下留一点：根号、上标的顶不被滚动区裁掉 */
+  .md-formula.block .katex-display { margin: 0; }
+  .md-formula.block.raw { padding: 0; }
+  .md-math { position: relative; margin: 0 0 var(--space-3); }
+  .md-math > .copy { --ib-size: var(--ctl-sm); position: absolute; top: 0; right: 0; background: var(--surface-solid); opacity: 0; transition: opacity var(--t-fast); }
+  .md-math:hover > .copy, .md-math > .copy:focus-visible { opacity: 1; }
+  .msg-row.user .md-math { margin: var(--space-1) 0; white-space: normal; }
+  .msg-row.user .codeblock { margin: var(--space-2) 0; white-space: normal; }
+
+  /* —— 图表 —— */
+  .md-diagram { margin: 0 0 var(--space-3); }
+  .md-diagram > .codeblock { margin: 0; }
+  .codeblock .lang-note { margin-left: var(--space-2); color: var(--amber); }
+  .diagram { display: block; width: 100%; padding: 0 var(--group-pad) var(--group-pad); overflow: auto; cursor: zoom-in; }
+  .diagram img { display: block; width: auto; height: auto; max-width: 100%; max-height: 520px; margin: 0 auto; }
+  .diagram.doc img { max-height: none; }
+
+  /* —— 提示块：一块淡底，语气在图标和标题的颜色上，字还是 --fg —— */
+  .md-alert { --alert-fg: var(--fg-2); margin: 0 0 var(--space-3); padding: var(--space-3) var(--group-pad); border-radius: var(--r-card); background: var(--well); }
+  .md-alert.tip { --alert-fg: var(--green); }
+  .md-alert.important { --alert-fg: var(--signal); }
+  .md-alert.warning { --alert-fg: var(--amber); background: var(--amber-wash); }
+  .md-alert.caution { --alert-fg: var(--red); background: var(--red-wash); }
+  .md-alert-title { display: flex; align-items: center; gap: var(--space-1-5); margin-bottom: var(--space-1); font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--alert-fg); }
+  .md-alert > :last-child { margin-bottom: 0; }
+  /* 组里不再套组：提示块里的代码直接排在这块底上 */
+  .md-alert .codeblock { background: none; }
+  .md-alert .codeblock :is(.bar, pre) { padding-left: 0; padding-right: 0; }
+
+  /* —— 折叠块 —— */
+  .md-details { margin: 0 0 var(--space-3); }
+  .md-details > summary { display: flex; align-items: center; gap: var(--space-1-5); min-height: var(--ctl-md); list-style: none; font-weight: var(--fw-medium); color: var(--fg-2); border-radius: var(--r-item-sm); transition: color var(--t-fast); }
+  .md-details > summary::-webkit-details-marker { display: none; }
+  .md-details > summary:hover { color: var(--fg); }
+  .md-details > summary .ic { flex: none; transition: transform var(--t-fast); }
+  .md-details[open] > summary .ic { transform: rotate(90deg); }
+  .md-details-body { padding: var(--space-1) 0 0 calc(var(--ic-xs) * 1px + var(--space-1-5)); }
+  .md-details-body > :last-child { margin-bottom: 0; }
+
+  /* —— 脚注 —— */
+  .md-fn button { padding: 0 var(--space-0-5); font-size: inherit; line-height: 1; color: var(--muted); border-radius: var(--r-mark); }   /* 行高写回 1：上标的 0 会让按钮没有高度、点不到 */
+  .md-fn button:hover { color: var(--fg); text-decoration: underline; }
+  .md .md-notes { margin-top: var(--space-5); padding-left: var(--space-5); font-size: var(--fs-sm); color: var(--fg-2); line-height: var(--lh-relaxed); }
+  .md-notes > li { border-radius: var(--r-mark); }
+  .md-notes > li:focus { outline: none; background: var(--mark); }
+  .md-notes > li > p { display: inline; margin: 0; }
+  .md-fnback { margin-left: var(--space-1-5); color: var(--muted); border-radius: var(--r-mark); }
+  .md-fnback:hover { color: var(--fg); }
+
+  /* —— 行内与内嵌 HTML —— */
+  .md mark { padding: 0 var(--space-0-5); border-radius: var(--r-mark); background: var(--mark); color: inherit; }
+  .md :is(sub, sup) { font-size: .75em; line-height: 0; }
+  .md kbd { vertical-align: baseline; }
+  .md-box.center { text-align: center; }
+  .md-box.right { text-align: right; }
+  .md-box.center .md-img { margin-inline: auto; }
+  .md-box > :last-child { margin-bottom: 0; }
+  .md-box { margin: 0 0 var(--space-3); }
+  .md :is(p, td, th) > :is(ul, ol) { margin: 0; padding-left: var(--space-4); }
+
+  /* —— 列表里的块：和这一项的文字拉开一点，最后一块不多留空 —— */
+  .md li > :is(p, .codeblock, .table-wrap, .md-math, .md-diagram, .md-alert, .md-details, blockquote, ul, ol) { margin: var(--space-2) 0 0; }
+  .md li > :is(ul, ol) { margin-top: var(--space-1); }
+  .md li:has(> :is(p, .codeblock, .table-wrap, .md-math, .md-diagram, .md-alert, .md-details, blockquote):last-child) + li { margin-top: var(--space-3); }
+
+  /* 提问卡里的 Markdown：字号跟着卡片走 */
+  .card .q-detail > .md { white-space: normal; font-size: inherit; }
+}

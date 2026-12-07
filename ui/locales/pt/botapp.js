@@ -31,7 +31,8 @@ export default {
     "network": "Usar a internet",
     "channel-send": "Enviar mensagens a canais de chat por conta própria",
     "computer-use": "Controlar seu computador",
-    "accounts": "Usar as contas que você conectou"
+    "accounts": "Usar as contas que você conectou",
+    "castaly": "Criar no Castaly com sua conta Okinto (gasta seu saldo)"
   },
   "intro": {
     "hello": "Oi, eu sou {name}.",

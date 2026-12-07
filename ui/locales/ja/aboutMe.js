@@ -7,6 +7,7 @@ export default {
   "sourceChat": "{bot}がチャットで記録 · {time}",
   "sourceYou": "あなたが編集 · {time}",
   "sourceTeam": "旧チームメモリ · {time}",
+  sourceImport: "{app} から取り込み · {time}",
   "locked": "ボットは元に戻しません",
   "edit": "編集",
   "delete": "削除",

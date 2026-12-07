@@ -8,6 +8,7 @@ import type { Schedule } from "../domain/schedule.js";
 import { usedSummary, type ActivityStep, type UsedItem } from "../domain/activity.js";
 import { ChatSearch } from "./chat-search.js";
 import { CollabStore } from "./collab.js";
+import { UsageStore } from "./usage.js";
 import type { MessageAttachment } from "../domain/attachments.js";
 
 /**
@@ -144,7 +145,7 @@ export interface WeixinAccount {
   updatedAt: number;
 }
 
-/** Telegram、Slack、Discord 的连接凭据（只在本机库里，不随机器人设置返回给界面） */
+/** Telegram、Slack、Discord 的连接凭据（只在本机库里，不随机器人设置返回给界面）。WhatsApp 没有凭据：这里存账号是谁和一个开关，登录态在 <dataDir>/whatsapp/ */
 export interface MessengerAccount {
   botId: string;
   channel: string;
@@ -457,6 +458,31 @@ export interface RuleRow {
   resultStyle?: "line" | "brief";
   /** 从任务库建的：任务 id、任务的 version、用起来时填的参数（判断重复、「已在用」计数） */
   source?: { id: string; version: number; params: Record<string, unknown> };
+  /** 从别的应用导入的（数据导入，PRD 2026-11-25 R6）：开启前要齐的依赖，instruction 是导入时的原话 */
+  origin?: RuleOrigin;
+}
+
+export interface RuleOrigin {
+  app: string;
+  appName: string;
+  batch: string;
+  instruction: string;
+  paths: string[];
+  skills: string[];
+  connectors: string[];
+}
+
+/** 数据导入账本里的一行 */
+export interface ImportItemRow {
+  kind: string;
+  app: string;
+  instance: string;
+  key: string;
+  digest: string;
+  targetId: string;
+  batch: string;
+  sourceUpdatedAt: number;
+  createdAt: number;
 }
 
 type Row = Record<string, unknown>;
@@ -524,7 +550,7 @@ const RUN_COLS: Record<string, string> = {
 const INPUT_COLS: Record<string, string> = { runId: "run_id", messageId: "message_id", deliveredAt: "delivered_at", takenAt: "taken_at" };
 const RULE_COLS: Record<string, string> = {
   missedPolicy: "missed_policy", sourceGroupId: "source_group_id", requiresGroup: "requires_group", revision: "revision", undoneUntil: "undone_until", skill: "skill",
-  resultStyle: "result_style", source: "source",
+  resultStyle: "result_style", source: "source", origin: "origin",
   conversationId: "conversation_id",
   title: "title",
   instruction: "instruction",
@@ -637,6 +663,12 @@ CREATE TABLE IF NOT EXISTS run_inputs (
   message_id TEXT NOT NULL DEFAULT '', delivered_at INTEGER NOT NULL DEFAULT 0, taken_at INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS run_inputs_open ON run_inputs(task_id, taken_at);
+-- 数据导入的账本：来源的哪一条（含内容版本）导入成了哪一条。副本删了记录还在，普通重试不补回
+CREATE TABLE IF NOT EXISTS import_items (
+  kind TEXT NOT NULL, app TEXT NOT NULL, instance TEXT NOT NULL, item_key TEXT NOT NULL, digest TEXT NOT NULL,
+  target_id TEXT NOT NULL, batch TEXT NOT NULL, source_updated_at INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL,
+  PRIMARY KEY (kind, app, instance, item_key, digest, target_id)
+);
 CREATE TABLE IF NOT EXISTS rules (
   id TEXT PRIMARY KEY, bot_id TEXT NOT NULL, conversation_id TEXT NOT NULL,
   title TEXT NOT NULL, instruction TEXT NOT NULL, message TEXT NOT NULL DEFAULT '',
@@ -703,6 +735,8 @@ const COLUMNS: Array<[string, string, string]> = [
   // 任务库（2026-11-15）：结果样式（line / brief）、来源（JSON：任务 id、version、参数）；空 = 手建的
   ["rules", "result_style", "TEXT NOT NULL DEFAULT 'line'"],
   ["rules", "source", "TEXT NOT NULL DEFAULT ''"],
+  // 从别的应用导入的（JSON：应用、批次、开启前要齐的依赖）；空 = 不是
+  ["rules", "origin", "TEXT NOT NULL DEFAULT ''"],
   ["messages", "rule_source", "TEXT NOT NULL DEFAULT ''"],
   ["messages", "permission_wait", "INTEGER NOT NULL DEFAULT 0"],
   ["messages", "error_context", "TEXT NOT NULL DEFAULT ''"],
@@ -724,6 +758,8 @@ export class Store {
   readonly chatSearch: ChatSearch;
   /** 机器人之间发消息：件和两人对话（collab.ts） */
   readonly collab: CollabStore;
+  /** 匿名使用统计的计数（usage.ts） */
+  readonly usage: UsageStore;
 
   constructor(file: string) {
     if (file !== ":memory:") {
@@ -745,6 +781,7 @@ export class Store {
     }
     this.chatSearch = new ChatSearch(this.db, (row) => this.toMessage(row));
     this.collab = new CollabStore(this.db);
+    this.usage = new UsageStore(this.db);
     this.migrateComputerUseAuto();
     this.migrateAccess();
   }
@@ -1057,6 +1094,18 @@ export class Store {
       .run(conversationId, role, content, now, json(activity), json(extra.interim), json(extra.files), extra.ruleSource ? JSON.stringify(extra.ruleSource) : "", extra.permissionWait ? 1 : 0, extra.errorContext ? JSON.stringify(extra.errorContext) : "", json(extra.attachments), extra.generation ? JSON.stringify(extra.generation) : "");
     this.db.prepare("UPDATE conversations SET updated_at = ? WHERE id = ?").run(now, conversationId);
     return Number(res.lastInsertRowid);
+  }
+  /**
+   * 从别的代理迁来的对话（agent/session-import.ts）：一次写进一批消息，时间用原来的（at），过程（activity）原样存。
+   * 会话的更新时间记为现在。
+   */
+  importMessages(conversationId: string, rows: Array<{ role: "user" | "assistant"; content: string; at: number; activity?: unknown[] }>): number {
+    const insert = this.db.prepare("INSERT INTO messages(conversation_id, role, content, created_at, activity, interim, files, rule_source, permission_wait, error_context, attachments, generation) VALUES(?, ?, ?, ?, ?, '', '', '', 0, '', '', '')");
+    return this.transaction(() => {
+      for (const r of rows) insert.run(conversationId, r.role, r.content, r.at, r.activity?.length ? JSON.stringify(r.activity) : "");
+      this.db.prepare("UPDATE conversations SET updated_at = ? WHERE id = ?").run(Date.now(), conversationId);
+      return rows.length;
+    });
   }
   setMessageErrorContext(id: number, context: NonNullable<Message["errorContext"]>): void {
     this.db.prepare("UPDATE messages SET error_context = ? WHERE id = ?").run(JSON.stringify(context), id);
@@ -1833,6 +1882,7 @@ export class Store {
       ...(parseJson<RuleRow["skill"]>(r.skill)?.name ? { skill: parseJson<RuleRow["skill"]>(r.skill) } : {}),
       resultStyle: r.result_style === "brief" ? "brief" : "line",
       ...(parseJson<RuleRow["source"]>(r.source)?.id ? { source: parseJson<RuleRow["source"]>(r.source) } : {}),
+      ...(parseJson<RuleOrigin>(r.origin)?.app ? { origin: parseJson<RuleOrigin>(r.origin) } : {}),
       id: String(r.id),
       botId: String(r.bot_id),
       conversationId: String(r.conversation_id),
@@ -1863,8 +1913,20 @@ export class Store {
          VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(r.id, r.botId, r.conversationId, r.title, r.instruction, r.message, r.kind, JSON.stringify(r.trigger), r.mode, r.folder, r.version ?? 1, r.nextRunAt, r.anytime ? 1 : 0, r.createdAt, r.updatedAt, r.runBudgetUsd ?? 0.1, r.monthBudgetUsd ?? 3);
-    this.updateRule(r.id, { missedPolicy: r.missedPolicy ?? "catchup", sourceGroupId: r.sourceGroupId ?? "", requiresGroup: !!r.requiresGroup, revision: r.revision ?? 1, undoneUntil: r.undoneUntil ?? 0, ...(r.skill ? { skill: r.skill } : {}), resultStyle: r.resultStyle ?? "line", ...(r.source ? { source: r.source } : {}) });
+    this.updateRule(r.id, { missedPolicy: r.missedPolicy ?? "catchup", sourceGroupId: r.sourceGroupId ?? "", requiresGroup: !!r.requiresGroup, revision: r.revision ?? 1, undoneUntil: r.undoneUntil ?? 0, ...(r.skill ? { skill: r.skill } : {}), resultStyle: r.resultStyle ?? "line", ...(r.source ? { source: r.source } : {}), ...(r.origin ? { origin: r.origin } : {}) });
     return this.getRule(r.id)!;
+  }
+  // ---------- 数据导入的账本 ----------
+  addImportItem(r: ImportItemRow): void {
+    this.db
+      .prepare("INSERT INTO import_items(kind, app, instance, item_key, digest, target_id, batch, source_updated_at, created_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .run(r.kind, r.app, r.instance, r.key, r.digest, r.targetId, r.batch, r.sourceUpdatedAt, r.createdAt);
+  }
+  listImportItems(kind: string, app: string): ImportItemRow[] {
+    return (this.db.prepare("SELECT * FROM import_items WHERE kind = ? AND app = ? ORDER BY created_at").all(kind, app) as Row[]).map((r) => ({
+      kind: String(r.kind), app: String(r.app), instance: String(r.instance), key: String(r.item_key), digest: String(r.digest),
+      targetId: String(r.target_id), batch: String(r.batch), sourceUpdatedAt: Number(r.source_updated_at), createdAt: Number(r.created_at),
+    }));
   }
   /** 规则从 since 起（按该跑的时间）花了多少：本月的花费 */
   ruleSpent(ruleId: string, since: number): number {

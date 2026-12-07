@@ -1,0 +1,2 @@
+Mermaid 12.3.0 (mermaid, MIT), browser ES module build
+bundles: @braintree/sanitize-url @iconify/utils @mermaid-js/parser @upsetjs/venn.js chevrotain cytoscape cytoscape-cose-bilkent cytoscape-fcose d3 d3-sankey dagre-d3-es dayjs dompurify elkjs es-toolkit katex khroma marked roughjs stylis ts-dedent

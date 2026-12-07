@@ -1,7 +1,20 @@
 export default {
   "skills": {
     "head": "Skills",
-    "note": "Add workflows to this bot. Changes take effect after its current work finishes.",
+    "note": "Add ways of working for this bot. Changes take effect after the current task ends.",
+    "unsaved": "Couldn't save. Try again",
+    "viewLabel": "View {name}",
+    "state": {
+      "active": "Active",
+      "waiting": "Takes effect after the current task ends",
+      "loading": "Loading"
+    },
+    "tag": {
+      "mine": "Saved by me",
+      "local": "From this computer",
+      "zip": "From ZIP",
+      "github": "GitHub"
+    },
     "import": "Import ZIP",
     "importSub": "One skill per ZIP, up to 20 MB. You can also send a skill's GitHub link to the bot to install it",
     "browse": "Browse skills",
@@ -62,7 +75,12 @@ export default {
     "followGlobalWith": "Use global default ({model})",
     "utility": "Background task model",
     "utilitySub": "Memory tidying, context steward, and handoff notes",
-    "sameAsChat": "Same as chat model"
+    "sameAsChat": "Same as chat model",
+    "fallback": "Use a fallback model when the main one fails",
+    "fallbackSub": "If the main model keeps failing after retries (server errors, rate limits, no response for minutes), the rest of the turn uses the fallback",
+    "fallbackModel": "Fallback model",
+    "fallbackModelSub": "Automatic: bot default → global default → a low-cost model",
+    "fallbackAuto": "Automatic"
   },
   "budget": {
     "name": "Budget",

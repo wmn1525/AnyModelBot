@@ -2,6 +2,10 @@ export default {
   "skills": {
     "head": "스킬",
     "note": "이 봇에 작업 방법을 추가합니다. 변경 사항은 진행 중인 작업이 끝난 후 적용됩니다.",
+    "unsaved": "저장하지 못했습니다. 다시 시도하세요",
+    "viewLabel": "{name} 보기",
+    "state": {"active": "적용됨", "waiting": "현재 작업이 끝나면 적용", "loading": "불러오는 중"},
+    "tag": {"mine": "내가 저장함", "local": "이 컴퓨터에서", "zip": "ZIP에서", "github": "GitHub"},
     "import": "ZIP 가져오기",
     "importSub": "ZIP당 스킬 1개, 최대 20 MB. 스킬의 GitHub 링크를 봇에게 보내 설치할 수도 있습니다",
     "browse": "스킬 라이브러리 보기",
@@ -62,7 +66,12 @@ export default {
     "followGlobalWith": "전역 기본값 사용({model})",
     "utility": "백그라운드 작업 모델",
     "utilitySub": "기억 정리, 컨텍스트 관리, 인계 메모 작성에 사용합니다",
-    "sameAsChat": "대화 모델과 동일"
+    "sameAsChat": "대화 모델과 동일",
+    "fallback": "기본 모델을 쓸 수 없으면 예비 모델로 전환",
+    "fallbackSub": "서버 오류, 요청 제한, 몇 분간 응답 없음으로 재시도 후에도 실패하면 이번 턴의 나머지를 예비 모델로 이어갑니다",
+    "fallbackModel": "예비 모델",
+    "fallbackModelSub": "자동: 봇 기본값 → 전체 기본값 → 저렴한 모델",
+    "fallbackAuto": "자동"
   },
   "budget": {
     "name": "예산",

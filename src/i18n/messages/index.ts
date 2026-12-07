@@ -30,5 +30,6 @@ import * as collab from "./collab.js";
 import * as feedback from "./feedback.js";
 import * as attachments from "./attachments.js";
 import * as folders from "./folders.js";
+import * as dataImport from "./dataImport.js";
 
-export const catalogs = { folders, attachments, aboutMe, collab, feedback, connections, apps, skills, mySkills, web, desktop, app, diag, modelflare, official, account, magpie, channel, runtime, agent, approvals, media, cu, pwsh, activity, tasks, access, delivery, cli, rules };
+export const catalogs = { dataImport, folders, attachments, aboutMe, collab, feedback, connections, apps, skills, mySkills, web, desktop, app, diag, modelflare, official, account, magpie, channel, runtime, agent, approvals, media, cu, pwsh, activity, tasks, access, delivery, cli, rules };

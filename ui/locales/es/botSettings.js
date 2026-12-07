@@ -2,6 +2,19 @@ export default {
   "skills": {
     "head": "Habilidades",
     "note": "Agrega flujos de trabajo a este bot. Los cambios se aplican cuando termina lo que está haciendo.",
+    "unsaved": "No se pudo guardar. Inténtalo de nuevo",
+    "viewLabel": "Ver {name}",
+    "state": {
+      "active": "Activa",
+      "waiting": "Se aplica cuando termine la tarea actual",
+      "loading": "Cargando"
+    },
+    "tag": {
+      "mine": "Guardada por mí",
+      "local": "De este equipo",
+      "zip": "Desde ZIP",
+      "github": "GitHub"
+    },
     "import": "Importar ZIP",
     "importSub": "Una habilidad por ZIP, hasta 20 MB. También puedes enviarle al bot el enlace de GitHub de una habilidad para instalarla",
     "browse": "Ver habilidades",
@@ -62,7 +75,12 @@ export default {
     "followGlobalWith": "Usar el predeterminado global ({model})",
     "utility": "Modelo para tareas en segundo plano",
     "utilitySub": "Organización de la memoria, gestor del contexto y notas de traspaso",
-    "sameAsChat": "Igual que el modelo del chat"
+    "sameAsChat": "Igual que el modelo del chat",
+    "fallback": "Usar un modelo de respaldo si el principal falla",
+    "fallbackSub": "Si el modelo principal sigue fallando tras los reintentos (errores del servidor, límites, sin respuesta durante minutos), el resto del turno usa el de respaldo",
+    "fallbackModel": "Modelo de respaldo",
+    "fallbackModelSub": "Automático: predeterminado del bot → predeterminado global → un modelo económico",
+    "fallbackAuto": "Automático"
   },
   "budget": {
     "name": "Presupuesto",

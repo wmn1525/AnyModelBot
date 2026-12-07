@@ -1,6 +1,6 @@
-<h1 align="center">okinto 中转</h1>
+> **0.1.54** · Connect WhatsApp, import local skills, read PDF and Office documents, render formulas and diagrams in replies, and continue Claude Code or Codex sessions. Traditional Chinese (Taiwan) is available. Okinto accounts top up in the web console. Usage statistics are off by default and send only after opt-in and configuration of `AMB_TELEMETRY_URL`. [Changelog](./CHANGELOG_en.md#0154---2026-12-07)
 
-> 0.1.48 · Syncs upstream 0.1.41–0.1.47: Turkish, in-app feedback, image and file attachments, ZIPs, work folders and image-generation references; keeps Okinto sign-in, model groups and balances.
+<h1 align="center">okinto 中转</h1>
 
 
 <p align="center"><b>A team of AI bots on your own computer. Any model, pay per use.</b></p>
@@ -9,6 +9,7 @@
   <a href="https://bot.okinto.com/en/">Website</a> |
   <a href="https://github.com/wmn1525/AnyModelBot/releases">Download</a> |
   <a href="./README.md">简体中文</a> |
+[简体中文](./README.md) | [繁體中文（台灣）](./README_zh-TW.md) | **English** | [日本語](./README_ja.md) | [한국어](./README_ko.md) | [Русский](./README_ru.md) | [Español](./README_es.md) | [Português (Brasil)](./README_pt.md) | [Türkçe](./README_tr.md)
   English |
   <a href="./README_ja.md">日本語</a> |
   <a href="./README_ko.md">한국어</a> |
@@ -129,8 +130,10 @@ A bot is more than a chat window: it has a persona, a default model, its own wor
 - **Bots that message each other.** In the app, tell a bot "hand this to B": B works in the background with its own model, permissions and budget and replies when done, and the first bot checks the result before telling you. B asks for approvals in the same chat under its own name, and you can read their conversation any time. Requires signing in to Okinto, with both bots on Okinto models.
 - **Search chat history.** Search all messages saved on your device from the sidebar, filter by bot, conversation, channel or date, and jump to the original message. `Ctrl/Cmd+Shift+F` opens global search; `Ctrl/Cmd+F` searches the current chat. Searches do not call a model. Before you type, the search dialog lists recent chats by date.
 - **Work folders and ZIP files.** In the desktop app, choose a folder above the message box and the bot reads and edits the files in place (with Workspace access, changes inside that folder need no approval each time); drag a ZIP into a chat and the bot extracts it safely once you say what to do.
+- **PDF, Word and Excel.** Drag a PDF, Word, Excel or PowerPoint file into a chat and the bot reads its text; it can also deliver results as an Excel spreadsheet or a Word document. Old .doc / .xls / .ppt files and scans can't be read.
 - **Images as generation references.** Signed in to Okinto, add images to a chat and turn on “Use as image-generation references”: the model selected at the bottom right generates a new image from them. You can also pick an image-generation model and generate from a sentence. When something blocks it, a note above the message box says why.
 - **Import skills from this machine.** The desktop app finds skills that Claude Code, Codex, Cursor and similar tools installed on this computer and, after a review, imports them into My skill library in one go; the library keeps one copy of each skill and every bot decides whether to turn it on.
+- **Formulas and diagrams.** Replies show LaTeX formulas, Mermaid diagrams, highlighted code, callouts and footnotes in place; you can copy a formula's source and enlarge a diagram.
 - **Slash commands** such as `/model` and `/reset` work in the app and in every chat channel. In a chat channel, `/bot` switches to another bot.
 
 ## 🧩 Ready-made bots
@@ -175,18 +178,20 @@ The full story, in Chinese: [okinto 中转 超级智能体](./docs/blog/superage
 
 - **Memory that carries over.** Things about you live in About me, shared by all your bots: say it once and every bot knows, and you can view, edit or undo it in Settings. Bots ask before saving an address, phone number or email. Each bot and group also has its own memory, kept as Markdown and kept separate. Content that looks like passwords or keys isn't saved.
 - **Long chats stay usable.** A context steward compacts or starts a fresh segment with a hand-off summary before the window fills up.
-- **Accounts shared by all bots.** Add WeChat, Feishu, Telegram, Slack and Discord chat accounts once under Settings › Chat channels. Every bot shares them, and each channel can have several accounts with aliases. Send `/bot name` once in a chat app to talk to a different bot.
+- **Accounts shared by all bots.** Add WeChat, Feishu, Telegram, Slack, Discord and WhatsApp chat accounts once under Settings › Chat channels. Every bot shares them, and each channel can have several accounts with aliases. Send `/bot name` once in a chat app to talk to a different bot.
 - **Connect apps.** Apps & skills in the avatar menu comes with connectors for Feishu, Tencent Docs, DingTalk, Amap, Yuque, Notion, GitHub, Linear, Atlassian and Canva, and you can add custom MCP connectors (remote servers or local commands). Connect once and every bot can use it by default; narrow it per bot and per tool. Read-only tools run right away, writes ask you first, and deletes or anything sent to other people always ask.
 - **WeChat and Feishu.** Scan a QR code to connect WeChat, or connect a Feishu bot with streaming reply cards. WeChat also carries images and files.
 - **Telegram, Slack and Discord.** Paste a token in Settings › Chat channels. No public address needed. Replies appear as they're written, and images and files work both ways. Direct messages only for now, and approvals and questions are answered by text.
+- **WhatsApp.** Scan a QR code with WhatsApp on your phone to link it. No public address needed. Chat with your bot in your "Message yourself" chat, pictures and files included; by default it replies only to you. This isn't an official bot API, and WhatsApp may restrict some accounts.
+- **Voice messages.** Send a voice message on WhatsApp, Telegram, Discord or Slack and the bot gets it as text. WeChat uses the platform's own transcript.
 - **Four ways to run it.** Desktop app, command line, Docker, or the local web console at `127.0.0.1:3600`.
 
 ## 🔒 Local-first, and easy on the eyes
 
 - **Your data stays with you.** Conversations, memory, files and API keys are stored on your device. The local console listens on `127.0.0.1` only and opens only with an access token (the desktop app generates a fresh one on every launch).
-- **It answers to you.** By default a bot replies only to its owner (the WeChat account that scanned the QR code; on Feishu, Telegram, Slack and Discord, the first person to message it after you connect it, which is you) and the people you allow. Anyone else gets a one-line notice and no model is called; you let them in from the info panel, or by replying `yes <code>` in chat.
+- **It answers to you.** By default a bot replies only to its owner (the WeChat or WhatsApp account that scanned the QR code; on Feishu, Telegram, Slack and Discord, the first person to message it after you connect it, which is you) and the people you allow. Anyone else gets a one-line notice and no model is called; you let them in from the info panel, or by replying `yes <code>` in chat.
 - **Replies are not lost.** A reply is saved locally before it is sent; network errors are retried, sending resumes after a restart, and when WeChat's 24-hour window has closed the reply waits and arrives with your next message.
-- **Telemetry kept off.** Telemetry in the bundled computer-use driver is switched off, and the built-in gateway runs with auto-update disabled.
+- **Usage statistics you can see and turn off.** By default the app sends one anonymous usage report a day: how often each feature is used and whether it worked, with no chats, files or account. Settings › Privacy & security shows the exact content and turns it off, and so does the `AMB_TELEMETRY=0` environment variable; see [Data and privacy](./docs/privacy_en.md#anonymous-usage-statistics). Telemetry in the bundled computer-use driver is switched off, and the built-in gateway runs with auto-update disabled.
 - **In-app updates.** From 0.1.29, installed desktop apps enable Settings → General → Automatically download updates by default. New versions download in the background and offer Restart and update when ready. Installation requires your click and no running tasks; turn the setting off for manual downloads. Users on 0.1.28 or earlier must manually install 0.1.29 or later once. Docker and source deployments still update manually. From 0.1.30, the first launch after an update shows what changed, the update button beside your sidebar account downloads the update and restarts to install it when ready, and the changelog is always in Settings → About.
 - **Light, dark or follow the system.** Six bot characters, and their eyes follow your pointer.
 - **Tray and autostart.** Close the window to hide to the tray; autostart is available on macOS and Windows.
@@ -204,7 +209,7 @@ In the second half of 2026, xAI's [Grok Bot](https://x.ai/bot), OpenAI's [dots](
 | Where the agent runs | Your own computer or server | xAI's cloud computer | OpenAI's cloud computer | Anthropic's cloud |
 | Models | GPT, Claude, Gemini, Grok, DeepSeek, Kimi, GLM and 70+ more (through okinto 中转 or official APIs) | Mainly xAI's Grok models | OpenAI's models | Claude (Opus 5.5) |
 | Cost | Free app, models billed per token | Subscription | ChatGPT Pro / Business Premium subscription | Claude Pro / Max subscription |
-| Where you reach it | Desktop app (Windows, macOS, Linux), Docker, WeChat, Feishu, Telegram, Slack, Discord | Desktop app, iPhone | ChatGPT, Slack, Teams | iOS, Android, claude.ai |
+| Where you reach it | Desktop app (Windows, macOS, Linux), Docker, WeChat, Feishu, Telegram, Slack, Discord, WhatsApp | Desktop app, iPhone | ChatGPT, Slack, Teams | iOS, Android, claude.ai |
 | Availability | Download it now | Beta | Select markets | Research preview, US waitlist |
 
 okinto 中转 works in the background too: a task you hand over can finish in the background and send its result to your chat app, and anything that needs your approval or answer shows up under "Needs you" in the sidebar. Every step a bot takes is visible, and anything outside its workspace asks you first.
@@ -232,7 +237,7 @@ When you use okinto 中转, model requests leave your device and pass through th
 | Model gateway | [magpie](https://github.com/yetone/magpie) (Go, MIT), bundled and started by the app |
 | Agent runtime | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (MIT), run as a separate process |
 | Computer use | [Cua Driver](https://github.com/trycua/cua), bundled |
-| Channels | Feishu (long connection + streaming cards), WeChat (iLink), Telegram (long polling), Slack (Socket Mode), Discord (Gateway) |
+| Channels | Feishu (long connection + streaming cards), WeChat (iLink), Telegram (long polling), Slack (Socket Mode), Discord (Gateway), WhatsApp (linked device, Baileys) |
 | Connect apps | Built-in connectors: Feishu, Tencent Docs, DingTalk, Amap, Yuque, Notion, GitHub, Linear, Atlassian, Canva; custom MCP: Streamable HTTP (SSE compatible), local commands |
 | Tests and CI | Vitest, GitHub Actions |
 
@@ -243,14 +248,14 @@ Directions we are exploring. They are not promises, and the order is not a sched
 - [x] **Scheduled tasks**: let a bot run work on a timer (shipped as rules, above).
 - [x] **In-app group chats**: create a group in the app and chat with several bots at once.
 - [ ] **Group chats on chat channels**: chat channels handle one-to-one chats today.
-- [x] **Multilingual interface**: the app supports Simplified Chinese, English, Japanese, Korean, Russian, Spanish and Portuguese (Brazil); switch in Settings.
+- [x] **Multilingual interface**: the app supports Simplified Chinese, Traditional Chinese (Taiwan), English, Japanese, Korean, Russian, Spanish, Portuguese (Brazil) and Turkish; switch in Settings.
 - [ ] **macOS computer use**: verify direct mode on more real machines and move it out of Beta.
 - [ ] **Email, calendar and event triggers**: connect email and calendar accounts, and let rules run the moment something happens (a message from a certain person, a meeting about to start), not only on a timer. Runs triggered by outside content get lower permissions, so text written by someone else can't give your bot orders.
 - [ ] **Always-on hosting, backup and migration**: rules don't run while your computer is off. Make it possible for anyone to deploy to their own server in one click, move their chats, memory and accounts over, and back up and restore.
 - [ ] **Add your own MCP servers**: today you can only use the built-in tools and accounts. Opening this up lets you connect services like GitHub and Linear yourself.
 - [ ] **Bots working together**: let one bot hand work to another, for example drafting and reviewing with different models, with costs tracked separately.
-- [ ] **Voice message transcription**: bots can't hear Telegram voice messages today, and WeChat relies on the platform's own transcript.
-- [ ] **A standalone mobile app**: today you reach your bots from WeChat, Feishu, Telegram, Slack or Discord.
+- [x] **Voice message transcription**: voice messages on WhatsApp, Telegram, Discord and Slack reach the bot as text; WeChat relies on the platform's own transcript.
+- [ ] **A standalone mobile app**: today you reach your bots from WeChat, Feishu, Telegram, Slack, Discord or WhatsApp.
 
 Have a different idea? Open an [issue](https://github.com/wmn1525/AnyModelBot/issues) or start a [discussion](https://github.com/wmn1525/AnyModelBot/discussions). Items we pick up are tracked with the [`roadmap`](https://github.com/wmn1525/AnyModelBot/labels/roadmap) label.
 

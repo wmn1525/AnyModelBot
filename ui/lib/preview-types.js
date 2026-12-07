@@ -2,12 +2,14 @@
 // 文件类型和标签图标、代码语言、文件名中间省略、CSV 解析与排序、JSON 格式化成可折叠的行、
 // 把 highlight.js 的着色结果按行切开、Markdown 标题所在的行、交付时间的写法。
 
+import { inlineText, parseMarkdown } from "./markdown.js";
+
 /** highlight.js 的语言（和 scripts/vendor-hljs.mjs 的 HLJS_LANGS 一致）→ 信息行里显示的名字 */
 export const LANGS = {
-  bash: "Shell", c: "C", cpp: "C++", csharp: "C#", css: "CSS", dart: "Dart", dockerfile: "Dockerfile", go: "Go", gradle: "Gradle",
-  ini: "INI", java: "Java", javascript: "JavaScript", json: "JSON", kotlin: "Kotlin", less: "Less", lua: "Lua", makefile: "Makefile",
-  markdown: "Markdown", php: "PHP", plaintext: "", properties: "Properties", python: "Python", r: "R", ruby: "Ruby", rust: "Rust",
-  scss: "SCSS", sql: "SQL", swift: "Swift", typescript: "TypeScript", xml: "XML", yaml: "YAML",
+  bash: "Shell", c: "C", cpp: "C++", csharp: "C#", css: "CSS", dart: "Dart", diff: "Diff", dockerfile: "Dockerfile", dos: "Batch", go: "Go", gradle: "Gradle",
+  graphql: "GraphQL", http: "HTTP", ini: "INI", java: "Java", javascript: "JavaScript", json: "JSON", kotlin: "Kotlin", latex: "LaTeX", less: "Less", lua: "Lua", makefile: "Makefile",
+  markdown: "Markdown", matlab: "MATLAB", nginx: "Nginx", objectivec: "Objective-C", perl: "Perl", php: "PHP", plaintext: "", powershell: "PowerShell", properties: "Properties", protobuf: "Protobuf", python: "Python", r: "R", ruby: "Ruby", rust: "Rust",
+  scala: "Scala", scss: "SCSS", sql: "SQL", swift: "Swift", typescript: "TypeScript", xml: "XML", yaml: "YAML",
 };
 const EXT_LANG = {
   js: "javascript", mjs: "javascript", cjs: "javascript", jsx: "javascript", ts: "typescript", tsx: "typescript",
@@ -342,22 +344,9 @@ export const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&
 
 // —— Markdown ——
 
-/** 标题在原文的第几行（1 起，跳过代码块）：预览和原文之间切换时按标题对齐位置，大纲也用它 */
+/** 标题在原文的第几行（1 起）：预览和原文之间切换时按标题对齐位置，大纲也用它。和预览用同一个解析器，序号与 data-h 一一对应 */
 export function headingLines(src) {
-  const out = [];
-  let fence = "";
-  String(src || "").replace(/\r\n?/g, "\n").split("\n").forEach((l, i) => {
-    const f = /^ {0,3}(`{3,}|~{3,})/.exec(l);
-    if (f) {
-      if (!fence) fence = f[1][0].repeat(f[1].length);
-      else if (l.trim().startsWith(fence)) fence = "";
-      return;
-    }
-    if (fence) return;
-    const h = /^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$/.exec(l);
-    if (h && h[2]) out.push({ level: h[1].length, text: h[2].replace(/[*_`~]|\[([^\]]*)\]\([^)]*\)/g, "$1"), line: i + 1 });
-  });
-  return out;
+  return parseMarkdown(src, { doc: true, lines: true }).filter((b) => b.t === "h").map((b) => ({ level: b.level, text: inlineText(b.c), line: b.line }));
 }
 
 // —— 时间 ——

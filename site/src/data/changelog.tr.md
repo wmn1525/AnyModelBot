@@ -1,8 +1,68 @@
 # Değişiklik günlüğü
 
-[简体中文](./CHANGELOG.md) | [English](./CHANGELOG_en.md) | [日本語](./CHANGELOG_ja.md) | [한국어](./CHANGELOG_ko.md) | [Русский](./CHANGELOG_ru.md) | [Español](./CHANGELOG_es.md) | [Português (Brasil)](./CHANGELOG_pt.md) | Türkçe
+[简体中文](./CHANGELOG.md) | [繁體中文（台灣）](./CHANGELOG_zh-TW.md) | [English](./CHANGELOG_en.md) | [日本語](./CHANGELOG_ja.md) | [한국어](./CHANGELOG_ko.md) | [Русский](./CHANGELOG_ru.md) | [Español](./CHANGELOG_es.md) | [Português (Brasil)](./CHANGELOG_pt.md) | Türkçe
 
 Uygulamada fark edeceğin değişiklikler burada. Daha eski sürümler için [GitHub sürümlerine](https://github.com/wmn1525/AnyModelBot/releases) bak.
+
+## 0.1.54 - 2026-12-07
+
+### Yenilikler
+
+- WhatsApp’ı bağlayın, yerel becerileri içe aktarın, PDF ve Office belgelerini okuyun, yanıtlarda formül ve diyagramları görün ve Claude Code veya Codex oturumlarına devam edin. Geleneksel Çince (Tayvan) desteği eklendi.
+- Okinto bakiyesi web konsolunda yüklenir. Kullanım istatistikleri varsayılan olarak kapalıdır ve yalnızca etkinleştirilip `AMB_TELEMETRY_URL` ayarlandığında gönderilir.
+
+## 0.1.53 - 2026-12-03
+
+### Yenilikler
+
+- **Uygulama içinde bakiye yükleme ve abonelik:** Modelflare'de oturum açtıysan "Bakiye yükle" doğrudan uygulamada açılır ve Modelflare yükleme sayfası gibi çalışır: önce tutarı, sonra ödeme yöntemini seçersin. Her tutarda ne kadar yükleneceği ve bonus yazar; sipariş özetinde ödeyeceğin tutar, yüklenecek kredi, bonuslar, kuponlar ve fatura ücreti listelenir. Ödemeyi tarayıcında açılan ödeme sayfasında yaparsın (WeChat Pay uygulamada QR kodudur) ve ödeme ulaşınca bakiyen kendiliğinden güncellenir. Ödenmemiş bir siparişin varsa önce o gösterilir. Yeni bir abonelik planı satın almak ve kod kullanmak da burada. Plan değiştirme, otomatik yenileme yönetimi, faturalar ve sipariş geçmişi web sitesinde kalır; kurumsal yönetilen hesap üyeleri yine orada yükler.
+- **Anonim kullanım istatistikleri:** uygulama varsayılan olarak günde bir anonim rapor gönderir: her özelliğin kaç kez kullanıldığı ve işe yarayıp yaramadığı, ayrıca kurulumla ilgili birkaç bilgi (örneğin hangi sohbet uygulamalarının bağlı olduğu). Sohbetler, dosyalar, bot adları ve hesap bilgileri yoktur. Neyin işe yaradığını ve neyin sık bozulduğunu görmemizi sağlar. İlk gönderimden önce bir bildirim görürsün; Ayarlar → Gizlilik ve güvenlik içinde gönderilen raporu olduğu gibi görüp kapatabilirsin, komut satırında veya Docker'da `AMB_TELEMETRY=0` ya da `DO_NOT_TRACK=1` ile kapatılır.
+
+## 0.1.52 - 2026-12-03
+
+### Yenilikler
+
+- **WhatsApp:** Ayarlar › Sohbet kanalları altında WhatsApp ekleyin ve telefonunuzdaki WhatsApp ile QR kodunu tarayın (Bağlı cihazlar › Cihaz bağla). Genel bir adres ya da işletme hesabı gerekmez. Ardından WhatsApp'ta kendinizle olan sohbette botla konuşun: botun adıyla başlayan mesajlar onun yanıtlarıdır. Görüntü ve dosya iki yönde de çalışır; yanıt yazımı bitince tek seferde gönderilir. Varsayılan olarak yalnızca bu sohbette yanıt verir; başkalarının size gönderdiği mesajları okumaz ve yanıtlamaz. Botun kendi numarası varsa "Başkaları kullanmak için istek gönderebilir" seçeneğini açın. Bu, bilgisayarınızı WhatsApp hesabınıza bir cihaz olarak bağlar. Resmî bir bot API'si değildir ve WhatsApp bazı hesapları kısıtlayabilir; taramadan önce ekranda bu belirtilir. Portekizce ve İspanyolca arayüzde başlangıç listesi artık önce WhatsApp'ı bağlar.
+- **Sesli mesajlar metne dönüşür:** bota WhatsApp, Telegram, Discord veya Slack'te sesli mesaj gönderin; bot dökümü alır ve yanıtlar. Dil kendiliğinden algılanır; mesaj başına en çok 25 MB. Döküm, bağladığınız Modelflare üzerinden yapılır; Modelflare bağlı değilse ama resmî bir OpenAI anahtarı eklediyseniz OpenAI kullanılır. Bir mesajın dökümü alınamadığında bot nedenini söyler. WeChat sesli mesajları WeChat'in kendi dökümünü kullanmaya devam eder.
+- **Yeni katalog botu Castaly:** görsel ve video için bir çalışma tezgâhı; kenar çubuğunun en üstüne sabitlenir. Bir poster serisini, bir ürün görseli setini ya da kısa bir filmi işlere böler ve tek tek bitirir; karakterlerinizi, ürünlerinizi, tarzlarınızı ve kalıcı kurallarınızı hatırlar. Sık yaptıklarınızı tarif olarak kaydedin ve ana sayfayı kendinize göre düzenleyin. Oturum açtığınız Modelflare hesabıyla Castaly'de üretir: sonuçlar castaly.ai'de görünür ve orada yaptıklarınız buraya alınıp sürdürülebilir. Videoların çözünürlüğünü yükseltebilir ve kare ekleyerek akıcılaştırabilir. Castaly topluluğunda paylaşmadan, bir paylaşımı geri çekmeden ve üretim kayıtlarını silmeden önce her seferinde size sorar.
+- **Bir Claude Code veya Codex oturumunu sürdürün:** masaüstü uygulamasında bot oluştururken bu bilgisayardaki bir Claude Code veya Codex oturumunu seçebilirsiniz. Konuşmanın tamamı olduğu gibi gelir ve burada devam edersiniz.
+
+### İyileştirmeler ve düzeltmeler
+
+- **Uzun konuşmalar daha çok şey hatırlar:** bağlam sıkıştırma artık çok erken başlamaz (128k pencereli modeller eskiden yaklaşık 30.000 token'da sıkıştırıyordu) ve özet artık kişisel bir asistana göre yazılır: kim olduğunuz, ne istediğiniz, tercihleriniz ve düzeltmeleriniz, bitenler ve hâlâ açık olanlar. Konuşma yeni bir bölüme geçtiğinde devir notu, önceki nottan hâlâ geçerli olanları korur; böylece eski konular birkaç devirden sonra da kaybolmaz. Eski oturum geri yüklenemezse yenisi yine de belleğiniz ve son mesajlarla başlar.
+- **Çalışma günlüğü ve geriye bakma:** botlar bitirilen ve kararlaştırılan işlerin tarihli bir çalışma günlüğünü tutar. Her konuşma son 10 kayıtla başlar; bunları bellek sayfasında okuyup silebilirsiniz. Ana bellek dolduğunda yeni anılar artık sessizce atılmaz: bot önce düzenler, kalanını konulara kaydeder. Botlar aynı konuşmada daha önce söylenenleri de arayabilir.
+
+## 0.1.51 - 2026-12-02
+
+### Yenilikler
+
+- **PDF, Word, Excel ve PowerPoint okuma; Excel ve Word dosyası oluşturma:** web sohbetine 30 MiB'a kadar bir PDF, Word (.docx), Excel (.xlsx) veya PowerPoint (.pptx) dosyası sürükleyin, bot içindeki metni okur: PDF sayfa sayfa, Word başlık, liste ve tablolarıyla, Excel sayfa sayfa, PowerPoint konuşmacı notlarıyla. Ajan modunda uzun belgeleri okumaya devam eder ve sohbet uygulamalarından gelen belgeleri de okur. Botlar verileri Excel tablolarına dökebilir ve içeriği Word belgesi olarak yazabilir. Eski .doc / .xls / .ppt dosyaları, açma parolası olan dosyalar ve metin içermeyen taramalar okunamaz; eklerken nedeni söylenir.
+- **Ana model hata verdiğinde yedek model:** ajan modunda ana model geçici olarak kullanılamadığında (sunucu hataları, kullanılabilir hat yok, istek sınırı ya da dakikalarca yanıt yok) ve otomatik yeniden denemelerden sonra da başarısız olursa, turun geri kalanı yedek modelle sürer ve yanıt önce bunu söyler; sonraki mesaj yine önce ana modeli dener. Yetersiz bakiye veya geçersiz anahtar gibi sorunlarda geçiş yapılmaz. Bot ayarlarından kapatabilir ya da yedek modeli seçebilirsiniz.
+- **Yanıtlar yazılırken görünür:** web sohbetinde modelin yazmakta olduğu yanıt parça parça görünür. Durum satırı yanıt beklendiğini, düşünüldüğünü, araç çağrısının hazırlandığını, yanıt yazıldığını ya da hatadan sonra yeniden denendiğini söyler; WeChat veya Feishu'da `/status` aynısını gösterir. Hâlâ yazılmakta olan uzun bir yanıt artık takıldı sanılıp durdurulmaz.
+
+### İyileştirmeler ve düzeltmeler
+
+- **Kullanımdan kalkan modeller kendiliğinden değişir:** bir botta veya sohbette kayıtlı model mevcut hizmette artık yoksa (kaldırıldı ya da adı değişti), mesaj gönderilmeden önce aynı ailenin en yeni sürümüyle, yoksa varsayılan modelle değiştirilir ve yanıt bunu belirtir. Zamanlanmış kurallar da çalışmadan önce kontrol eder. Web sohbeti mesaj kutusunun üstünde önceden uyarır ve hemen başka bir model seçtirir.
+- **Windows'ta bildirimlerin × düğmesi çalışıyor:** pencerenin üstündeki bildirimler (anahtar değiştirdikten sonra çıkan gibi) artık simge durumuna küçültme ve kapatma düğmelerinin altında kalmıyor.
+
+## 0.1.50 - 2026-12-01
+
+### Yenilikler
+
+- **Formüller, diyagramlar ve daha eksiksiz Markdown:** yanıtlardaki LaTeX formülleri ve Mermaid diyagramları yerinde çizilir. Formülün kaynağını kopyalayabilir, diyagramı büyütebilir veya kaynağını görebilirsin. Tamamlanan kod blokları diline göre renklendirilir; uyarı kutuları, dipnotlar, açılır kapanır `<details>` ve listelerin içindeki kod, tablo ve formüller de çalışır. Fiyat ya da yoldaki `$` formül sayılmaz; hatalı veya yüklenemeyen içerik özgün metniyle gösterilir. Sohbetlerde, gruplarda, geçmişte ve önizleme panelinde aynıdır; kendi mesajlarındaki kod ve formüller de gösterilir.
+- **Ayarlarda Veri içe aktar sayfası:** bu sürümde henüz içe aktarma yapılamaz. WorkBuddy içe aktarma yöntemi doğrulanıyor; QwenWork, Claude Code, Codex ve Doubao Work yakında. Beceriler yine Beceri kitaplığım’dan içe aktarılır.
+
+### İyileştirmeler ve düzeltmeler
+
+- **Beceri ayrıntıları daha okunaklı:** pencere genişledi ve en fazla pencerenin dörtte üçü kadar yüksek; başlık ve kapatma düğmesi hep görünür. Kaynak, kullanan botlar, dosyalar, içe aktarma zamanı ve konum ayrı gösterilir, tam yol kopyalanabilir. Uzun açıklamalar genişler; yönergeler baştaki YAML ve dış görseller olmadan okuma biçiminde gösterilir. Okunamayan bölüm tek başına yeniden denenebilir.
+- **Daha net beceri listesi:** her satırda ad, gerçek durum, kaynak etiketi ve sözcükleri ortadan kesmeyen tek satır açıklama var. Örnek cümleler ayrıntılara taşındı. Bot çalışırken açma ve kapama “Geçerli görev bitince uygulanır” diye belirtilir. Kaydedilemezse anahtar eski değerine döner ve yeniden denemeni ister.
+
+## 0.1.49 - 2026-11-26
+
+### Yenilikler
+
+- Geleneksel Çince (Tayvan) desteği eklendi. Ayarlar → Genel → Dil bölümünde 繁體中文（台灣） seçeneğini veya sistem dilini seçin.
+- Masaüstü ve web arayüzleri, sistem tepsisi menüsü ve sistem iletileri, beceri ve görev kitaplıkları ile dört yerleşik botun çalışma alanları ve örnekleri Geleneksel Çinceye çevrildi.
 
 ## 0.1.48 - 2026-11-24
 
@@ -17,8 +77,6 @@ Uygulamada fark edeceğin değişiklikler burada. Daha eski sürümler için [Gi
 
 - Linux ajan komutları yalnızca bubblewrap sanal alanı kullanılabildiğinde çalışır. Komut satırı yerel konsolu artık erişim belirteci ister; web önizlemesindeki betiklerin diğer dosyaları okuması da engellenir.
 - Okinto girişi, model grupları, bakiyeler, maliyet onayları ve resmi API anahtarlarıyla bağlantı korunur; README ve geliştirme kılavuzları sekiz dilde güncellendi.
-
-## 0.1.48 - 2026-11-25
 
 ### Yenilikler
 

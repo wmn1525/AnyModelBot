@@ -16,7 +16,8 @@ const UI = path.join(import.meta.dirname, "..", "ui");
 const TOKENS = path.join(UI, "design", "tokens");
 
 const files = (ext: string) =>
-  (fs.readdirSync(UI, { recursive: true }) as string[]).filter((f) => f.endsWith(ext)).map((f) => path.join(UI, f));
+  // ui/vendor 是原样带着的第三方构建（highlight.js、KaTeX、Mermaid），不归设计规范管
+  (fs.readdirSync(UI, { recursive: true }) as string[]).filter((f) => f.endsWith(ext) && !f.startsWith("vendor" + path.sep)).map((f) => path.join(UI, f));
 const rel = (f: string) => path.relative(path.join(UI, ".."), f);
 /** 注释换成等长空白，保留行号 */
 const stripComments = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "));

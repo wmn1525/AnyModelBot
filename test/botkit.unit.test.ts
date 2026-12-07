@@ -37,7 +37,7 @@ afterEach(() => {
 /** 从模板起一个填好 TODO 的 Bot 包 */
 function makeBot(dest: string, id = "fixture-bot", version = "1.0.0"): string {
   fs.cpSync(TEMPLATE, dest, { recursive: true });
-  for (const f of ["bot.json", "persona.md", "sample.zh-CN.json", "sample.en.json", "ui/locales/zh-CN.json", "ui/locales/en.json", "evals/tasks.json"]) {
+  for (const f of ["bot.json", "persona.md", "sample.zh-CN.json", "sample.zh-TW.json", "sample.en.json", "ui/locales/zh-CN.json", "ui/locales/zh-TW.json", "ui/locales/en.json", "evals/tasks.json"]) {
     const p = path.join(dest, f);
     fs.writeFileSync(p, fs.readFileSync(p, "utf8").replaceAll("TODO", "filled").replaceAll("__ID__", id).replaceAll("__APP_VERSION__", "0.1.0").replaceAll("__AVATAR__", "blue").replace('"version": "1.0.0"', `"version": "${version}"`));
   }
@@ -234,6 +234,15 @@ describe("约束检查", () => {
     m.permissions.push("network");
     write(dir, "bot.json", JSON.stringify(m));
     expect(rules(dir)).not.toContain("permissions.network");
+  });
+  it("声明后来才有的权限时，minAppVersion 不能低于它出现的版本", () => {
+    const m = JSON.parse(fs.readFileSync(path.join(dir, "bot.json"), "utf8"));
+    m.permissions.push("castaly");
+    write(dir, "bot.json", JSON.stringify(m));
+    expect(checkStatic(dir).issues).toContainEqual(expect.objectContaining({ rule: "permissions.min-app-version", file: "bot.json", message: expect.stringContaining("castaly") }));
+    m.minAppVersion = "0.1.52";
+    write(dir, "bot.json", JSON.stringify(m));
+    expect(rules(dir)).not.toContain("permissions.min-app-version");
   });
   it("高危脚本有权限也不能过", () => {
     write(dir, "skills/s/SKILL.md", "x");
@@ -695,8 +704,8 @@ describe("评测", () => {
       return Response.json(url.includes("/app/file") ? { json: { n: n++ }, issues: [] } : {});
     });
     const report = await runEvals({ dir, manifest: checkStatic(dir).manifest!, app: "http://app" });
-    expect(installs.filter(Boolean)).toEqual(["zh-CN", "zh-CN", "en", "en"]);
-    expect(report.results.filter((r) => r.kind === "starter")).toHaveLength(4);
+    expect(installs.filter(Boolean)).toEqual(["zh-CN", "zh-CN", "zh-TW", "zh-TW", "en", "en"]);
+    expect(report.results.filter((r) => r.kind === "starter")).toHaveLength(6);
   });
   it("产物只信文件本身：存在、大小、zip 条目、不该有的文件", async () => {
     const dir = makeBot(path.join(tmp, "bot"));

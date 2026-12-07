@@ -7,6 +7,7 @@ export default {
   "sourceChat": "Anotado por {bot} · {time}",
   "sourceYou": "Editado por ti · {time}",
   "sourceTeam": "De la memoria del equipo · {time}",
+  sourceImport: "Importado de {app} · {time}",
   "locked": "Los bots no lo revertirán",
   "edit": "Editar",
   "delete": "Eliminar",

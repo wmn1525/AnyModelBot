@@ -7,6 +7,7 @@ export default {
   "sourceChat": "Записал {bot} · {time}",
   "sourceYou": "Изменено вами · {time}",
   "sourceTeam": "Из общей памяти · {time}",
+  sourceImport: "Импортировано из {app} · {time}",
   "locked": "Боты не вернут прежний вариант",
   "edit": "Изменить",
   "delete": "Удалить",

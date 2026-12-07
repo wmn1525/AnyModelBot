@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { dirHash, packFiles, walk, type BundleFile } from "./bundle.js";
-import { BOT_LANGS, KIT_SINCE, LICENSE_ALLOW, LIMITS, parseManifest, REQUIRED_LANGS, SAMPLE_FILES, sampleName, SKILL_NAME, versionGte, type BotManifest, type Issue } from "./format.js";
+import { BOT_LANGS, KIT_SINCE, LICENSE_ALLOW, LIMITS, parseManifest, PERMISSION_SINCE, REQUIRED_LANGS, SAMPLE_FILES, sampleName, SKILL_NAME, versionGte, type BotManifest, type Issue } from "./format.js";
 import { RESERVED_SKILLS } from "../skills/archive.js";
 import { unsupportedKeywords, validate, type JsonSchema } from "./schema.js";
 
@@ -161,6 +161,14 @@ function lintUi(dir: string): Issue[] {
   return issues;
 }
 
+/** 声明了后来加的权限时，minAppVersion 不能低于它出现的版本：更老的 App 读不了这份 bot.json */
+function checkPermissionVersion(m: BotManifest | undefined): Issue[] {
+  if (!m) return [];
+  return m.permissions
+    .filter((p) => PERMISSION_SINCE[p] && !versionGte(m.minAppVersion, PERMISSION_SINCE[p]))
+    .map((p) => ({ rule: "permissions.min-app-version", message: `权限 ${p} 从 App ${PERMISSION_SINCE[p]} 开始有，minAppVersion 不能低于这个版本`, file: "bot.json" }));
+}
+
 /** 界面用了套件后来加的能力时，minAppVersion 不能低于它出现的版本 */
 function checkKitVersion(dir: string, m: BotManifest | undefined): Issue[] {
   const ui = path.join(dir, "ui");
@@ -223,7 +231,7 @@ function checkEvals(dir: string): Issue[] {
 /** 模板里的 TODO 没填完不能过 */
 function checkPlaceholders(dir: string): Issue[] {
   const issues: Issue[] = [];
-  for (const f of ["bot.json", "persona.md", ...SAMPLE_FILES, "ui/locales/zh-CN.json", "ui/locales/en.json", "evals/tasks.json", "evals/injection.json"]) {
+  for (const f of ["bot.json", "persona.md", ...SAMPLE_FILES, "ui/locales/zh-CN.json", "ui/locales/zh-TW.json", "ui/locales/en.json", "evals/tasks.json", "evals/injection.json"]) {
     const p = path.join(dir, f);
     if (fs.existsSync(p) && /\bTODO\b/.test(fs.readFileSync(p, "utf8"))) issues.push({ rule: "format.placeholder", message: "模板里的 TODO 还没填", file: f });
   }
@@ -304,6 +312,7 @@ export function checkStatic(dir: string): { manifest?: BotManifest; issues: Issu
   issues.push(...scanSkills(dir, manifest));
   issues.push(...lintUi(dir));
   issues.push(...checkKitVersion(dir, manifest));
+  issues.push(...checkPermissionVersion(manifest));
   issues.push(...checkEvals(dir));
   issues.push(...checkCover(dir));
   if (!issues.some((i) => i.rule === "format.missing" || i.rule.endsWith("symlink"))) {

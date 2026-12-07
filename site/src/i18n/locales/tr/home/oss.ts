@@ -19,6 +19,10 @@ export default {
     {
       "text": "Bilgisayar kullanımı sürücüsünün (Cua) telemetri ortam değişkenleri 0 yapılır; magpie otomatik güncellemesi kapalıdır.",
       "path": "src/agent/cua-driver.ts · src/magpie/supervisor.ts"
+    },
+    {
+      "text": "Kullanım istatistikleri varsayılan olarak kapalıdır. Raporu görmek için açabilirsin. Rapor, bilgilendirme gösterildikten sonra yalnızca `AMB_TELEMETRY_URL` ile belirlenen adrese gönderilir. Verilerin işlenmesini alıcı hizmetin işletmecisi belirler.",
+      "path": "src/telemetry/schema.ts"
     }
   ]
 };

@@ -2,7 +2,7 @@
   "fetchedAt": "2026-11-24T13:52:08+08:00",
   "pricingVersion": "a42d372ccf0b5dd13ecf71203521f9d2",
   "source": "https://api.okinto.com/api/pricing",
-  "stale": false,
+  "stale": true,
   "counts": {
     "models": 50,
     "text": 39,

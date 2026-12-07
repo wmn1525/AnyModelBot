@@ -24,7 +24,8 @@ export const PER_TURN = 3;
 /** 变更历史保留多久 */
 export const HISTORY_MS = 30 * 86400_000;
 
-export type AboutSource = "chat" | "you" | "team";
+/** import：从别的应用导入、用户逐条勾选确认过的（PRD 2026-11-25 R5） */
+export type AboutSource = "chat" | "you" | "team" | "import";
 /** 先问的三类（证件号、银行卡号不存） */
 export type Sensitive = "address" | "phone" | "email";
 
@@ -35,8 +36,21 @@ export interface LineState {
   botId?: string;
   botName?: string;
   sensitive?: Sensitive;
+  /** 从哪个应用导入的（source 是 import 时） */
+  importedFrom?: string;
   createdAt: number;
   updatedAt: number;
+}
+
+/** 一次导入的来源记录：和那一句写在同一个文件里，一起写成或一起失败。句子删了记录还在（不自动补回） */
+export interface AboutImport {
+  app: string;
+  instance: string;
+  key: string;
+  digest: string;
+  batch: string;
+  lineId: string;
+  at: number;
 }
 
 export interface AboutLine extends LineState {
@@ -99,7 +113,11 @@ interface State {
   history: AboutChange[];
   suppressed: Suppressed[];
   proposals: AboutProposal[];
+  imports: AboutImport[];
 }
+
+/** 导入一句的结果：full 放不下（不截断）；duplicate 已经有一样的 */
+export type ImportLineResult = { kind: "added"; line: AboutLine } | { kind: "duplicate" | "full" | "secret" | "idOrCard" | "tooLong" | "empty" };
 
 export class AboutMeError extends Error {
   constructor(
@@ -118,7 +136,7 @@ const tidy = (s: string) => s.replace(/\s+/g, " ").trim();
 
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
 const PHONE = /(?<![\d.])(?:\+?\d{1,3}[\s-]?)?(?:1[3-9]\d[\s-]?\d{4}[\s-]?\d{4}|\(?\d{2,4}\)?[\s-]?\d{3,4}[\s-]?\d{3,4})(?![\d.])/;
-const PHONE_WORD = /(电话|手机|手機|座机|联系方式|phone|mobile|cell|tel\b|telefone|teléfono|celular|電話|携帯|전화|휴대폰|телефон)/i;
+const PHONE_WORD = /(电话|手机|手機|座[机機]|市話|聯絡方式|联系方式|phone|mobile|cell|tel\b|telefone|teléfono|celular|電話|携帯|전화|휴대폰|телефон)/i;
 const CN_MOBILE = /(?<!\d)(?:\+?86[\s-]?)?1[3-9]\d[\s-]?\d{4}[\s-]?\d{4}(?!\d)/;
 /** 门牌：数字 + 号 / 弄 / 栋 / 室…（中文），丁目、番地（日文），번지、호（韩文） */
 const ADDR_NUMBER = /\d+\s*(号|號|弄|栋|棟|幢|室|单元|單元|号楼|丁目|番地|番|번지|호|동)/;
@@ -126,7 +144,7 @@ const ADDR_ROAD = /(路|街|道|巷|弄|胡同|大道|村|镇|鎮|区|區|县|�
 const ADDR_EN = /\b\d{1,6}\s+(?:[A-Za-z0-9.'-]+\s){0,4}(?:street|st|road|rd|avenue|ave|lane|ln|boulevard|blvd|drive|dr|way|court|ct|place|pl|rua|calle|avenida|av)\b\.?/i;
 const ADDR_WORD = /(地址|住址|收件|寄到|address|endereço|dirección|住所|주소|адрес)/i;
 /** 证件号、银行卡号（不存）：关键词，或 15 位以上的一串数字（中国身份证、银行卡） */
-const ID_WORD = /(身份证|身份證|护照|護照|驾照|驾驶证|社保|税号|证件号|银行卡|卡号|信用卡|借记卡|passport|\bssn\b|\bid (?:card|number)\b|card number|credit card|debit card|bank card|マイナンバー|パスポート|カード番号|주민등록|여권|카드번호|паспорт|номер карты|cpf|rg\b|dni|tarjeta|cartão)/i;
+const ID_WORD = /(身[份分][证證]|[护護]照|[驾駕]照|[驾駕][驶駛][证證]|社保|[税稅][号號]|[证證]件[号號]|[银銀]行卡|卡[号號]|信用卡|借[记記]卡|金融卡|passport|\bssn\b|\bid (?:card|number)\b|card number|credit card|debit card|bank card|マイナンバー|パスポート|カード番号|주민등록|여권|카드번호|паспорт|номер карты|cpf|rg\b|dni|tarjeta|cartão)/i;
 
 function longDigits(text: string): boolean {
   const s = text.replace(/(?<=\d)[\s-](?=\d)/g, "");
@@ -225,12 +243,13 @@ export class AboutMe {
           history: Array.isArray(raw.history) ? raw.history : [],
           suppressed: Array.isArray(raw.suppressed) ? raw.suppressed : [],
           proposals: Array.isArray(raw.proposals) ? raw.proposals : [],
+          imports: Array.isArray(raw.imports) ? raw.imports : [],
         };
       }
     } catch {
       /* 还没有 */
     }
-    this.state = s ?? { v: 1, enabled: true, notice: false, migratedAt: 0, seq: 0, lines: [], history: [], suppressed: [], proposals: [] };
+    this.state = s ?? { v: 1, enabled: true, notice: false, migratedAt: 0, seq: 0, lines: [], history: [], suppressed: [], proposals: [], imports: [] };
     return this.state;
   }
 
@@ -242,8 +261,13 @@ export class AboutMe {
     s.proposals = s.proposals.filter((p) => p.at >= cutoff);
     fs.mkdirSync(this.root, { recursive: true, mode: 0o700 });
     const tmp = `${this.file}.${process.pid}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(s, null, 1), { mode: 0o600 });
-    fs.renameSync(tmp, this.file);
+    try {
+      fs.writeFileSync(tmp, JSON.stringify(s, null, 1), { mode: 0o600 });
+      fs.renameSync(tmp, this.file);
+    } catch (e) {
+      fs.rmSync(tmp, { force: true });
+      throw e;
+    }
     if (changed) for (const fn of this.listeners) {
       try {
         fn();
@@ -463,6 +487,51 @@ export class AboutMe {
     s.history.push(change);
     this.save();
     return change;
+  }
+
+  // ---------- 从别的应用导入（dataimport/service.ts） ----------
+
+  /** 还能放下多少字（和机器人新记的上限是同一个） */
+  get room(): number {
+    return Math.max(0, ABOUT_ME_MAX - this.size(this.load().lines));
+  }
+
+  imports(): AboutImport[] {
+    return [...this.load().imports];
+  }
+
+  /** 用户删过、机器人不自动记回的那些句子 */
+  suppressedTexts(): string[] {
+    return this.load().suppressed.map((x) => x.text);
+  }
+
+  /**
+   * 追加一句用户勾选确认过的：只加不改，带锁（和在确认卡上点了「记下」一样）。句子、变更历史、来源记录一次写进文件；
+   * 写不进去（磁盘满）时内存里也恢复原样，不留半句。
+   */
+  importLine(text: string, o: Omit<AboutImport, "lineId" | "at">, appName: string): ImportLineResult {
+    const t = tidy(text);
+    if (!t) return { kind: "empty" };
+    if (t.length > ENTRY_MAX) return { kind: "tooLong" };
+    if (isIdOrCard(t)) return { kind: "idOrCard" };
+    if (looksSecret(t)) return { kind: "secret" };
+    const s = this.load();
+    if (s.lines.some((l) => squash(l.text) === squash(t))) return { kind: "duplicate" };
+    if (t.length + 3 > this.room) return { kind: "full" };
+    const now = this.now();
+    const line: AboutLine = { id: `l_${hex(5)}`, text: t, source: "import", locked: true, sensitive: sensitiveKind(t), importedFrom: appName, createdAt: now, updatedAt: now };
+    const before = { lines: s.lines, history: s.history, suppressed: s.suppressed, proposals: s.proposals, imports: s.imports, seq: s.seq };
+    s.lines = [...s.lines, line];
+    s.history = [...s.history, { id: `c_${hex(5)}`, at: now, op: "add", lineId: line.id, after: stateOf(line), by: "you" }];
+    s.suppressed = s.suppressed.filter((x) => squash(x.text) !== squash(t));
+    s.imports = [...s.imports, { ...o, lineId: line.id, at: now }];
+    try {
+      this.save();
+    } catch (e) {
+      Object.assign(s, before);
+      throw e;
+    }
+    return { kind: "added", line };
   }
 
   setEnabled(on: boolean): void {

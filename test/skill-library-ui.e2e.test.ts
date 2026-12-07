@@ -109,7 +109,7 @@ describe.skipIf(!browserAvailable)("我的技能库界面", () => {
       await add.getByRole("button", { name: "添加", exact: true }).click();
       await page.getByText("已添加 1 项").waitFor();
       const skillRow = page.locator(".skill-list .row", { hasText: "运营周报" });
-      await skillRow.getByText("来源：本机导入").waitFor();
+      await skillRow.getByText("本机导入", { exact: true }).waitFor();
       expect(await skillRow.getByRole("switch").getAttribute("aria-checked")).toBe("true");
       if (shots) await page.screenshot({ path: path.join(shots, "bot-skills.png"), fullPage: true });
       // 回到库：阿白（默认机器人）使用中

@@ -8,12 +8,13 @@ import { html, Button, GoRow, Icon, IconButton, Seg, Switch, Sheet, CopyButton, 
 import { AccountButton, SideActions } from "./sidebar.js";
 import { accountIdentity } from "../components/user-avatar.js";
 import { AccountBalance, balanceText } from "../components/account-balance.js";
+import { topUpControl } from "../components/billing.js";
 import { PickModel, effortOptions, setEffort, shortModel, showsStrategy, strategyOptions, useEffort } from "../components/model-picker.js";
 import { DomainConnection } from "../components/domain-connection.js";
 import { NotificationsSheet, UsageSheet } from "./account.js";
 import { api } from "../lib/api.js";
 import { UpdateActions, updateDescription } from "../components/app-update.js";
-import { MF_CONSOLE, MF_DOCS_LINK, MF_TOPUP, usd, accountBalance } from "../lib/links.js";
+import { MF_CONSOLE, MF_DOCS_LINK, usd, accountBalance } from "../lib/links.js";
 import { useStore, confirmSheet, failed, saved, toast } from "../lib/store.js";
 import { guide, resetGuide, showGuide, progress, visibleSteps } from "../lib/guide.js";
 import { themeMode, setThemeMode } from "../lib/theme.js";
@@ -25,6 +26,7 @@ import { CommunityLinks } from "../components/community.js";
 import { QQ_GROUP } from "../lib/community.js";
 import { openFeedback } from "../lib/feedback.js";
 import { CollabPane } from "../components/collab.js";
+import { DataImportPane } from "../components/data-import.js";
 import { ConnectionSheets, connectionRows, useConnections } from "./connections.js";
 import { PwshHint } from "../components/pwsh-hint.js";
 import { OfficialKeyForm, officialName } from "../components/official-keys.js";
@@ -32,6 +34,7 @@ import { AccountLogin, KeyForm, lineOptions } from "./onboarding.js";
 import { t, has, useLang, getLangPref, onLangChange, changeLang, LANGS, LANG_NAMES } from "../lib/i18n.js";
 import { fold } from "../lib/text-fold.js";
 import { fmtTimeOfDay } from "../lib/format.js";
+import { openTelemetryPreview } from "../components/telemetry.js";
 
 /** [id, 标题的文案键, 图标]；标题渲染时再 t()（tabLabel） */
 export const TABS = [
@@ -45,10 +48,13 @@ export const TABS = [
   ["collab", "settings.tabs.collab", "chats"],
   ["privacy", "settings.tabs.privacy", "lock"],
   ["network", "settings.tabs.network", "globe"],
+  ["dataImport", "settings.tabs.dataImport", "download"],
   ["data", "settings.tabs.data", "database"],
   ["troubleshoot", "settings.tabs.troubleshoot", "pulse"],
   ["about", "settings.tabs.about", "info"],
 ];
+/** 整页是自己的面板、没有普通行的分页 */
+const PANES = new Set(["aboutMe", "collab", "dataImport"]);
 const tabLabel = (key) => t(key);
 const ZOOMS = [
   [1, "100%"],
@@ -479,7 +485,7 @@ export function SettingsScreen({ tab, query: q, onQuery: setQ, onTab, focusRow, 
         sub: acct.error ? t("settings.rows.balance.error", { error: acct.error }) : acct.source === "key" ? t(`settings.rows.balance.${acct.balanceScope === "token" ? "fromToken" : acct.balanceScope === "account" ? "fromAccount" : "fromKey"}`) : acct.updatedAt ? t("settings.rows.balance.updated", { time: fmtTimeOfDay(acct.updatedAt) }) : t("common.reading"), keys: t("settings.rows.balance.keys"),
         ctl: html`<span class=${`balance${acct.lowBalance ? " low" : ""}`}>${accountBalance(acct)}</span>
           <${Button} variant="ghost" size="sm" icon="refresh" aria-label=${t("settings.rows.balance.refresh")} loading=${balanceRefreshing} onClick=${refreshBalance}>${t("common.refresh")}<//>
-          <a class="btn" href=${acct.topupUrl || MF_TOPUP} target="_blank" rel="noopener noreferrer">${t("settings.rows.balance.topUp")}</a>` },
+          ${topUpControl(acct, { children: t("settings.rows.balance.topUp") })}` },
       managed && acct?.loginMethod !== "newapi-playground" && acct && mf.connected && { tab: "modelflare", group: "account", id: "low-balance", name: t("settings.rows.lowBalance.name"), sub: t("settings.rows.lowBalance.sub"), keys: t("settings.rows.lowBalance.keys"),
         ctl: html`<${Seg} label=${t("settings.rows.lowBalance.name")} value=${acct.alerts.lowBalanceUsd} onChange=${(v) => putAlerts({ lowBalanceUsd: v })}
           options=${alertLines.some(([v]) => v === acct.alerts.lowBalanceUsd) ? alertLines : [...alertLines, [acct.alerts.lowBalanceUsd, usd(acct.alerts.lowBalanceUsd)]]} />` },
@@ -537,6 +543,11 @@ export function SettingsScreen({ tab, query: q, onQuery: setQ, onTab, focusRow, 
         ctl: html`<span class=${`badge ${s.listen.tokenRequired ? "ok" : "off"}`}>${t(s.listen.tokenRequired ? "common.on" : "common.off")}</span>` },
       { tab: "privacy", id: "sandbox", name: t("settings.rows.sandbox.name"), sub: t("settings.rows.sandbox.sub"), ctl: null, keys: t("settings.rows.sandbox.keys") },
       { tab: "privacy", id: "screens", name: t("settings.rows.screens.name"), sub: t("settings.rows.screens.sub"), ctl: null, keys: t("settings.rows.screens.keys") },
+      s.telemetry && { tab: "privacy", id: "telemetry", name: t("telemetry.name"), keys: t("telemetry.keys"),
+        sub: s.telemetry.blocked === "env" ? t("telemetry.subEnv") : s.telemetry.blocked === "dev" && s.telemetry.enabled ? `${t("telemetry.sub")} ${t("telemetry.subDev")}` : t("telemetry.sub"),
+        ctl: html`<button type="button" class="btn sm" onClick=${openTelemetryPreview}>${t("telemetry.view")}</button>
+          <${Switch} label=${t("telemetry.name")} value=${!!s.telemetry.enabled} disabled=${s.telemetry.blocked === "env"}
+            onChange=${(v) => put({ telemetry: v }, { telemetry: { ...s.telemetry, enabled: v } })} />` },
 
       ...connectionRows(conn, bots, onOpenApps),
       { tab: "network", id: "web-search", name: t("settings.rows.webSearch.name"), sub: t("settings.rows.webSearch.sub"), keys: t("settings.rows.webSearch.keys"),
@@ -568,6 +579,9 @@ export function SettingsScreen({ tab, query: q, onQuery: setQ, onTab, focusRow, 
         keys: t("settings.rows.diagnostics.keys"),
         go: () => onTab?.("troubleshoot") },
       // 关于我、机器人协作是单独的面板，这两行只给搜索用
+      // 数据导入也是单独的面板（data-import.js），这一行只给搜索用
+      { tab: "dataImport", id: "data-import", name: t("settings.tabs.dataImport"), sub: t("dataImport.desc"), keys: t("dataImport.keys"), searchOnly: true,
+        go: () => { setQ(""); onTab?.("dataImport"); } },
       { tab: "aboutMe", id: "about-me", name: t("aboutMe.title"), sub: t("aboutMe.desc"), keys: t("aboutMe.keys"), searchOnly: true,
         go: () => { setQ(""); onTab?.("aboutMe"); } },
       { tab: "collab", id: "collab", name: t("collab.title"), sub: t("collab.desc"), keys: t("collab.keys"), searchOnly: true,
@@ -598,7 +612,7 @@ export function SettingsScreen({ tab, query: q, onQuery: setQ, onTab, focusRow, 
     <div class="set-head"><h1 class="set-title">${title}</h1></div>
     <div class="set-body">
       ${!s && html`<div class="list"><div class="row"><${Skeleton} w="40%" /></div><div class="row"><${Skeleton} w="55%" /></div></div>`}
-      ${s && !shown.length && (needle || (tab !== "aboutMe" && tab !== "collab")) && html`<p class="set-none">${t("settings.noMatch")}</p>`}
+      ${s && !shown.length && (needle || !PANES.has(tab)) && html`<p class="set-none">${t("settings.noMatch")}</p>`}
       ${s && !needle && tab === "general" && html`<${PwshHint} inSettings />`}
       ${s && !needle && tab === "appearance" && html`<div class="set-part">${t("settings.groups.theme")}</div>
         <${ThemeCards} value=${mode} flash=${flash === "theme"} onChange=${(m) => { setThemeMode(m); saved(); }} />`}
@@ -608,7 +622,8 @@ export function SettingsScreen({ tab, query: q, onQuery: setQ, onTab, focusRow, 
       </div>`}
       ${s && !needle && tab === "aboutMe" && html`<${AboutMePane} />`}
       ${s && !needle && tab === "collab" && html`<${CollabPane} onSignIn=${() => (managed ? setSheet("login") : onTab?.("modelflare"))} />`}
-      ${s && !needle && (tab === "aboutMe" || tab === "collab") ? "" : s && !needle && tab === "troubleshoot" ? html`<${TroubleshootPane} bots=${bots} desktop=${desktop} />` : parts.map(({ label, note, rows: list }) => html`${label && html`<div class="set-part">${label}</div>`}${note && html`<p class="set-note">${note}</p>`}
+      ${s && !needle && tab === "dataImport" && html`<${DataImportPane} bots=${bots || []} />`}
+      ${s && !needle && PANES.has(tab) ? "" : s && !needle && tab === "troubleshoot" ? html`<${TroubleshootPane} bots=${bots} desktop=${desktop} />` : parts.map(({ label, note, rows: list }) => html`${label && html`<div class="set-part">${label}</div>`}${note && html`<p class="set-note">${note}</p>`}
         <div class="list">${list.map((r) => r.custom || html`<${Row} key=${r.id} id=${r.id} name=${r.name} sub=${r.sub} title=${r.title || r.sub} go=${r.go} href=${r.href} ext=${r.ext} disabled=${r.disabled} flash=${flash === r.id || conn.fresh === r.id}>${r.ctl}<//>`)}</div>`)}
     </div>
     ${rekey && html`<${Sheet} title=${t("settings.rekey.title")} onClose=${() => setRekey(false)}>

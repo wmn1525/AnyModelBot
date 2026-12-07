@@ -12,6 +12,7 @@ import { accountLogin, startAccountLogin, cancelAccountLogin, resumeAccountLogin
 import { useStore, failed } from "../lib/store.js";
 import { LANGS, LANG_NAMES, changeLang, getLangPref, t, useLang } from "../lib/i18n.js";
 import { MF_CONSOLE, MF_DOCS, MF_KEYS } from "../lib/links.js";
+import { OnboardingTelemetryLine } from "../components/telemetry.js";
 
 export { MF_CONSOLE, MF_DOCS };
 /** OKINTO 线路的选项 [值, 显示名]（引导页"高级"和设置页共用；按当前语言，渲染时再调） */

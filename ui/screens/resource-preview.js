@@ -415,7 +415,9 @@ function MarkdownDoc({ item, e, text }) {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    setHeads([...el.querySelectorAll(".md-doc > [data-h]")].map((h) => ({ level: Number(h.tagName[1]), text: h.textContent, el: h })));
+    // 文字取自原文：公式排版出来的 DOM 里不止一份文字
+    const lines = headingLines(text);
+    setHeads([...el.querySelectorAll(".md-doc > [data-h]")].map((h, k) => ({ level: Number(h.tagName[1]), text: lines[k]?.text ?? h.textContent, el: h })));
   }, [text]);
   useLayoutEffect(() => {
     const el = ref.current;

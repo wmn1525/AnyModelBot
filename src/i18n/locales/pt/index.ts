@@ -29,7 +29,8 @@ import collab from "./collab.js";
 import feedback from "./feedback.js";
 import attachments from "./attachments.js";
 import folders from "./folders.js";
-export default { folders, attachments, aboutMe, collab, feedback, connections, apps, skills, mySkills,
+import dataImport from "./dataImport.js";
+export default { dataImport, folders, attachments, aboutMe, collab, feedback, connections, apps, skills, mySkills,
   access,
   account,
   activity,

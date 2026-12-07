@@ -3,7 +3,7 @@ import { html, Icon, IconButton, Spinner } from "./ui.js";
 import { api } from "../lib/api.js";
 import { t } from "../lib/i18n.js";
 
-export const searchChannel = (channel) => channel === "web" ? t("search.appChannel") : ["weixin", "feishu", "telegram", "slack", "discord"].includes(channel) ? t(`info.channel.${channel}`) : channel;
+export const searchChannel = (channel) => channel === "web" ? t("search.appChannel") : ["weixin", "feishu", "telegram", "slack", "discord", "whatsapp"].includes(channel) ? t(`info.channel.${channel}`) : channel;
 const literal = (q) => Array.from(q, (c) => ".*+?^$(){}|[]".includes(c) || c.charCodeAt(0) === 92 ? String.fromCharCode(92) + c : c).join("");
 
 export function HighlightedText({ text = "", query = "" }) {
@@ -27,7 +27,7 @@ function highlightMessage(node, query) {
     const re = new RegExp(literal(query.trim()), "giu");
     while (walker.nextNode() && ranges.length < 1000) {
       const text = walker.currentNode;
-      if (!text.parentElement?.closest(".msg")) continue;
+      if (!text.parentElement?.closest(".msg") || text.parentElement.closest(".katex-mathml")) continue;
       for (const m of text.textContent.matchAll(re)) {
         const range = new Range(); range.setStart(text, m.index); range.setEnd(text, m.index + m[0].length);
         ranges.push(range);

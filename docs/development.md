@@ -1,6 +1,8 @@
 # 开发文档
 
-> 0.1.48 · 同步上游 0.1.41–0.1.47：土耳其语、应用内反馈、附件、ZIP、工作文件夹与生图参考；保留 Okinto 账户和分组路由。
+> **0.1.54** · 接入 WhatsApp。可从本机导入技能，读取 PDF、Word、Excel 和 PowerPoint，在回复中显示公式和图表，并继续 Claude Code 或 Codex 会话。应用支持繁体中文（台湾）。 Okinto 登录仍通过控制台充值。使用统计默认关闭，启用并配置 `AMB_TELEMETRY_URL` 后才会向自定义地址发送。
+
+简体中文 | [繁體中文（台灣）](./development_zh-TW.md) | [English](./development_en.md) | [日本語](./development_ja.md) | [한국어](./development_ko.md) | [Русский](./development_ru.md) | [Español](./development_es.md) | [Português (Brasil)](./development_pt.md) | [Türkçe](./development_tr.md)
 
 
 > 连接应用与自定义 MCP、侧栏分组、右侧标签面板，以及西班牙语和葡萄牙语（巴西）；保留 Okinto 登录、余额、模型分组及生图适配。
@@ -27,7 +29,7 @@ src/
   tools/         代理用的能力：联网搜索（search.ts）、生图 / 生视频（media/）、电脑操作（computer-use/）、Windows PowerShell（pwsh/）、连接应用——内置应用连接器和自定义 MCP（apps/）、现有的 Notion / 飞书账号（accounts/）
   llm/           OpenAI 兼容客户端（模型接入接口）
   magpie/        内置 magpie 守护：隔离目录、空闲端口、自动生成密钥、健康检查、崩溃重启、干净退出
-  channels/      feishu/（长连接 + CardKit）  weixin/（iLink，MIT 声明见 LICENSE.openclaw-weixin）  messenger/（Telegram、Slack、Discord，共用一套收发）
+  channels/      feishu/（长连接 + CardKit）  weixin/（iLink，MIT 声明见 LICENSE.openclaw-weixin）  messenger/（Telegram、Slack、Discord、WhatsApp，共用一套收发）  voice.ts（语音消息转文字）
   tasks/         后台任务和规则：运行、阶段、花费、保留与清理、时间表
   botkit/        目录 Bot 框架：包格式、检查、打包签名、目录、安装、界面静态路由（见 docs/bot-framework.md）
   skills/        用户自己装的技能（ZIP 包）
@@ -46,7 +48,7 @@ src/
 electron/        桌面版主进程（启动器 + 托盘）
 ui/              管理界面（Preact + htm，无构建步骤）
   design/        设计系统：tokens/、base/、components/、机器人形象 bots/
-  locales/       界面文案：zh-CN/ 与 en/，每个命名空间一个文件
+  locales/       界面文案：zh-CN/、zh-TW/ 与 en/，每个命名空间一个文件
   css/ lib/ components/ screens/ assets/ main.js
 dsh-runtime/     DSH 代理运行时的依赖清单与 okbot 插件（plugins/）
 scripts/         setup / build-magpie / fetch-cua-driver / prepare-dsh / bundle-dsh / electron-smoke / check-readme 等
@@ -69,6 +71,8 @@ npm start            # 启动全部：内置网关 + 机器人 + 管理界面 ht
 数据默认在 `./data`（`AMB_DATA_DIR` 可改）。其余环境变量见 `.env.example`。
 
 管理界面要带访问令牌才能打开：没设 `AMB_UI_TOKEN` 时自动生成并存在数据目录的 `ui-token`，在终端里启动时会打印一次带令牌的地址。Linux 上代理执行的命令只在 bubblewrap 沙箱里运行（Debian / Ubuntu：`apt install bubblewrap`），bubblewrap 用不了时命令被拒绝、不退到别的沙箱；确实只能用只限制写文件的 Landlock 时设 `AMB_ALLOW_LANDLOCK=1`。
+
+匿名使用统计（见[数据与隐私](./privacy.md#anonymous-usage-statistics)）：`AMB_TELEMETRY=0` 或 `DO_NOT_TRACK=1` 关闭，不记录也不发送，界面上的开关也打不开。从源码检出运行（应用目录里有 `.git`）时只在本机记录、不发送；`AMB_TELEMETRY=1` 时照常发送，`AMB_TELEMETRY_URL` 改上报地址（空 = 不发送，测试进程默认就是空）。能发的内容全部在 `src/telemetry/schema.ts`；加一项统计要同时更新各语言的 `docs/privacy*.md`。
 
 ## 桌面版（Electron）
 
@@ -121,9 +125,10 @@ docker exec amb cat /data/ui-token     # 打开 http://<主机>:3600/?token=<令
 - 推理强度：在模型选择面板或 设置 → 模型 里选（自动 / 低 / 中 / 高），全局一个，下一轮生效。自动时不发任何参数，用模型默认。只对支持的模型生效：Responses 接口的推理模型、模型资料标了推理的 Chat 和 Claude（Claude 4.6 起用 adaptive + `output_config.effort`，更早的用 `budget_tokens`）。
 - 生图 / 生视频：代理模式下机器人有 `media_models`（可用模型、默认模型、参数范围、参考价）、`media_docs`（从 docs.api.okinto.com 实时读该模型的请求格式）、`generate_image`、`generate_video` 四个工具，并自带一份 media 技能说明。各模型的参数格式不同，机器人按文档写请求体，工作区里的参考图写成 `workspace:路径` 即可；Key 始终只在本程序里，由本程序带着该机器人用的 Key 调 Okinto，结果存进机器人工作区的 `media/`，再交付到聊天。
 - 生成前确认：直接生成，不打扰你。机器人选了不是默认的模型、要求没说清，都不问：它按最合理的理解生成，再说一句用了什么。只在预计花费超过 $0.5 时（按参考价、张数、视频时长和分辨率估算；视频估不出来也算）先在聊天里问你这次用哪个模型（附提示词、参数、参考价和为什么问）。可以确认、换成别的模型或取消；微信回复编号或模型名，飞书 / 网页点选。10 分钟内没回答就不生成。想每次都确认：机器人设置 → 生图 / 生视频 → 生成前确认 →「每次都问」。
+- Castaly（置顶的目录 Bot；`bots/castaly/`、`src/tools/castaly/`、`dsh-runtime/plugins/amb-castaly.mjs`）：图片和视频的项目工作台，做的是一整套作品而不是一张图——项目 → 作品 → 版本，并记住你的素材和长期要求。它声明 `castaly` 权限，因此多出 `castaly_status`、`castaly_models`、`castaly_generate`、`castaly_video_tool`、`castaly_library`、`castaly_import`、`castaly_share`、`castaly_delete` 八个工具（你自己建的机器人没有）。工作台是用户自己的：首页放哪些板块、常做的东西（配方）、作品上的快捷操作、默认比例和模型都记在 `app/state.json` 的 `workbench` 里，Bot 按用户平时做什么把它搭好，用户说一句或在「调整工作台」里就能改。本程序用登录账户的令牌调 `{issuer}/api/connected-app/castaly/*`，所以在这里生成和在 castaly.ai 生成是同一种任务：花你在 Castaly 能用的余额（礼品券 → Castaly 赠送额度 → 钱包），出现在那边的创作记录里；那边做过的作品和素材也能取回工作区。模型、参数和参考素材的规则取自公开价格目录里每个模型的契约（`contract`），提交前先按契约粗查。每次生成先记到 `media/.jobs/castaly-<request_id>.json` 再提交，并带 `Idempotency-Key`：结果不明时用同一个 `request_id` 取回，不重复扣费；产物存进 `app/works/`。预计花费超过上限（或机器人设成每次都问）时先问你；生成和读创作记录第一次用时各问一次。视频工具（`castaly_video_tool`：提升清晰度、补帧）把工作区里的视频作为临时素材传到 Castaly，按视频时长计费，同样先记录再提交、超过上限先问，第一次用时问一次。投稿到 Castaly 社区、撤回投稿（`castaly_share`）和从创作记录里删除（`castaly_delete`）每次都由本程序弹窗问你，不受机器人设置影响；连同提示词、参数和参考素材一起公开只在你确认之后才发。Castaly 的素材库在这里只读；提示词由 Bot 自己写和优化，不调用 Castaly 的提示词优化接口。没有登录账户、或服务端还没有这组接口时，工具会明说联动不可用，Bot 可以改用 `generate_image` / `generate_video`。置顶由仓库根 `catalog.json` 的 `pinned` 决定：没用过时它在侧栏「我的」的最上面。
 - 用作生图参考（账号登录；`src/tools/media/capabilities.ts`、`src/imagegen/`、`ui/components/composer.js`）：网页单聊里有图片时，附件统计旁出现默认关闭的「用作生图参考」开关。打开后本条全部图片按显示顺序作为参考，由宿主用右下角选的那个精确型号直接构建请求（`images_json` → `/v1/images/edits` JSON，`images_multipart` → multipart，`gemini_native` → `generateContent` 内容块），不先调用聊天模型；选了纯图片生成型号时，纯文字直接文生图。能力只认 `GET /api/connected-app/model-capabilities?line=<line>`（`schema_version: 1`，每个型号的 `authorized`, `available`, `capabilities.{chat,vision,image_generation,reference_images}`, `image_generation.endpoint`, `reference_images.{encoding,max_images,formats,max_image_bytes,max_request_bytes,dimensions}`；三态写 `supported` / `unsupported` / `unknown`，限制是数字或 `"none"`，`expires_in` 是秒数）。缺失、未知、过期或读不到时不放行，不按型号名猜。条件不满足时，输入框外上方的一条校验条只说最优先的原因，「切换模型」只打开原选择器。发送时绑定账户、精确型号与线路、有序的内容版本和能力修订，提交前再复核；先写 `media/.jobs/ref-<消息 id>.json` 再提交，结果未知不自动重试。账号登录时代理的 `generate_image` 也只能用当前所选型号；自定义 Key 原有行为不变。
 - 联网搜索：代理的 `web_search` 不用 DeepSeek 自带的搜索（它要 DeepSeek 的 Key），经 `amb-web-search` 插件交给本程序搜。默认免费、不用设置：依次试 Exa 的公开 MCP、必应、DuckDuckGo，上次成功的先试，出错的（限流、验证页、必应给出不相干的结果）跳过 10 分钟。设置 → 网络与访问 → 联网搜索 可以换成 Tavily、Exa、博查、智谱（填 Key）或自己的 SearXNG，填了就先用它，出错时退回免费的。Key 和渠道令牌一样存在本机数据库里，代理进程拿不到。桌面版搜索走系统代理；命令行版用 Node 的 fetch（设 `NODE_USE_ENV_PROXY=1` 后认 `HTTPS_PROXY`）。
-- 聊天渠道账号（`src/core/routes.ts`）：微信、飞书、Telegram、Slack、Discord 的账号也是全局的，在设置 › 聊天渠道里添加，可以起别名。消息交给哪个机器人：这个人用 `/bot` 选过的 → 账号的默认机器人 → 第一个机器人。`/bot` 列出机器人，发一次 `/bot 名字` 就切换并记住，之后这个会话一直和它聊。每个机器人的系统提示词里都有其他机器人的名单和切换方法，用户问起时答得上来。名单和主人跟着账号走，能用这个账号的人可以和任何机器人聊。账号的 key 是命名空间：升级前的渠道 key 就是原来的机器人 id，登录态、配额、名单、队列都不用搬，默认机器人也是原来那个。删除机器人不影响账号。
+- 聊天渠道账号（`src/core/routes.ts`）：微信、飞书、Telegram、Slack、Discord、WhatsApp 的账号也是全局的，在设置 › 聊天渠道里添加，可以起别名。消息交给哪个机器人：这个人用 `/bot` 选过的 → 账号的默认机器人 → 第一个机器人。`/bot` 列出机器人，发一次 `/bot 名字` 就切换并记住，之后这个会话一直和它聊。每个机器人的系统提示词里都有其他机器人的名单和切换方法，用户问起时答得上来。名单和主人跟着账号走，能用这个账号的人可以和任何机器人聊。账号的 key 是命名空间：升级前的渠道 key 就是原来的机器人 id，登录态、配额、名单、队列都不用搬，默认机器人也是原来那个。删除机器人不影响账号。
 - 连接应用（`src/tools/apps/service.ts`）：全局一份（头像菜单 › 应用与技能），默认所有机器人都能用，可以按机器人、按工具收窄（机器人设置 › 应用）。一个应用在应用页只有一张卡片，下面可以有多个账号，比如对任何机器人说「看我第一个飞书和第二个飞书的消息」，账号用工具的 `account` 参数选（序号或名字）。
   - **内置应用**（`catalog.ts`）：飞书、腾讯文档、钉钉、高德地图、语雀、Notion、GitHub、Linear、Atlassian、Canva。认证方式和自定义连接器是同一套：授权登录（OAuth，动态注册，`oauth.ts`）、请求头、查询参数、专属链接；语雀是随安装包带的本地程序（`vendor/yuque-mcp`，`scripts/vendor-yuque-mcp.mjs` 生成），用户只粘贴 Token。
   - **自定义连接器**：远程 Streamable HTTP（连不上再试旧式 SSE）或本地命令，最多 20 个。粘贴识别和表单 ⇄ JSON 在 `ui/lib/connector-config.js`。本地命令用登录 shell 的 PATH（`shell-path.ts`），第一次要下载软件包的（npx、uvx）等得久一些。
@@ -140,7 +145,7 @@ docker exec amb cat /data/ui-token     # 打开 http://<主机>:3600/?token=<令
 - 设置 → 模型：账户、余额与充值、余额提醒、用量、通知、邀请；性价比、推理强度；默认模型、刷新模型列表。
 - 对话中输入框右侧的模型按钮可为当前会话切换模型（也可设为机器人默认）；`/model`、`/reset`、`/new`、`/status`、`/stop`、`/help` 照常可用。
 - 处理过程：代理回合的每一步（模型请求及用时与 tokens、工具调用及参数与输出、重试、子代理）折叠在回复上方的"用时"一行里，点开查看；微信 / 飞书会话在信息面板 → 最近会话里看，正在处理的那一轮实时显示并可中止。
-- 卡住的消息：`/stop`（任何渠道）或信息面板里的「中止」立即结束正在处理的回合；代理 10 分钟没有任何进展（模型不回、工具不动、只在重试；等你批准或回答不算）会自动中止，单回合最长 30 分钟（`AMB_AGENT_IDLE_TIMEOUT_MS`、`AMB_AGENT_TURN_TIMEOUT_MS` 可调）。中止只停这个会话的回合（经代理进程里的 amb-control 插件取消它），同一机器人的其它会话照常进行；10 秒内没停下（`AMB_STOP_GRACE_MS`）才重启代理进程。`/status` 显示它走到了哪一步、多久没有进展。网页对话里切到别的机器人或刷新窗口不会打断正在处理的消息，回来时接着显示（你的消息、到目前为止的回复和处理过程）；停止按钮在排队、代理启动中、等你批准时也能用，纯对话也一样。
+- 卡住的消息：`/stop`（任何渠道）或信息面板里的「中止」立即结束正在处理的回合；代理 10 分钟没有任何进展（模型不回、工具不动、只在重试；等你批准或回答不算）会自动中止，单回合最长 30 分钟（`AMB_AGENT_IDLE_TIMEOUT_MS`、`AMB_AGENT_TURN_TIMEOUT_MS` 可调）。模型还在返回内容（在想、在写）也算进展，一次写很久的回复不会被中止；一次模型请求 5 分钟收不到任何数据时，代理会自动重试。模型请求重试后仍然失败（上游出错、限流、连接中断），或 5 分钟没有任何数据时，这一轮改用备用模型接着做，已经做过的步骤不重来；对话里会说换成了哪个，下一条消息仍先用原来的模型（机器人设置 › 模型 › 备用模型，默认自动，可以关掉）。余额不足、Key 无效这类换了也没用的错误不换。发消息和跑定时规则前，存下的模型如果已不在当前服务的模型列表里（下线、改名、换了 Key），会换成同一系列最新的版本，没有就跟随上一级的默认模型，并在回复前面说明。等待中的那一行会说模型在等服务器、在思考、在回复还是在准备调用工具，网页对话里回复边写边显示。中止只停这个会话的回合（经代理进程里的 amb-control 插件取消它），同一机器人的其它会话照常进行；10 秒内没停下（`AMB_STOP_GRACE_MS`）才重启代理进程。`/status` 显示它走到了哪一步、多久没有进展。网页对话里切到别的机器人或刷新窗口不会打断正在处理的消息，回来时接着显示（你的消息、到目前为止的回复和处理过程）；停止按钮在排队、代理启动中、等你批准时也能用，纯对话也一样。
 - 插话：代理正在处理时又发来的消息（文字连同图片 / 文件）直接并入这一轮，模型在下一步就看到，回复一起给（先回一句"收到"，经出站队列发、10 分钟没发出去就不再发）；插话同样先过准入（不在允许名单里的人发的消息不会并入）；代理还没接手或正在收尾时照常排队，命令（`/model`、`/reset`…）也排队。网页对话在回复进行中同样可以接着发。
 - 长命令转后台：命令跑过 30 秒（Windows PowerShell 60 秒）就转成后台任务、不再卡住这一轮，代理先回复"还在跑"；命令结束时代理被唤醒、拿到结果，回复作为一条新消息发到同一个会话（网页对话实时显示；微信、飞书和普通回复一样经出站队列发送：id 由代理会话和回合号推出、只发一次，微信发送时才查 24 小时窗口和配额，飞书回复你最近的那条消息，这条消息的 id 存在库里），处理过程里能看到后台命令的步骤，`/status`、中止、看门狗都认这一轮。
 - 每个会话用自己的模型：同一个代理进程里各会话各走各的模型和接口（每种接口一个 provider，上下文窗口、最大输出按模型），换模型不重启代理进程；补丁里没列出的模型在运行中补上。
@@ -166,7 +171,7 @@ docker exec amb cat /data/ui-token     # 打开 http://<主机>:3600/?token=<令
 - 群聊（`src/core/groups.ts`、`ui/screens/group.js`）：有两个以上机器人时，＋ 菜单里可以建群。每个成员在群里有自己的会话 `<机器人>:web:group:<群>`，模型、权限、记忆、审批、花费都和单聊走同一条路；用户的话存在会话 `group:<群>`，时间线由这些消息按 id 合并。@ 谁谁答（`@所有人` 全员），没 @ 时上一个回答的接着答；机器人回复里 @ 别的成员就接力，一条用户消息最多接力 6 次。同一个群一次只有一个机器人在答。
 - 对话页：顶部悬浮的机器人名称胶囊打开信息面板（`⌘/Ctrl+⇧+I`：默认由它回复的渠道账号、待审批、任务和规则、记忆、最近会话，⚙ 进机器人设置）；回复流式显示（Markdown、代码块一键复制），可随时停止（`Esc`）；审批与提问以卡片形式出现在对话里；向上翻阅时不会被拉回底部。
 - 命令面板 `⌘/Ctrl+K`；外观（跟随系统 / 浅色 / 深色）在 设置 → 常规。
-- 语言：简体中文 / English / 日本語 / 한국어 / Русский / Español / Português (Brasil)，设置 → 常规 → 语言（引导页右上角、命令面板里也能切），默认跟随系统（系统语言不在已支持语言中时用英文）。偏好存在 config.json 的 `ui.lang`，托盘菜单、服务端报错和状态文字、机器人发到微信 / 飞书的系统消息（`/help`、审批提示等）都跟着它；命令行 / Docker 下"跟随系统"看 `AMB_LANG`，再看 `LC_ALL` / `LC_MESSAGES` / `LANG`，都没有时用简体中文。日志、发给模型的提示词和用户自己起的机器人名不翻译。
+- 语言：简体中文 / 繁體中文（台灣） / English / 日本語 / 한국어 / Русский / Español / Português (Brasil) / Türkçe，设置 → 常规 → 语言（引导页右上角、命令面板里也能切），默认跟随系统（系统语言不在已支持语言中时用英文）。偏好存在 config.json 的 `ui.lang`，托盘菜单、服务端报错和状态文字、机器人发到微信 / 飞书的系统消息（`/help`、审批提示等）都跟着它；命令行 / Docker 下"跟随系统"看 `AMB_LANG`，再看 `LC_ALL` / `LC_MESSAGES` / `LANG`，都没有时用简体中文。日志、发给模型的提示词和用户自己起的机器人名不翻译。
   - 界面文案在 `ui/locales/<语言>/<命名空间>.js`，代码里写 `t("命名空间.键", { 参数 })`（`ui/lib/i18n.js`）；服务端在 `src/i18n/messages/<命名空间>.ts`，键有类型检查。每个界面请求带 `x-amb-lang`，服务端在这个请求里用同一种语言回话。
   - 新增文案须补齐本次发布的所有目标语言；`node scripts/i18n-check.mjs [文件…]` 检查界面代码里有没有漏掉的中文、用到的键在不在、全部语言词典是否对齐（`npm test` 里的 `test/i18n.unit.test.ts` 也会查）。确需留在代码里的中文（字体名、匹配中文输入的正则）在那一行写 `// i18n-ignore`。
 - 上手清单（新手引导）：对话空状态里是 6 步清单——打招呼、换模型、接到微信、让它动手、让它记住你、生成一张图。最后一步在引导里只放预置演示，不管账户有没有图片 / 视频模型都一样：和真的默认流程一样直接生成、图片显示在对话里，但不发给机器人、不调用模型、不扣费，图是客户端自带的 `ui/assets/guide-demo.svg`。目的是教会怎么操作，不替用户花钱；之后真的让它画图、收到图片也会算完成这一步。点「发送这句」直接试，点「带我去」或侧栏左下角的清单入口，会有一张引导卡片指着要点的地方（那里亮一圈）。做完自动打勾：对话里有了回复、换了模型、收到文件 / 图片、渠道连上、记忆写入；进度存在 config.json 的 `ui.guide`（接口 `/amb/api/guide`），老用户已经做过的步骤会自动算完成。清单可以收起到左下角或「不再显示」，设置 → 常规 → 上手清单 可以重新开始。 打招呼要有一条真正的回复（出错提示不算），渠道要真的连上（只填了配置不算）；「连接常用聊天工具」这一步可以选微信、飞书、Telegram、Slack、Discord，界面语言只决定推荐哪个。明确说「记住……」时回合后的记忆整理会马上做，不用等 90 秒。进度按用户分开存（登录了 Okinto 按账户，存在 KV 的 `guide.owner.*`；没登录时仍写 config.json 的 `ui.guide`），全部做完是一个里程碑，之后自动收起、不再出现；自动弹出的引导卡片在输入框有草稿或任务运行时先不出来。
@@ -176,7 +181,7 @@ docker exec amb cat /data/ui-token     # 打开 http://<主机>:3600/?token=<令
 
 消息里的文件卡片、图片（含 Markdown 图片）、HTTP(S) 链接和本地文件链接会打开右侧「预览」。普通对话、专业 Bot、群聊与历史消息共用入口；每个机器人一套标签，群聊、历史消息搜索结果各一套，最多 12 个，重启后清空。面板从上到下是标签行（类型图标、右键菜单、「+」列出本对话交付的文件）、文件信息行（文件名、桌面版的在文件夹中显示、辅助信息、视图切换、「⋯」）和内容区。「预览」有标签时面板用宽尺寸（和工作台共用 `prefs.workW`），顶栏的「放大」铺满整个应用窗口。视图切换、内容缩放、自动换行记在本机（`ui/lib/preview-prefs.js`）。按 Ctrl/⌘ 点击网页链接仍使用浏览器的新标签页。
 
-支持 Markdown（图片、任务列表、大纲、原文）、代码与纯文本（行号、着色、自动换行）、JSON（格式化、折叠）、CSV / TSV（表格、排序、搜索、编码切换）、HTML（预览 / 源码）、图片（缩放、拖动）、PDF 和网址。文本超过 2 MB 只显示前 2 MB（截到整行），CSV 读前 10 MB、表格最多显示 5 万行；文本按 UTF-8、带 BOM 的 UTF-8、GBK 自动识别，也能按指定编码重读。Office 等不支持的格式、空文件、超过 32 MB 的网页各有状态和按钮。着色用随界面打包的 highlight.js（只含约 30 种语言，`ui/vendor/hljs/`，由 `scripts/vendor-hljs.mjs` 从开发依赖复制）。外部网页使用隔离 iframe，网站可能禁止嵌入或要求登录，此时使用「在浏览器中打开 ↗」。不会通过反向代理绕过网站的嵌入限制。
+支持 Markdown（图片、任务列表、大纲、原文）、代码与纯文本（行号、着色、自动换行）、JSON（格式化、折叠）、CSV / TSV（表格、排序、搜索、编码切换）、HTML（预览 / 源码）、图片（缩放、拖动）、PDF 和网址。文本超过 2 MB 只显示前 2 MB（截到整行），CSV 读前 10 MB、表格最多显示 5 万行；文本按 UTF-8、带 BOM 的 UTF-8、GBK 自动识别，也能按指定编码重读。Office 等不支持的格式、空文件、超过 32 MB 的网页各有状态和按钮。着色用随界面打包的 highlight.js（只含约 40 种语言，`ui/vendor/hljs/`，由 `scripts/vendor-hljs.mjs` 从开发依赖复制）。外部网页使用隔离 iframe，网站可能禁止嵌入或要求登录，此时使用「在浏览器中打开 ↗」。不会通过反向代理绕过网站的嵌入限制。
 
 文件读取沿用 `resolveFile` 的工作区/已交付文件边界。`GET /amb/api/conversations/:id/file/preview?path=&encoding=` 返回预览描述（`kind`：text / html / image / pdf / empty / unsupported / tooLarge，文本带 `encoding`、`truncated`、`totalLines`），普通文件接口加 `download=1` 强制下载；桌面版 `POST …/file/save` 弹出系统保存对话框（`DesktopHooks.saveFileAs`），`POST …/file/browser` 用系统默认浏览器打开 HTML（`DesktopHooks.openFileInBrowser`）。`GET /amb/api/delivered-files?conv=` 列出本对话交付的文件；`GET /amb/api/preview-watch?t=` 是已打开标签的文件变化推送（`src/web/preview-watch.ts`：签名稳定 1 秒后才报，先删再写不报消失）。生成的 HTML 经 `src/web/file-previews.ts` 获得 1 小时有效的随机访问地址（标签开着时界面经 `POST /amb/api/preview-grants/renew` 续期）；无需控制台 Cookie，只能加载入口文件所在目录内的允许类型资源（网页、样式、脚本、图片、字体、音视频），单个资源上限 32 MB。预览的网页按不可信内容对待：只有脚本和字体带 CORS（ES 模块、`@font-face` 在不透明来源里没有它加载不了），其余资源只能显示，页面脚本读不到内容（`connect-src 'none'`，不能 `fetch` / XHR，画布读不回图片像素）；JSON 等数据文件不提供，页面要用的数据请内联进 HTML 或写成脚本。目录外、跨机器人、符号链接越界、硬链接和可执行附件均不开放；工作区外已交付的 HTML 只开放入口文件。HTML 使用不透明来源沙箱，可以加载相对 CSS、JS、图片及 HTTPS 静态资源，但不能访问控制台 API、父页面、表单提交或子框架；页面里注入的小脚本把链接点击报给面板（同目录的网页新开标签，外部链接用系统浏览器 / 新标签页）。开发服务器、依赖后端接口的完整应用应通过外部网页入口访问。
 
@@ -220,6 +225,7 @@ docker exec amb cat /data/ui-token     # 打开 http://<主机>:3600/?token=<令
 - **完全权限**：给熟悉风险、嫌审批太多的用户。命令**不经沙箱**，以你的用户身份直接运行，越界操作不再请求批准——它可以读取和修改你电脑上的任何文件，包括 okbot 自己的数据目录（数据库、渠道令牌、密钥）。只有**递归删除**仍会先问你（同一套审批：微信回复编号、飞书 / 网页卡片）：`rm -r` / `-rf` / `--recursive`（含 `sudo`、`xargs`、`sh -c` 里的）、`find -delete`、`git clean`、`rsync --delete`，PowerShell 的 `Remove-Item` / `rm` / `del` / `rd` / `rmdir` 加 `-Recurse`（及其缩写），cmd 的 `rd /s`、`del /s`，`robocopy /MIR`，以及 Python `shutil.rmtree`、Node `fs.rm(…, { recursive })` 等常见写法；命令里点名的脚本文件也会检查。选它时界面会先弹出确认，权限胶囊和设置页用红色标出。
   - 这是防误删的保险，不是安全边界：检查的是命令文字，运行时才拼出来的命令（`eval "$(…)"`、`curl … | sh`）和 `make clean`、`npm run clean` 这类构建脚本看不到；拿不准时宁可多问。只在你信任当前模型和任务时开启。
 - **工作文件夹**（桌面版，输入框上方）：每条消息绑定发送时选的文件夹，这一轮里它是代理的工作目录和唯一的可写位置（`amb-workfolder` 插件改写沙箱策略的工作区根，文件工具和 Linux bubblewrap、macOS Seatbelt、Windows ACL 的命令沙箱都按它），默认工作区在这一轮只读；不选时回到默认工作区。数据目录及其上层、磁盘根、主目录本身不能选。ZIP 附件只经 `zip_list` / `zip_extract` 由宿主查看和安全解压（`src/attachments/unzip.ts`：只认 Stored / Deflate，拒绝加密、分卷、越界路径、链接和超限），默认解到工作区的 `extracted/`，随附件到期回收。Windows 上 DSH 的命令沙箱会给用作可写根的文件夹加一条常驻的写权限 ACE。
+- **PDF、Word、Excel、PowerPoint**：宿主用纯 JS 读写（`src/documents/`，PDF 用 `unpdf`，Office 用自带的 OOXML 读写），不依赖 Python、Office 或 LibreOffice。网页对话里拖入的文档是 `document` 类附件（单份 30 MiB）：添加时按内容认格式并读出文字，原文件和文字（同名 `.txt`）一起存下；旧版 `.doc` / `.xls` / `.ppt`、有打开密码的、没有文字层的扫描件在添加时就说明原因。随消息最多给模型 30,000 字，代理模式下同时给附件编号，更长的部分用 `read_document` 接着读。`amb-docs` 插件经 bridge 的 `/dsh/docs` 提供 `read_document`（附件编号、渠道文件 `inbox/`、任意路径；数据目录里只读本机器人的工作区）、`write_spreadsheet`（行、多表或 CSV / JSON 文件 → `.xlsx`）和 `write_document`（Markdown → `.docx`，可放工作区里的 PNG / JPEG / GIF）。写入落在这一轮的可写目录，别处先请用户批准，只读的机器人不写，观察类规则不能用写工具。不生成 PDF：让用户把 `.docx` 另存为 PDF。
 
 ## 谁能使用机器人
 
@@ -256,6 +262,18 @@ docker exec amb cat /data/ui-token     # 打开 http://<主机>:3600/?token=<令
 
 - 关于我（`src/agent/about-me.ts`，存在 `memory/about-me.json`）：所有机器人共用、关于你本人的事，由原来的团队记忆改名而来，升级时原样搬进来（来源标「原团队记忆」）。机器人在你本人的对话里（应用里的全部对话、渠道里主人的单聊）用 `remember` / `forget` 的 `scope: me` 读写，关着长期记忆的机器人不读不写；一次回复最多记 3 句，地址、电话、邮箱先出确认卡，证件号、银行卡号和密码类不存；你改过的句子带锁，机器人只能出建议卡；你删掉的进「不再记回」名单（用小模型判断换了说法的同一件事，名单不给模型看），亲口说「记住……」才重新记。变更历史保留 30 天，句子还保持那次变更后的样子时可以撤销。已开着的对话在下一条消息前面带上新内容；回合后的自动整理不再记你本人的事。界面：设置 › 关于我、对话里的提示行和卡片（`ui/components/about-me.js`），聊天软件里提示行写在回复后面，回「撤销」撤回。
 - 机器人之间发消息（`src/collab/service.ts`、`src/store/collab.ts`）：你在 A 的应用单聊里说「交给 B」，A 用 `message_bot` 发出（`dsh-runtime/plugins/amb-collab.mjs`）。服务层检查已登录 Okinto、A 和 B 当前都是 Okinto 模型（不是自己的 API Key）、你点了 B 的名字或对 A 的建议说了好、一条用户消息一件、和 B 正在做的不重复、每天上限。B 干活是 B 名下的一个后台任务（`tasks.handoff_id`），名额、预算、时长上限、审批（以 B 的名义出现在 A 的对话里，12 小时）和重启恢复都走任务那一套；任务、规则会话和子代理里没有这两个工具，所以只发一层。B 用 `task_report` 回消息后，A 在 `runtime.collabTurn` 里核对（这一轮不并入新消息，A 调 `bot_request` 让 B 重做时这一轮的话不存），汇总后回复你。两人对话是一对机器人之间往来的只读记录。设置 › 机器人协作：总开关、每件花费、时长、每天件数、重做次数。
+
+## 长对话：记忆、压缩与换段
+
+一段对话可以一直聊下去。模型的上下文装不下全部历史，所以较早的内容会被压缩或交接，原话始终留在聊天记录里。
+
+- **三条线**（按 tokens，`src/agent/context-lines.ts`）：服务端压缩 < 上下文管家的检查线 < DSH 自动压缩 < 窗口 − 最大输出。DSH 自带的压缩引擎给每个模型固定留 65,536 的余量，128k 的模型约 3 万 tokens 就开始压，而且总在管家之前；现在余量按模型算（可用空间的四分之一，8,192 到 65,536 之间）。128k、最大输出 32k 的模型：服务端压缩 61,200，管家 64,800，DSH 72,000；200k：100,000 / 113,400 / 126,000；40 万以上和原来一样。
+- **压缩引擎**（`dsh-runtime/plugins/amb-compaction.mjs`）：继承 DSH 的 compaction-basic，只改两处：按上面的算法给每条模型路线定余量；摘要提示词从面向编程助手的换成个人助手的（用户是谁和要什么、偏好与纠正、做完的事和结果、事实与材料、没做完和答应过的、正在做的、下一步；用用户的语言写）。启动补丁里停掉 `compaction-basic`、插入这个插件，`/compact`、管家的原地压缩、上下文超限后的重试都走它。DSH 按自己估算的原始历史计量（上游报的用量更小时取估算），所以服务端压缩生效期间原始历史也不会无限增长。
+- **上下文管家**（`src/agent/steward.ts`、`manager.afterTurn`）：回合结束时过了检查线，请小模型判断「换段」还是「原地压缩」。压缩之后用量回到检查线以下，下次过线会重新判。换段时写交接便条：把这一段开头用的那张便条和最近 80 条对话一起交给小模型，仍然有效的内容并进新便条，所以连续换段不会把更早的事丢光；新一段的第一条消息带便条和最后 4 条消息的原文。便条写不出来时用最后 6 条的原文。
+- **新的一段的第一条消息**在真正交给代理时才定（`TurnInput.freshText`）：消息排队时对话可能还挂在旧会话上，轮到它时管家已经换了段，或者旧会话恢复不了。这两种情况下新会话照样拿到渠道、记忆快照和交接。旧会话恢复不了时（`manager.onSessionLost`），交接是上一张便条加最近 30 条对话的原文，归档原因记为 `lost`。
+- **工作日志**（`src/agent/memory.ts`）：回合后的记忆整理除了增删记忆，还把这段对话里做完的事、定下的事记成一句一条、带日期，按月存成主题 `log-YYYY-MM`（一个月写满 16,000 字就接着写 `log-YYYY-MM-2`），不占 40 个主题的上限。每段对话开头的快照带最近 10 条；记忆页里和别的主题一样能看、能删；机器人用 `recall` 带 `topic` 或 `query` 读。机器人自己的日志只在你本人的对话里读写（应用里的全部对话、渠道里主人的单聊），群有群自己的日志。
+- **记忆整理**：主记忆（每段对话开头全文带上，上限 4,000 字）超过八成时，请小模型把只在某件事上才用得上的条目原样挪进主题、去掉重复的，不改写、不删不重复的条目；同一处记忆 6 小时内只主动整理一次。主记忆已经满到记不进新的一条时不看这个间隔，马上整理再记；回合后整理出的记忆还是放不下就存进主题「其他」（快照里列着，`recall` 读得到），机器人自己调 `remember` 时则把「已满」告诉它，由它决定放哪。以前写满之后新的记忆会被悄悄跳过。
+- **回查原话**：`recall` 的 `history` 在这段对话的聊天记录里找包含这些词的消息（和界面上的聊天记录搜索用同一份索引，只查发起调用的这个对话），`message` 读其中一条的全文和前后各两条。记忆关着的机器人没有 `recall`，也就没有回查。
 
 ## 电脑操作（Computer Use）
 
@@ -298,6 +316,15 @@ docker exec amb cat /data/ui-token     # 打开 http://<主机>:3600/?token=<令
 - 图片、文件、视频：用户发来（或引用）的会从微信 CDN 下载解密（单个最大 50 MB）。代理模式下存进机器人工作区的 `inbox/`，消息里写明路径，代理可以读取、处理或当生图的参考图；能看图的模型（Claude、GPT-5/6、Gemini、Grok 4、Kimi K3、Muse Spark 等）同时直接收到图片本身，其余模型只拿到路径。Linux 版代理暂不直接收图（sharp 在 Electron 下会崩溃），只给路径。机器人交付的文件（present）按图片或文件发回微信。
 - 登录过期（错误码 -14）时自动暂停并在界面提示，重新扫码即可。
 
+## WhatsApp 与语音转写
+
+- **WhatsApp**（`src/channels/messenger/whatsapp.ts`）：WhatsApp 没有给个人号用的公开接口，这里用开源库 Baileys（MIT，纯 JS）把本程序关联成账号的一台设备，和手机上「关联设备」扫码是一回事，不需要公网地址。设置 › 聊天渠道 → WhatsApp → 扫码；登录态在 `<数据目录>/whatsapp/<账号>/`，扫码时先写到临时目录，成功后才换过去。主人就是扫码的这个账号。
+- 回复只在「给自己发消息」的对话里：关联的是用户自己的号，别人发给他的消息不该由机器人回答，所以其他对话的消息在进入允许名单之前就丢弃（`App.whatsappAdmits`），不登记使用请求、不回复。给机器人单独准备了一个号时，在这个账号的「管理」里打开「其他人可以申请使用」，别人的消息才按[谁能使用机器人](#谁能使用机器人)处理。
+- 机器人的回复和用户自己发的消息在同一个对话里，都算「我」发的：回复开头加一行加粗的机器人名字和一个不可见的标记，收消息时靠这个标记认出自己发的回复，不会把它再当成用户的话。也因为算自己发的，手机不会弹通知。
+- 不靠改写已发的消息做流式显示（每次改写都带「已编辑」标记）：生成期间显示「正在输入」，写完发一条完整的回复（`MessengerTransport.noLiveEdit`）。应用没开时发来的消息，重新连上后补上（24 小时内的）。
+- 这不是官方的机器人接口：WhatsApp 不鼓励自动回复，个别账号可能被限制，界面在二维码下面写明。目前不支持经代理连接；打包版不带 `sharp`，发出的图片没有缩略图预览。
+- **语音转写**（`src/channels/voice.ts`）：WhatsApp、Telegram、Discord、Slack 的语音消息由宿主下载后调转写接口（OpenAI 的 `/v1/audio/transcriptions` 那一套），转出的文字当成对方说的话交给机器人；转不了时把原因写进消息，机器人才能告诉对方。连了 Modelflare 就用这个机器人的 Key 发给 Modelflare，转写模型取这把 Key 真正能用的（`GET /v1/models?scope=authorized`），按 gpt-4o-transcribe、gpt-4o-mini-transcribe、whisper-large-v3 的顺序挑，被拒绝了换下一个；没连但填了 OpenAI 官方 Key 时直连 OpenAI；自己指定了 OpenAI 兼容模型地址的部署发给那个地址。一条语音最大 25 MB，语种不指定，音频不落盘。代理子进程拿不到任何密钥，转写由宿主做。微信的语音由平台自带转写，不走这里。
+
 ## 开发与测试
 
 ```bash
@@ -319,6 +346,8 @@ MIT，见 `LICENSE`；第三方组件（magpie MIT——含界面样式改编、
 用户入口与 ZIP 格式见[技能使用说明](./skills.md)。`src/skills/archive.ts` 校验 ZIP 路径、解压上限和 `SKILL.md`，`service.ts` 按机器人保存包、启用状态和版本指纹；`src/web/skills.ts` 提供预览与管理接口。DSH 空闲后部署启用项，变更不会中断运行中的回合、子代理或后台命令。`src/botkit/installer.ts` 在目录 Bot 升级时检查用户技能重名。
 
 「我的技能库」：`src/skills/library.ts` 保存从本机导入和登记进库的条目（`skill-library/`，按内容摘要存包，机器人只记开关）；`UserSkills.libraryView` 把各机器人装的旧技能、「我存的」合进同一份索引，旧技能加到别的机器人或所在机器人被删时才登记进库。`src/skills/local-import.ts` 负责本机发现（六个自动根、手选文件夹、链接边界）、预览校验（调用限制、私人文件、平台变量、同内容判定）和逐项导入（请求号幂等、预览后变化不写）；接口在 `src/web/routes/skill-library.ts`，只在本机回环访问的桌面版里开放查找。
+
+数据导入（设置 › 数据导入）：`src/dataimport/service.ts` 是引擎（检测、预览、逐项写入、账本、批次、取消、重试、退出后核对），`types.ts` 是来源适配器的接口，`schedule-map.ts` 把来源的触发方式映射成这边的时间表（含义不同的一律跳过），`memories.ts` 在本机拆分记忆并排除密钥。一期只有 WorkBuddy（`workbuddy.ts`），它的本机位置和格式还没核实，`confirmed` 为 `false`：界面只写「导入方式确认中」，接口拒绝检测。导入的规则是关着的，依赖没齐（`src/tasks/imported.ts`）不能开。接口在 `src/web/routes/data-import.ts`，界面在 `ui/components/data-import.js`。
 
 `src/store/chat-search.ts` 在 SQLite 中维护消息搜索索引，提供过滤、分页与原消息上下文；`ui/screens/message-search.js` 是全局搜索，`ui/components/chat-search.js` 负责当前聊天查找。搜索直接读取本机数据库，不经过模型。
 

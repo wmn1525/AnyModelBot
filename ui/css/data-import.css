@@ -1,0 +1,41 @@
+/* 设置 › 数据导入（components/data-import.js，PRD 2026-11-25 R4–R8） */
+@layer app {
+.data-import { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--stack-gap); }
+.data-import > .list { margin: 0; }
+.data-import > :is(.hint, .set-note) { margin: 0; }
+.di-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-2); }
+.row.di-head { width: 100%; text-align: start; color: inherit; cursor: pointer; --focus-offset: -2px; }
+.di-head .who { display: grid; }
+.di-head > .ic { flex: none; color: var(--muted); }
+.di-soon, .di-status { padding: 0 var(--space-2); border-radius: var(--r-ctl); background: var(--pill); font-size: var(--fs-2xs); font-weight: var(--fw-regular); line-height: var(--ctl-xs); color: var(--muted); white-space: nowrap; }
+.di-cats { display: grid; gap: var(--space-4); padding: var(--space-2) var(--group-pad) var(--group-pad); }
+.di-cats > .hint { margin: 0; }
+.di-cat { display: grid; gap: var(--space-2); }
+.di-cat-head, .di-result { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.di-cat-head > .who, .di-result-text { flex: 1 1 220px; min-width: 0; display: grid; gap: var(--space-1); }
+.di-cat .name { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; font-weight: var(--fw-medium); }
+.di-cat .sub { font-size: var(--fs-xs); color: var(--muted); }
+.di-result p { margin: 0; font-size: var(--fs-sm); color: var(--fg-2); line-height: var(--lh-normal); overflow-wrap: anywhere; }
+.di-result p.hint { font-size: var(--fs-xs); color: var(--muted); }
+.di-actions { display: flex; align-items: center; gap: var(--ctl-gap); flex-wrap: wrap; }
+
+.sheet.di-sheet { --sheet-w: 640px; }
+.di-sheet .sheet-body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--stack-gap); overscroll-behavior: contain; }
+.sheet .di-note { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin: 0; font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; }
+.sheet .di-strong { margin: 0; font-size: var(--fs-md); font-weight: var(--fw-medium); color: var(--fg); }
+.di-target { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; font-size: var(--fs-md); color: var(--fg-2); }
+.di-ranges { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; min-width: 0; }
+.di-range, .di-mem { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--group-pad); border-radius: var(--r-card); background: var(--well); cursor: pointer; }
+.di-range.on { background: var(--well-hover); }
+.di-range input, .di-mem input { flex: none; margin: var(--space-1) 0 0; accent-color: var(--accent); }
+.di-range > span, .di-mem > span { display: grid; gap: var(--space-0-5); min-width: 0; }
+.di-range b { font-weight: var(--fw-medium); font-size: var(--fs-md); color: var(--fg); }
+.di-range small, .di-mem small { font-size: var(--fs-xs); color: var(--muted); overflow-wrap: anywhere; }
+.di-mems { list-style: none; display: grid; gap: var(--space-2); margin: 0; padding: 0; }
+.di-mem.off { cursor: default; }
+.di-mem.off .di-mem-text { color: var(--muted); }
+.di-mem-text { font-size: var(--fs-md); color: var(--fg); overflow-wrap: anywhere; }
+.di-more { font-size: var(--fs-sm); color: var(--muted); }
+.di-more summary { cursor: pointer; }
+.di-more ul { margin: var(--space-1) 0 0; padding-left: var(--space-5); overflow-wrap: anywhere; }
+}

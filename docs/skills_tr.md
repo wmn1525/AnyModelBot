@@ -1,6 +1,6 @@
 # Becerileri içe aktarma ve yönetme
 
-[简体中文](./skills.md) | [English](./skills_en.md) | [日本語](./skills_ja.md) | [한국어](./skills_ko.md) | [Русский](./skills_ru.md) | [Español](./skills_es.md) | [Português (Brasil)](./skills_pt.md) | Türkçe
+[简体中文](./skills.md) | [繁體中文（台灣）](./skills_zh-TW.md) | [English](./skills_en.md) | [日本語](./skills_ja.md) | [한국어](./skills_ko.md) | [Русский](./skills_ru.md) | [Español](./skills_es.md) | [Português (Brasil)](./skills_pt.md) | Türkçe
 
 AnyModelBot 0.1.24 ile birlikte, elindeki iş akışlarını bir bota ZIP beceri paketleri olarak ekleyebilirsin. Haftalık rapor, belge işleme ve araştırma gibi işler için kullanılır.
 
@@ -58,7 +58,8 @@ Beceriler botun mevcut izinleriyle çalışır. Python, başka bir yazılım vey
 ## Sohbette kullanma
 
 - Bu botun şu an kullanabildiği beceri ve uygulamaları görmek için mesaj kutusunun solundaki **+** › **Beceriler ve uygulamalar**'a tıkla. Birine tıklayınca mesaj kutusuna “{name} kullanarak bana yardım et…” yazılır; cümleyi bitirip gönder. Botun kullanıp kullanmayacağına kendisi karar verir.
-- Ayarlarda her becerinin adının yanında **Etkin**, **Sonraki mesajından itibaren hazır** veya **Yükleniyor** yazar; altında bir **Şunu dene** satırı vardır. O satıra tıklayınca örnek bu botun mesaj kutusuna gelir.
+- Botun beceri listesinde her becerinin adının yanında **Etkin**, **Geçerli görev bitince uygulanır** veya **Yükleniyor** yazar; yanında kaynak etiketi, altında tek satır açıklama vardır. Anahtar bir sonraki görevin ayarını değiştirir: bot çalışıyorsa açma da kapama da o görev bitince uygulanır. Kaydedilemezse eski değerine döner ve yeniden denemeni ister.
+- **Görüntüle** ayrıntıları açar: kaynak, kullanan botlar, dosyalar, içe aktarma zamanı, konum (tam yol kopyalanabilir), açıklama, varsa becerinin kendi örneği (**Şunu demeyi dene**) ve yönergeler. Yönergeler okuma biçiminde, baştaki YAML olmadan gösterilir; betikler çalışmaz, dış görseller yüklenmez.
 - Bot bir beceri veya uygulama kullanırken, yanıtının üstündeki süreç “Beceri kullanılıyor · {name}” gösterir; uygulamalarda her araç için bir satır: “{app} kullanılıyor · {tool}” (uygulama bir görünen ad veriyorsa onunla). Yanıt bitince bu, her adımı görmek için açabileceğin tek satıra katlanır: “Kullanıldı: …”.
 - Bota “Hangi becerilerin var?” veya “Hangi uygulamaların var?” diye sor; şu an kullanabildiklerini, her biri gönderilebilecek bir örnekle listeler.
 - `SKILL.md` dosyasında `disable-model-invocation: true` olan bir beceriyi bot kendiliğinden kullanmaz ve **Beceriler ve uygulamalar** içinde görünmez. Kullanmak için bir mesaja `/skill-name` yaz.

@@ -435,12 +435,11 @@ async function boot(): Promise<void> {
     },
     // 输入框上方的「选择文件夹…」：系统原生的目录选择器（只选，不读里面的内容；能不能用由 folders/service.ts 核对）。
     // 默认打开上次选的那个文件夹的上一层，第一次是主目录
-    // 「从本机导入技能」的「选择文件夹…」（purpose: skills）：技能多在 .claude、.codex 这类隐藏目录里，显示隐藏项；不新建目录；上次的位置分开记
+    // 「从本机导入技能」「数据导入」的「选择文件夹…」（purpose: skills / import）：多在 .claude、.codex 这类隐藏目录里，显示隐藏项；不新建目录；上次的位置分开记
     pickFolder: async (o) => {
-      const skills = o?.purpose === "skills";
-      const key = skills ? "desktop.pickSkillDir" : "desktop.pickFolderDir";
+      const key = o?.purpose === "skills" ? "desktop.pickSkillDir" : o?.purpose === "import" ? "desktop.pickImportDir" : "desktop.pickFolderDir";
       const last = core?.store.getKV(key) || "";
-      const properties: Array<"openDirectory" | "createDirectory" | "showHiddenFiles"> = skills ? ["openDirectory", "showHiddenFiles"] : ["openDirectory", "createDirectory"];
+      const properties: Array<"openDirectory" | "createDirectory" | "showHiddenFiles"> = o?.purpose ? ["openDirectory", "showHiddenFiles"] : ["openDirectory", "createDirectory"];
       const opts = { defaultPath: last && fs.existsSync(last) ? last : app.getPath("home"), properties };
       const r = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts);
       const p = r.canceled ? undefined : r.filePaths[0];

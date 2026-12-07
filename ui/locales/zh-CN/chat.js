@@ -11,6 +11,8 @@ export default {
   },
   "toBottom": "回到底部",
   "copyMessage": "复制这条消息",
+  "modelGone": "当前模型「{model}」不在这个服务的模型列表里了，可能已下线或改名。",
+  "modelGoneSwitch": "换一个模型",
   "commandsLabel": "命令",
   "commands": {
     "stop": "中止正在处理的消息",
@@ -129,7 +131,7 @@ export default {
     "guideTitle": "嗨，我是{name}",
     "guideBody": "花 5 分钟，跟着清单认识一下我能做什么。",
     "title": "和 {name} 开始对话",
-    "body": "在这里直接测试机器人；微信、飞书、Telegram、Slack、Discord 在右侧面板里接入。",
+    "body": "在这里直接测试机器人；微信、飞书、Telegram、WhatsApp、Slack、Discord 在右侧面板里接入。",
     "sample": "你能帮我做什么？",
     "helpChip": "/help 查看命令"
   },

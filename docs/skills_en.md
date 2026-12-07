@@ -1,6 +1,6 @@
 # Import and manage skills
 
-[简体中文](./skills.md) | English | [日本語](./skills_ja.md) | [한국어](./skills_ko.md) | [Русский](./skills_ru.md) | [Español](./skills_es.md) | [Português (Brasil)](./skills_pt.md) | [Türkçe](./skills_tr.md)
+[简体中文](./skills.md) | [繁體中文（台灣）](./skills_zh-TW.md) | English | [日本語](./skills_ja.md) | [한국어](./skills_ko.md) | [Русский](./skills_ru.md) | [Español](./skills_es.md) | [Português (Brasil)](./skills_pt.md) | [Türkçe](./skills_tr.md)
 
 Starting with AnyModelBot 0.1.24, you can add existing workflows to a bot as ZIP skill packages, for tasks such as weekly reports, document processing and research.
 
@@ -58,7 +58,8 @@ Skills run with the bot's existing permissions. A skill that needs Python, other
 ## Use in a chat
 
 - Click **+** › **Skills & apps** at the left of the message box to see the skills and apps this bot can use now. Click one to put "Use {name} to help me…" in the message box, finish the sentence and send it. The bot decides whether to use it.
-- In settings, each skill shows **Active**, **Ready from your next message** or **Loading** next to its name, with a **Try saying** line below. Click that line to put the example in this bot's message box.
+- In a bot's skill list, each skill shows **Active**, **Takes effect after the current task ends** or **Loading** next to its name, a source tag, and one line of description. A switch changes the configuration for the next task: while the bot is working, turning a skill on or off takes effect after that task ends. If a change can't be saved, the switch goes back and asks you to try again.
+- **View** opens the details: source, bots using it, files, import time, location (with the full path to copy), description, the skill's own example prompt (**Try saying**) if it has one, and the instructions. Instructions are shown for reading, without the YAML header; scripts don't run and remote images don't load.
 - While the bot uses a skill or app, the process above its reply shows "Using skill · {name}", or one line per tool for apps: "Using {app} · {tool}" (with the tool's display name when the app provides one). When the reply ends, this folds into one line, "Used: …", which you can expand to see every step.
 - Ask the bot "What skills do you have?" or "What apps do you have?" and it lists the ones it can use now, each with an example you can send.
 - A skill whose `SKILL.md` sets `disable-model-invocation: true` is never used by the bot on its own and doesn't appear in **Skills & apps**. Write `/skill-name` in a message to use it.

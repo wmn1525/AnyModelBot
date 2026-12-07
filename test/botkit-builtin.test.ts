@@ -52,7 +52,14 @@ describe("官方 Bot 随应用内置", () => {
     expect(fs.existsSync(path.join(bundledDir, "index.json.sig"))).toBe(false);
   });
 
-  it("四个 Bot 的界面、各语言示例、技能和缩略图全部能离线加载", async () => {
+  it("需要 Modelflare 账号的 Castaly 不出现在 Okinto 目录里", () => {
+    expect(catalog.list().map((b) => b.id).sort()).toEqual(ids);
+    const old = new BotCatalog({ dataDir, appVersion: "0.1.51", ...catalogConfig({}, appRoot), fetch: () => network });
+    expect(old.list().map((b) => b.id).sort()).toEqual(ids);
+    old.stop();
+  });
+
+  it("每个 Bot 的界面、各语言示例、技能和缩略图全部能离线加载", async () => {
     for (const entry of catalog.list()) {
       const uiDir = await catalog.ensureUi(entry);
       expect(fs.existsSync(path.join(uiDir, "ui/index.html"))).toBe(true);

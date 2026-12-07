@@ -2,6 +2,19 @@ export default {
   "skills": {
     "head": "技能",
     "note": "为这个机器人添加做事方法。改动会在当前任务结束后生效。",
+    "unsaved": "未能保存，请重试",
+    "viewLabel": "查看 {name}",
+    "state": {
+      "active": "已生效",
+      "waiting": "当前任务结束后生效",
+      "loading": "加载中"
+    },
+    "tag": {
+      "mine": "我存的",
+      "local": "本机导入",
+      "zip": "本地 ZIP",
+      "github": "GitHub"
+    },
     "import": "导入 ZIP",
     "importSub": "每个 ZIP 包含一个技能，最大 20 MB；也可以把技能的 GitHub 链接发给机器人安装",
     "browse": "浏览技能库",
@@ -62,7 +75,12 @@ export default {
     "followGlobalWith": "跟随全局默认（{model}）",
     "utility": "后台小任务模型",
     "utilitySub": "记忆整理、上下文管家与交接便条",
-    "sameAsChat": "与对话模型相同"
+    "sameAsChat": "与对话模型相同",
+    "fallback": "主模型不可用时换用备用模型",
+    "fallbackSub": "上游出错、限流或几分钟没有返回，重试后仍失败时，这一轮改用备用模型接着做",
+    "fallbackModel": "备用模型",
+    "fallbackModelSub": "自动：机器人默认 → 全局默认 → 低价模型",
+    "fallbackAuto": "自动"
   },
   "budget": {
     "name": "预算",

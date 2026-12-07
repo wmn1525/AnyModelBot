@@ -68,7 +68,7 @@ export default {
         "On the WeChat row, click “Connect”",
         "Scan the code with WeChat and confirm on your phone"
       ],
-      "note": "WeChat's rule: for each message you send, it can reply up to 10 times within 24 hours. For Feishu, Telegram, Slack or Discord, add an account in the same place. All bots share accounts, and you can send /bot and a name in a chat to switch bots.",
+      "note": "WeChat's rule: for each message you send, it can reply up to 10 times within 24 hours. For Feishu, Telegram, WhatsApp, Slack or Discord, add an account in the same place. All bots share accounts, and you can send /bot and a name in a chat to switch bots.",
       "doneText": "Send it a message in WeChat. To talk to a different bot, send /bot."
     },
     "hands": {

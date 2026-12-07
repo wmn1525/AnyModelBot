@@ -24,6 +24,7 @@ export default {
     "channel-send": "チャットチャネルへの自発的な送信",
     "computer-use": "コンピューターの操作",
     accounts: "連携したアカウントの利用",
+    castaly: "Castaly で制作する（利用料金がかかります）",
   },
   intro: {
     hello: "こんにちは、{name}です。",
