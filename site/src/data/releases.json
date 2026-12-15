@@ -1,25 +1,25 @@
 {
-  "version": "0.1.55",
-  "publishedAt": "2026-12-07",
+  "version": "0.1.56",
+  "publishedAt": "2026-12-15",
   "platforms": {
     "win-x64": {
-      "url": "https://github.com/wmn1525/AnyModelBot/releases/download/v0.1.55/okbot-0.1.55-win-x64.exe",
-      "sha256": "9e8c98b9812dbbbc40a7223110f973b5bf0659ea2450c3758f64477ae1e3ee96",
+      "url": "https://github.com/wmn1525/AnyModelBot/releases/download/v0.1.56/okbot-0.1.56-win-x64.exe",
+      "sha256": "f97e5203ab8f56eacb56479b9b81118dc2dd6448845ff7f2164374504b749c30",
       "sizeMB": 192.9
     },
     "mac-arm64": {
-      "url": "https://github.com/wmn1525/AnyModelBot/releases/download/v0.1.55/okbot-0.1.55-mac-arm64.dmg",
-      "sha256": "5d2b0bb0371eb4e8eaa552941ba6e1c485bf52e3f5439df6ab8d922fd9f1831b",
+      "url": "https://github.com/wmn1525/AnyModelBot/releases/download/v0.1.56/okbot-0.1.56-mac-arm64.dmg",
+      "sha256": "34d65ffc067e8c29f0e052db4ff4be55c7e6fc31f71c81cada1b082411575ce0",
       "sizeMB": 223.5
     },
     "mac-x64": {
-      "url": "https://github.com/wmn1525/AnyModelBot/releases/download/v0.1.55/okbot-0.1.55-mac-x64.dmg",
-      "sha256": "4b94176e20f8f589aebab31643f6d6f4c48215285f389336b69d6c0913f141dc",
-      "sizeMB": 231.4
+      "url": "https://github.com/wmn1525/AnyModelBot/releases/download/v0.1.56/okbot-0.1.56-mac-x64.dmg",
+      "sha256": "0476e22caa6f7c3cc3c4bf59a2286815da30e06b555fd9a9cc76f078c95b5ed4",
+      "sizeMB": 231.5
     },
     "linux-x64": {
-      "url": "https://github.com/wmn1525/AnyModelBot/releases/download/v0.1.55/okbot-0.1.55-linux-x86_64.AppImage",
-      "sha256": "3f6e64fcab36aa027c6ad5129dc52d37481c906aa13653fa29154892c5c1ab15",
+      "url": "https://github.com/wmn1525/AnyModelBot/releases/download/v0.1.56/okbot-0.1.56-linux-x86_64.AppImage",
+      "sha256": "76e1c803dad13f52c1070ff27db383d1784f92620053edd94dbf0d1e4f716c42",
       "sizeMB": 209.7
     },
     "docker": {
