@@ -1,4 +1,4 @@
-> **0.1.55** · 社群 QQ 群已更新為 1058101982，應用程式和官網改用新的邀請連結。 原先前往 Modelflare 的商務聯絡等網頁連結，現已指向 okinto.com。 [繁體中文（台灣）](./CHANGELOG_zh-TW.md#0155---2026-12-07)
+> **0.1.56** · 修正目錄 Bot 縮圖讀取. [繁體中文（台灣）](./CHANGELOG_zh-TW.md#0156---2026-12-15)
 
 <p align="center">
   <a href="https://github.com/wmn1525/AnyModelBot/releases">
@@ -17,7 +17,7 @@
 
 <p align="center">
   <a href="https://bot.okinto.com/zh-TW/">官方網站</a> |
-  <a href="https://github.com/wmn1525/AnyModelBot/releases">下載</a> |
+  <a href="https://bot.okinto.com/zh-TW/download">下載</a> |
   <a href="./README.md">简体中文</a> |
   繁體中文（台灣） |
 [简体中文](./README.md) | **繁體中文（台灣）** | [English](./README_en.md) | [日本語](./README_ja.md) | [한국어](./README_ko.md) | [Русский](./README_ru.md) | [Español](./README_es.md) | [Português (Brasil)](./README_pt.md) | [Türkçe](./README_tr.md)

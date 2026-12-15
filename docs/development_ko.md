@@ -1,6 +1,6 @@
 # 개발 안내
 
-> **0.1.55** · QQ 커뮤니티를 그룹 1058101982로 변경하고 초대 링크를 업데이트했습니다. 비즈니스 문의 등 기존 Modelflare 웹 링크에서 이제 okinto.com이 열립니다.
+> **0.1.56** · 카탈로그 봇 썸네일 수정. 앱 내 충전을 지원하는 계정에는 암호화폐 결제 옵션을 먼저 표시하고 서버에서 제공한 보너스를 주문 요약에 표시합니다. Okinto 충전은 웹 콘솔에서 진행합니다.
 
 [简体中文](./development.md) | [繁體中文（台灣）](./development_zh-TW.md) | [English](./development_en.md) | [日本語](./development_ja.md) | 한국어 | [Русский](./development_ru.md) | [Español](./development_es.md) | [Português (Brasil)](./development_pt.md) | [Türkçe](./development_tr.md)
 

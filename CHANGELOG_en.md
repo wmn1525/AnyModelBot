@@ -4,6 +4,13 @@
 
 This covers changes you'll notice in the app. For older versions, see the [GitHub releases](https://github.com/wmn1525/AnyModelBot/releases).
 
+## 0.1.56 - 2026-12-15
+
+### Improvements and fixes
+
+- Catalog bot thumbnails that cannot be opened return 404. An error during a read closes only that request.
+- Accounts that support in-app top-ups see crypto first and the server-provided bonus in the order summary. Okinto accounts top up in the web console.
+
 ## 0.1.55 - 2026-12-07
 
 ### Improvements and fixes

@@ -1,4 +1,4 @@
-> **0.1.55** · QQ topluluğu artık 1058101982 numaralı grubu ve yeni bir davet bağlantısını kullanıyor. İş birliği ve diğer eski Modelflare web bağlantıları artık okinto.com adresini açıyor. [Türkçe](./CHANGELOG_tr.md#0155---2026-12-07)
+> **0.1.56** · Katalog botlarının küçük resimleri düzeltildi. [Türkçe](./CHANGELOG_tr.md#0156---2026-12-15)
 
 <p align="center">
   <a href="https://github.com/wmn1525/AnyModelBot/releases">
@@ -17,7 +17,7 @@
 
 <p align="center">
   <a href="https://bot.okinto.com/tr/">Site</a> |
-  <a href="https://github.com/wmn1525/AnyModelBot/releases">İndir</a> |
+  <a href="https://bot.okinto.com/tr/download">İndir</a> |
   <a href="./README.md">简体中文</a> |
 [简体中文](./README.md) | [繁體中文（台灣）](./README_zh-TW.md) | [English](./README_en.md) | [日本語](./README_ja.md) | [한국어](./README_ko.md) | [Русский](./README_ru.md) | [Español](./README_es.md) | [Português (Brasil)](./README_pt.md) | **Türkçe**
   <a href="./README_en.md">English</a> |

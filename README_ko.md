@@ -1,4 +1,4 @@
-> **0.1.55** · QQ 커뮤니티를 그룹 1058101982로 변경하고 초대 링크를 업데이트했습니다. 비즈니스 문의 등 기존 Modelflare 웹 링크에서 이제 okinto.com이 열립니다. [한국어](./CHANGELOG_ko.md#0155---2026-12-07)
+> **0.1.56** · 카탈로그 봇 썸네일 수정. [한국어](./CHANGELOG_ko.md#0156---2026-12-15)
 
 <h1 align="center">okinto 中转</h1>
 
@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://bot.okinto.com/ko/">웹사이트</a> |
-  <a href="https://github.com/wmn1525/AnyModelBot/releases">다운로드</a> |
+  <a href="https://bot.okinto.com/ko/download">다운로드</a> |
   <a href="./README.md">简体中文</a> |
 [简体中文](./README.md) | [繁體中文（台灣）](./README_zh-TW.md) | [English](./README_en.md) | [日本語](./README_ja.md) | **한국어** | [Русский](./README_ru.md) | [Español](./README_es.md) | [Português (Brasil)](./README_pt.md) | [Türkçe](./README_tr.md)
   <a href="./README_en.md">English</a> |

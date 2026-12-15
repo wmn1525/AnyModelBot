@@ -1,4 +1,4 @@
-> **0.1.55** · The QQ community now uses group 1058101982 and a new invite link. Business contact and other legacy Modelflare website links now open okinto.com. [Changelog](./CHANGELOG_en.md#0155---2026-12-07)
+> **0.1.56** · Fixed catalog bot thumbnails. [Changelog](./CHANGELOG_en.md#0156---2026-12-15)
 
 <h1 align="center">okinto 中转</h1>
 
@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://bot.okinto.com/en/">Website</a> |
-  <a href="https://github.com/wmn1525/AnyModelBot/releases">Download</a> |
+  <a href="https://bot.okinto.com/en/download">Download</a> |
   <a href="./README.md">简体中文</a> |
 [简体中文](./README.md) | [繁體中文（台灣）](./README_zh-TW.md) | **English** | [日本語](./README_ja.md) | [한국어](./README_ko.md) | [Русский](./README_ru.md) | [Español](./README_es.md) | [Português (Brasil)](./README_pt.md) | [Türkçe](./README_tr.md)
   English |

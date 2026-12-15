@@ -299,3 +299,7 @@ docker compose -f site/deploy/compose.yml --env-file site/deploy/.env up -d --no
 ## 0.1.55 同步
 
 QQ 群更新为 1058101982，邀请链接和二维码已同步。旧商务联系入口改为 Okinto 首页。
+
+## 0.1.56 同步
+
+同步目录 Bot 缩略图读取修复和支持应用内充值的账户的订单摘要。Okinto 账户仍通过网页控制台充值。

@@ -110,6 +110,8 @@ export interface BillingTopup {
   tiers: Array<[number, number]>;
   /** 回归赠送的百分比（0 = 没有） */
   recoveryPercent: number;
+  /** 用加密货币付款时额外多送的百分比（0 = 没有）：按充值金额算，和档位赠送叠加，由服务端入账 */
+  cryptoPercent: number;
   methods: BillingMethod[];
   invoice: boolean;
   coupon: boolean;
@@ -134,7 +136,7 @@ function isMethod(m: BillingMethod | undefined): m is BillingMethod {
   return !!m;
 }
 
-/** 钱包充值能选的支付方式：银行卡在最前，本地支付方式排在「更多方式」和加密货币之前 */
+/** 钱包充值能选的支付方式：加密货币在最前（它多送额度），其次银行卡，本地支付方式排在「更多方式」之前 */
 function walletMethods(info: Record<string, unknown>): BillingMethod[] {
   const stripeOn = info.enable_stripe_topup === true;
   const cryptoOn = info.crypto_payment_provider === "nowpayments";
@@ -157,9 +159,12 @@ function walletMethods(info: Record<string, unknown>): BillingMethod[] {
   }
   const local = stripeOn ? list(info.stripe_local_payment_methods).map((m) => methodOf(m, min, cryptoOn)).filter(isMethod) : [];
   if (local.length) {
-    const at = out.findIndex((m) => m.type === "more" || m.type === "crypto");
+    const at = out.findIndex((m) => m.type === "more");
     out.splice(at >= 0 ? at : out.length, 0, ...local);
   }
+  // 和 Modelflare 充值页一样，加密货币排第一（多送充值金额的 3%），没选过时默认选中它
+  const crypto = out.findIndex((m) => m.type === "crypto");
+  if (crypto > 0) out.unshift(...out.splice(crypto, 1));
   return out;
 }
 
@@ -210,6 +215,7 @@ function topupOf(info: Record<string, unknown>): BillingTopup {
     presets: configured.length ? configured : eligible.length ? eligible : [min, min * 2, min * 5, min * 10],
     tiers: tiersOf(info.bonus_amounts),
     recoveryPercent: Math.max(0, num(info.recovery_bonus_percent)),
+    cryptoPercent: info.crypto_payment_provider === "nowpayments" ? Math.max(0, num(info.crypto_bonus_percent)) : 0,
     methods: walletMethods(info),
     invoice: info.stripe_invoice_enabled === true,
     coupon: info.enable_payment_coupon === true,

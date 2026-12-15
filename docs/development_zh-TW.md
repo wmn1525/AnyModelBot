@@ -1,6 +1,6 @@
 # 開發文件
 
-> **0.1.55** · 社群 QQ 群已更新為 1058101982，應用程式和官網改用新的邀請連結。 原先前往 Modelflare 的商務聯絡等網頁連結，現已指向 okinto.com。
+> **0.1.56** · 修正目錄 Bot 縮圖讀取. 支援應用程式內儲值的帳戶會優先顯示加密貨幣選項，訂單摘要也會列出伺服器提供的贈額。Okinto 帳戶透過網頁控制台儲值。
 
 [简体中文](./development.md) | 繁體中文（台灣） | [English](./development_en.md) | [日本語](./development_ja.md) | [한국어](./development_ko.md) | [Русский](./development_ru.md) | [Español](./development_es.md) | [Português (Brasil)](./development_pt.md) | [Türkçe](./development_tr.md)
 

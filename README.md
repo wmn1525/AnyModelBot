@@ -1,4 +1,4 @@
-> **0.1.55** · 社群 QQ 群已更新为 1058101982，应用和官网使用新的邀请链接。 原先指向 Modelflare 的商务联系等网页入口现已跳转到 okinto.com。 [简体中文](./CHANGELOG.md#0155---2026-12-07)
+> **0.1.56** · 修复目录 Bot 缩略图读取. [简体中文](./CHANGELOG.md#0156---2026-12-15)
 
 <h1 align="center">okinto 中转</h1>
 
@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://bot.okinto.com/">官网</a> |
-  <a href="https://github.com/wmn1525/AnyModelBot/releases">下载</a> |
+  <a href="https://bot.okinto.com/download">下载</a> |
   简体中文 |
 **简体中文** | [繁體中文（台灣）](./README_zh-TW.md) | [English](./README_en.md) | [日本語](./README_ja.md) | [한국어](./README_ko.md) | [Русский](./README_ru.md) | [Español](./README_es.md) | [Português (Brasil)](./README_pt.md) | [Türkçe](./README_tr.md)
   <a href="./README_en.md">English</a> |

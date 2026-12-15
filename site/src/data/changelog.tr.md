@@ -4,6 +4,13 @@
 
 Uygulamada fark edeceğin değişiklikler burada. Daha eski sürümler için [GitHub sürümlerine](https://github.com/wmn1525/AnyModelBot/releases) bak.
 
+## 0.1.56 - 2026-12-15
+
+### İyileştirmeler ve düzeltmeler
+
+- Katalog botunun küçük resmi açılamazsa 404 döner. Okuma sırasında bir hata olursa yalnızca ilgili istek kapanır.
+- Uygulama içi bakiye yüklemeyi destekleyen hesaplarda kripto önce gösterilir ve sunucunun sağladığı bonus sipariş özetinde yer alır. Okinto bakiyesi web konsolunda yüklenir.
+
 ## 0.1.55 - 2026-12-07
 
 ### İyileştirmeler ve düzeltmeler

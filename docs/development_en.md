@@ -1,6 +1,6 @@
 # Development guide
 
-> **0.1.55** · The QQ community now uses group 1058101982 and a new invite link. Business contact and other legacy Modelflare website links now open okinto.com.
+> **0.1.56** · Fixed catalog bot thumbnails. Accounts that support in-app top-ups see crypto first and the server-provided bonus in the order summary. Okinto accounts top up in the web console.
 
 [简体中文](./development.md) | [繁體中文（台灣）](./development_zh-TW.md) | English | [日本語](./development_ja.md) | [한국어](./development_ko.md) | [Русский](./development_ru.md) | [Español](./development_es.md) | [Português (Brasil)](./development_pt.md) | [Türkçe](./development_tr.md)
 

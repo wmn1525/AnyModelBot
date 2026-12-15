@@ -4,6 +4,13 @@
 
 Aqui estão as mudanças que você vai notar no app. Para versões mais antigas, veja as [versões no GitHub](https://github.com/wmn1525/AnyModelBot/releases).
 
+## 0.1.56 - 2026-12-15
+
+### Melhorias e correções
+
+- Se a miniatura de um bot do catálogo não abrir, o servidor retorna 404. Um erro durante a leitura encerra apenas a solicitação correspondente.
+- Contas com recarga no app exibem criptomoedas primeiro e o bônus informado pelo servidor no resumo do pedido. Contas Okinto são recarregadas no console web.
+
 ## 0.1.55 - 2026-12-07
 
 ### Melhorias e correções

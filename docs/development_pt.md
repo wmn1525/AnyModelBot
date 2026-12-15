@@ -1,6 +1,6 @@
 # Guia de desenvolvimento
 
-> **0.1.55** · A comunidade no QQ usa o grupo 1058101982 com um novo link de convite. O contato comercial e outros links antigos da Modelflare agora abrem okinto.com.
+> **0.1.56** · Miniaturas de bots corrigidas. Contas com recarga no app exibem criptomoedas primeiro e o bônus informado pelo servidor no resumo do pedido. Contas Okinto são recarregadas no console web.
 
 [简体中文](./development.md) | [繁體中文（台灣）](./development_zh-TW.md) | [English](./development_en.md) | [日本語](./development_ja.md) | [한국어](./development_ko.md) | [Русский](./development_ru.md) | [Español](./development_es.md) | Português (Brasil) | [Türkçe](./development_tr.md)
 

@@ -1,4 +1,4 @@
-> **0.1.55** · QQ コミュニティをグループ 1058101982 に更新し、招待リンクを差し替えました。 ビジネスのお問い合わせなど、旧 Modelflare のリンクから okinto.com を開くようにしました。 [日本語](./CHANGELOG_ja.md#0155---2026-12-07)
+> **0.1.56** · カタログ Bot のサムネイルを修正. [日本語](./CHANGELOG_ja.md#0156---2026-12-15)
 
 <h1 align="center">okinto 中转</h1>
 
@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://bot.okinto.com/ja/">公式サイト</a> |
-  <a href="https://github.com/wmn1525/AnyModelBot/releases">ダウンロード</a> |
+  <a href="https://bot.okinto.com/ja/download">ダウンロード</a> |
   <a href="./README.md">简体中文</a> |
 [简体中文](./README.md) | [繁體中文（台灣）](./README_zh-TW.md) | [English](./README_en.md) | **日本語** | [한국어](./README_ko.md) | [Русский](./README_ru.md) | [Español](./README_es.md) | [Português (Brasil)](./README_pt.md) | [Türkçe](./README_tr.md)
   <a href="./README_en.md">English</a> |

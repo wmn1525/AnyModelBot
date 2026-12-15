@@ -1,4 +1,4 @@
-> **0.1.55** · Сообщество QQ переехало в группу 1058101982 с новой ссылкой-приглашением. Ссылки для деловых обращений и другие старые ссылки Modelflare теперь открывают okinto.com. [Русский](./CHANGELOG_ru.md#0155---2026-12-07)
+> **0.1.56** · Исправлены миниатюры ботов. [Русский](./CHANGELOG_ru.md#0156---2026-12-15)
 
 <h1 align="center">okinto 中转</h1>
 
@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://bot.okinto.com/ru/">Сайт</a> |
-  <a href="https://github.com/wmn1525/AnyModelBot/releases">Скачать</a> |
+  <a href="https://bot.okinto.com/ru/download">Скачать</a> |
   <a href="./README.md">简体中文</a> |
 [简体中文](./README.md) | [繁體中文（台灣）](./README_zh-TW.md) | [English](./README_en.md) | [日本語](./README_ja.md) | [한국어](./README_ko.md) | **Русский** | [Español](./README_es.md) | [Português (Brasil)](./README_pt.md) | [Türkçe](./README_tr.md)
   <a href="./README_en.md">English</a> |

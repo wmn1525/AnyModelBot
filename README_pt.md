@@ -1,4 +1,4 @@
-> **0.1.55** · A comunidade no QQ usa o grupo 1058101982 com um novo link de convite. O contato comercial e outros links antigos da Modelflare agora abrem okinto.com. [Português (Brasil)](./CHANGELOG_pt.md#0155---2026-12-07)
+> **0.1.56** · Miniaturas de bots corrigidas. [Português (Brasil)](./CHANGELOG_pt.md#0156---2026-12-15)
 
 <h1 align="center">okbot</h1>
 
@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://bot.okinto.com/pt/">Site</a> |
-  <a href="https://github.com/wmn1525/AnyModelBot/releases">Baixar</a> |
+  <a href="https://bot.okinto.com/pt/download">Baixar</a> |
   <a href="./README.md">简体中文</a> |
 [简体中文](./README.md) | [繁體中文（台灣）](./README_zh-TW.md) | [English](./README_en.md) | [日本語](./README_ja.md) | [한국어](./README_ko.md) | [Русский](./README_ru.md) | [Español](./README_es.md) | **Português (Brasil)** | [Türkçe](./README_tr.md)
   <a href="./README_en.md">English</a> |

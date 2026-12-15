@@ -52,6 +52,17 @@ export const RELEASE = {
   days: 30,
   /** 各版本的一句话亮点（可选），没有就显示"okbot {version} 已发布" */
   highlights: {
+    "0.1.56": {
+      "zh": "修复目录 Bot 缩略图读取",
+      "zh-TW": "修正目錄 Bot 縮圖讀取",
+      "en": "Fixed catalog bot thumbnails",
+      "ja": "カタログ Bot のサムネイルを修正",
+      "ko": "카탈로그 봇 썸네일 수정",
+      "ru": "Исправлены миниатюры ботов",
+      "es": "Miniaturas de bots corregidas",
+      "pt": "Miniaturas de bots corrigidas",
+      "tr": "Katalog botlarının küçük resimleri düzeltildi"
+    },
     "0.1.55": {
       "zh": "QQ 群与 Okinto 链接已更新",
       "zh-TW": "更新 QQ 群與 Okinto 連結",

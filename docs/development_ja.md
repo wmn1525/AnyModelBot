@@ -1,6 +1,6 @@
 # 開発ガイド
 
-> **0.1.55** · QQ コミュニティをグループ 1058101982 に更新し、招待リンクを差し替えました。 ビジネスのお問い合わせなど、旧 Modelflare のリンクから okinto.com を開くようにしました。
+> **0.1.56** · カタログ Bot のサムネイルを修正. アプリ内チャージに対応したアカウントでは、暗号資産を最初に表示し、サーバーが返した特典を注文概要に表示します。Okinto のチャージは Web コンソールで行います。
 
 [简体中文](./development.md) | [繁體中文（台灣）](./development_zh-TW.md) | [English](./development_en.md) | 日本語 | [한국어](./development_ko.md) | [Русский](./development_ru.md) | [Español](./development_es.md) | [Português (Brasil)](./development_pt.md) | [Türkçe](./development_tr.md)
 
